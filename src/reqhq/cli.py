@@ -1984,6 +1984,7 @@ def eval_ablate_command(
 ) -> None:
     """Run Proposal B3 (zero-human) and leave-one-critic-out 5-critic ablations."""
     from reqhq.evaluation import AblationRunner, LiveExecutionUnavailableError, RunMode
+    from reqhq.llm.paced import CloudRunAbortedError
 
     paced = None
     try:
@@ -2019,14 +2020,21 @@ def eval_ablate_command(
     except (FileNotFoundError, ValueError, LiveExecutionUnavailableError) as exc:
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1)
+    except CloudRunAbortedError as exc:
+        _write_cloud_only_meta(out, paced, min_interval_seconds=min_interval)
+        typer.echo(
+            f"Stopped: {exc}\nRecords written so far are kept; run the same command again "
+            "later to resume (no heuristic fallback was mixed in).",
+            err=True,
+        )
+        raise typer.Exit(code=2)
 
     if paced is not None:
         _write_cloud_only_meta(out, paced, min_interval_seconds=min_interval)
         stats = paced.stats
         typer.echo(
             f"Cloud-only calls: {stats.calls} | ok={stats.succeeded} | "
-            f"rate_limited={stats.rate_limited} | failed={stats.failed} "
-            "(failed calls used the deterministic critic fallback)"
+            f"rate_limited={stats.rate_limited} | failed={stats.failed}"
         )
     typer.echo(
         f"Ablation study complete: mode={report.run_mode.value} | split={report.split} | "
@@ -2062,6 +2070,7 @@ def _build_cloud_only_router(*, sessions_dir: Path, min_interval_seconds: float)
             default_model=cfg.gemini_model,
         ),
         min_interval_seconds=min_interval_seconds,
+        abort_on_failure=True,
     )
     router = ProviderRouter(local_provider=paced, cloud_providers=[], enable_cache=False)
     return router, paced
@@ -2076,6 +2085,7 @@ def _write_cloud_only_meta(out: Path, paced: Any, *, min_interval_seconds: float
         "model": paced.default_model,
         "min_interval_seconds": min_interval_seconds,
         "stats": paced.stats.as_dict(),
+        "aborted": getattr(paced, "abort_reason", None),
     }
     path = Path(out).resolve() / "cloud_only_run_meta.json"
     path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")

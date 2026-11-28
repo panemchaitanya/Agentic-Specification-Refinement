@@ -84,3 +84,29 @@ def test_cli_ablate_cloud_only_writes_run_meta(tmp_path: Path, monkeypatch: pyte
     assert meta["provider"] == "fake"
     assert meta["stats"] == {"calls": 3, "succeeded": 2, "rate_limited": 0, "failed": 1}
     assert b"\r\n" not in (out / "cloud_only_run_meta.json").read_bytes()
+
+
+def test_cli_ablate_cloud_only_abort_keeps_meta_and_exits_2(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from reqhq.llm.paced import CloudRunAbortedError
+
+    paced = PacedProvider(_NoCallProvider(), min_interval_seconds=0.0, abort_on_failure=True)
+    paced.abort_reason = "daily quota exhausted"
+
+    class _AbortingRunner:
+        def __init__(self, *args: Any, **kwargs: Any) -> None:
+            pass
+
+        def run(self) -> Any:
+            raise CloudRunAbortedError("daily quota exhausted: 429")
+
+    monkeypatch.setattr("reqhq.cli._build_cloud_only_router", lambda **kwargs: (_build_offline_router(), paced))
+    monkeypatch.setattr("reqhq.evaluation.AblationRunner", _AbortingRunner)
+    out = tmp_path / "aborted"
+    out.mkdir()
+    res = CliRunner().invoke(app, ["eval", "ablate", "--out", str(out), "--mode", "live", "--cloud-only"])
+    assert res.exit_code == 2
+    assert "Stopped: daily quota exhausted" in res.output
+    meta = json.loads((out / "cloud_only_run_meta.json").read_text(encoding="utf-8"))
+    assert meta["aborted"] == "daily quota exhausted"

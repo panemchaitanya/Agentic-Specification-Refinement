@@ -8,7 +8,7 @@ from hypothesis import given, settings, strategies as st
 import pytest
 
 from reqhq.llm import LLMRequest, LLMResponse, ProviderError, RateLimitError
-from reqhq.llm.paced import PacedProvider
+from reqhq.llm.paced import CloudRunAbortedError, PacedProvider
 
 
 class _FakeClock:
@@ -139,3 +139,49 @@ def test_pbt_stats_add_up(limits: int, retries: int) -> None:
         assert p.stats.failed == 1 and p.stats.succeeded == 0
         assert p.stats.rate_limited == retries + 1
     assert p.stats.calls == 1
+
+
+# --- abort_on_failure (cloud-only runs) ---------------------------------------
+
+
+def test_abort_daily_quota_stops_without_retrying() -> None:
+    fc = _FakeClock()
+    daily = RateLimitError("Generate content requests per day limit exceeded", provider="fake")
+    p = _paced([daily, "never reached"], fc, min_interval_seconds=0.0, abort_on_failure=True)
+    with pytest.raises(CloudRunAbortedError, match="daily quota"):
+        p.generate(_req())
+    assert p.abort_reason == "daily quota exhausted"
+    assert p.stats.as_dict() == {"calls": 1, "succeeded": 0, "rate_limited": 1, "failed": 1}
+    assert fc.sleeps == []
+
+
+def test_abort_when_retry_after_too_long() -> None:
+    fc = _FakeClock()
+    long_wait = RateLimitError("slow down", provider="fake", retry_after=4000.0)
+    p = _paced([long_wait], fc, min_interval_seconds=0.0, abort_on_failure=True, max_wait_seconds=300.0)
+    with pytest.raises(CloudRunAbortedError, match="retry-after 4000s"):
+        p.generate(_req())
+    assert fc.sleeps == []
+
+
+def test_abort_after_retries_and_on_provider_error() -> None:
+    fc = _FakeClock()
+    script = [RateLimitError("x", provider="fake", retry_after=1.0) for _ in range(2)]
+    p = _paced(script, fc, min_interval_seconds=0.0, max_rate_limit_retries=1, abort_on_failure=True)
+    with pytest.raises(CloudRunAbortedError, match="still rate limited"):
+        p.generate(_req())
+
+    p2 = _paced([ProviderError("boom", provider="fake", status_code=500)], fc, abort_on_failure=True)
+    with pytest.raises(CloudRunAbortedError, match="provider error") as info:
+        p2.generate(_req())
+    assert not isinstance(info.value, ProviderError)
+    assert isinstance(info.value.__cause__, ProviderError)
+
+
+def test_short_rate_limit_still_retried_in_abort_mode() -> None:
+    fc = _FakeClock()
+    script = [RateLimitError("per minute", provider="fake", retry_after=20.0), "ok"]
+    p = _paced(script, fc, min_interval_seconds=0.0, abort_on_failure=True)
+    assert p.generate(_req()).text == "ok"
+    assert p.abort_reason is None
+    assert 20.0 in fc.sleeps

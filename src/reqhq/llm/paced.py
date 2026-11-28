@@ -5,8 +5,26 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 import time
+from typing import NoReturn
 
 from reqhq.llm.providers.base import LLMProvider, LLMRequest, LLMResponse, ProviderError, RateLimitError
+
+
+class CloudRunAbortedError(RuntimeError):
+    """Raised instead of ProviderError so callers cannot quietly fall back to heuristics.
+
+    Critics catch ProviderError and switch to their deterministic fallback. In a
+    cloud-only run that would mix heuristic findings into results labelled live, so
+    the paced provider raises this (not a ProviderError subclass) to stop the run.
+    """
+
+
+_DAILY_QUOTA_MARKERS = ("per day", "perday", "requests_per_day", "daily")
+
+
+def _is_daily_quota(exc: RateLimitError) -> bool:
+    text = str(exc).lower()
+    return any(marker in text for marker in _DAILY_QUOTA_MARKERS)
 
 
 @dataclass
@@ -33,7 +51,9 @@ class PacedProvider:
     Used by ``eval ablate --cloud-only`` where the cloud model is the only model, so
     a rate limit must be waited out instead of silently falling back to heuristics.
     A call that still fails after ``max_rate_limit_retries`` raises and is counted
-    in ``stats.failed``.
+    in ``stats.failed``. With ``abort_on_failure=True`` the failure is raised as
+    :class:`CloudRunAbortedError` instead, and a daily-quota 429 (or a retry-after
+    longer than ``max_wait_seconds``) aborts right away instead of retrying.
     """
 
     def __init__(
@@ -43,6 +63,8 @@ class PacedProvider:
         min_interval_seconds: float = 4.0,
         max_rate_limit_retries: int = 5,
         default_retry_after_seconds: float = 30.0,
+        max_wait_seconds: float = 300.0,
+        abort_on_failure: bool = False,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -53,10 +75,20 @@ class PacedProvider:
         self.min_interval_seconds = max(0.0, min_interval_seconds)
         self.max_rate_limit_retries = max(0, max_rate_limit_retries)
         self.default_retry_after_seconds = max(0.0, default_retry_after_seconds)
+        self.max_wait_seconds = max(0.0, max_wait_seconds)
+        self.abort_on_failure = bool(abort_on_failure)
         self._sleep = sleep
         self._clock = clock
         self._last_call: float | None = None
         self.stats = PacingStats()
+        self.abort_reason: str | None = None
+
+    def _fail(self, exc: ProviderError, reason: str) -> NoReturn:
+        self.stats.failed += 1
+        if self.abort_on_failure:
+            self.abort_reason = reason
+            raise CloudRunAbortedError(f"{reason}: {exc}") from exc
+        raise exc
 
     def _wait_for_slot(self) -> None:
         if self._last_call is not None:
@@ -74,18 +106,20 @@ class PacedProvider:
                 response = self.inner.generate(request)
             except RateLimitError as exc:
                 self.stats.rate_limited += 1
-                if attempt >= self.max_rate_limit_retries:
-                    self.stats.failed += 1
-                    raise
-                attempt += 1
                 wait = exc.retry_after if exc.retry_after is not None else self.default_retry_after_seconds
+                if self.abort_on_failure and _is_daily_quota(exc):
+                    self._fail(exc, "daily quota exhausted")
+                if self.abort_on_failure and wait > self.max_wait_seconds:
+                    self._fail(exc, f"retry-after {wait:.0f}s is longer than {self.max_wait_seconds:.0f}s")
+                if attempt >= self.max_rate_limit_retries:
+                    self._fail(exc, "still rate limited after retries")
+                attempt += 1
                 self._sleep(max(0.0, wait))
                 continue
-            except ProviderError:
-                self.stats.failed += 1
-                raise
+            except ProviderError as exc:
+                self._fail(exc, "provider error")
             self.stats.succeeded += 1
             return response
 
 
-__all__ = ["PacedProvider", "PacingStats"]
+__all__ = ["CloudRunAbortedError", "PacedProvider", "PacingStats"]
