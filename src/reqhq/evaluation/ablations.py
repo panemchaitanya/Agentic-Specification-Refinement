@@ -12,7 +12,12 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from reqhq.benchmark.gap_injector import GapInjector
-from reqhq.benchmark.models import FrozenGoldDocument, GapClause
+from reqhq.benchmark.models import (
+    FrozenGoldDocument,
+    GapClause,
+    GoldGapManifest,
+    OracleEvalMetrics,
+)
 from reqhq.benchmark.oracle_sim import FrozenOracleSimulator
 from reqhq.benchmark.pure_bridge import load_frozen_promise_nfr_gold, load_frozen_pure_gold
 from reqhq.elicitation.critics import (
@@ -129,6 +134,31 @@ def _graph_from_retained_clauses(doc: FrozenGoldDocument, clauses: list[GapClaus
             )
         )
     return RequirementGraph(graph_id=f"ablate-{doc.item_id}", nodes=nodes, edges=[])
+
+
+def score_no_human_autofill(
+    manifest: GoldGapManifest, findings: list[CriticFinding]
+) -> OracleEvalMetrics:
+    """Score Proposal B3: critic defaults go straight into the spec, nobody is asked.
+
+    Every finding with a non-empty ``recommended_default`` counts as one auto-added
+    requirement. A hidden gap counts as recovered when an auto-added default matches
+    it under the same matching rule the oracle uses for questions. Recall is
+    recovered gaps / hidden gaps, precision is defaults that recovered a new gap /
+    defaults added. ``total_questions`` is always 0 because no human is involved.
+    """
+    adopted = [f.recommended_default for f in findings if f.recommended_default.strip()]
+    probe = FrozenOracleSimulator(manifest)
+    for default_text in adopted:
+        probe.answer_question(default_text)
+    scored = probe.score_session()
+    return scored.model_copy(
+        update={
+            "questions_to_convergence": 0,
+            "redundant_question_rate": 0.0,
+            "total_questions": 0,
+        }
+    )
 
 
 class AblationItemRecord(BaseModel):
@@ -385,11 +415,13 @@ class AblationRunner:
                     if f.severity in (FindingSeverity.BLOCKER, FindingSeverity.MAJOR)
                 )
 
-                oracle = FrozenOracleSimulator(injected.manifest)
-                if arm != "b3_no_human":
+                if arm == "b3_no_human":
+                    metrics = score_no_human_autofill(injected.manifest, findings)
+                else:
+                    oracle = FrozenOracleSimulator(injected.manifest)
                     for finding in findings:
                         oracle.answer_question(finding.suggested_question)
-                metrics = oracle.score_session()
+                    metrics = oracle.score_session()
                 oracle_elapsed = max(0.0, time.perf_counter() - oracle_started)
                 elapsed = round(
                     sum(elapsed_by_key[key] for key in keys) + oracle_elapsed,
@@ -443,5 +475,6 @@ __all__ = [
     "AblationReport",
     "AblationRunner",
     "build_critics_for_arm",
+    "score_no_human_autofill",
     "summarize_ablation_records",
 ]

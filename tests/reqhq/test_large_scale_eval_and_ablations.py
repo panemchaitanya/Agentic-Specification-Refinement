@@ -481,7 +481,8 @@ class TestAblationRunnerAndPBT:
         assert len(progress) == 98
         by_arm = {a.arm: a for a in report.arms}
         assert by_arm["b3_no_human"].mean_questions_asked == 0.0
-        assert by_arm["b3_no_human"].mean_gap_recall == 0.0
+        # B3 is scored from auto-added critic defaults, never from oracle answers.
+        assert 0.0 < by_arm["b3_no_human"].mean_gap_recall <= by_arm["full_5_critics"].mean_gap_recall
         assert by_arm["full_5_critics"].delta_recall_vs_full == 0.0
         assert by_arm["full_5_critics"].n_items == 14
 
