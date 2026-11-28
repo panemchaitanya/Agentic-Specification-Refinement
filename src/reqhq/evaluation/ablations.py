@@ -179,6 +179,9 @@ class AblationItemRecord(BaseModel):
     precision: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
     f1: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
     wall_clock_sec: float = Field(..., ge=0.0, allow_inf_nan=False)
+    # Critic batches for this arm, and how many fell back to heuristics (0 in a clean live run).
+    critic_batches: int = Field(default=0, ge=0)
+    fallback_batches: int = Field(default=0, ge=0)
 
 
 class AblationArmSummary(BaseModel):
@@ -196,6 +199,7 @@ class AblationArmSummary(BaseModel):
     delta_recall_vs_full: float = Field(..., allow_inf_nan=False)
     delta_findings_vs_full: float = Field(..., allow_inf_nan=False)
     total_wall_clock_sec: float = Field(..., ge=0.0, allow_inf_nan=False)
+    total_fallback_batches: int = Field(default=0, ge=0)
 
 
 class AblationReport(BaseModel):
@@ -269,6 +273,7 @@ def summarize_ablation_records(
                 delta_recall_vs_full=round(mean_rec - full_recall, 4),
                 delta_findings_vs_full=round(mean_f - full_findings, 4),
                 total_wall_clock_sec=round(sum(r.wall_clock_sec for r in arm_recs), 4),
+                total_fallback_batches=sum(r.fallback_batches for r in arm_recs),
             )
         )
 
@@ -390,6 +395,7 @@ class AblationRunner:
             needed_keys = {key for arm in pending_arms for key in arm_critic_keys[arm]}
             findings_by_key: dict[str, list[CriticFinding]] = {}
             elapsed_by_key: dict[str, float] = {}
+            batches_by_key: dict[str, tuple[int, int]] = {}
             for key, _ in _ALL_CRITIC_CLASSES:
                 if key not in needed_keys:
                     continue
@@ -402,6 +408,8 @@ class AblationRunner:
                 )
                 findings_by_key[key] = critic_findings
                 elapsed_by_key[key] = max(0.0, time.perf_counter() - critic_started)
+                critic = critics_by_key[key]
+                batches_by_key[key] = (critic.last_batches, critic.last_fallback_batches)
 
             for arm in pending_arms:
                 unit_idx += 1
@@ -442,6 +450,8 @@ class AblationRunner:
                     precision=round(metrics.precision, 4),
                     f1=round(metrics.f1, 4),
                     wall_clock_sec=elapsed,
+                    critic_batches=sum(batches_by_key[key][0] for key in keys),
+                    fallback_batches=sum(batches_by_key[key][1] for key in keys),
                 )
                 _append_jsonl(self.log_path, rec)
                 completed_ids.add(record_id)
@@ -449,7 +459,8 @@ class AblationRunner:
                     self.progress_callback(
                         f"[ABL {unit_idx}/{total_units}] {arm} | {doc.item_id} | "
                         f"findings={rec.findings_count} q={rec.questions_asked} "
-                        f"recall={rec.gap_recall:.3f} ({elapsed:.2f}s)"
+                        f"recall={rec.gap_recall:.3f} fallback={rec.fallback_batches}/{rec.critic_batches} "
+                        f"({elapsed:.2f}s)"
                     )
 
         all_recs = self._load_existing()

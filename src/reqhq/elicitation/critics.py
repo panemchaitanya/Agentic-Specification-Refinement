@@ -146,6 +146,10 @@ class BaseCritic:
 
     domain: CriticDomain
     rubric: str
+    # Set by evaluate(): batches sent, and batches that used the deterministic fallback
+    # because the model failed or returned no usable payload.
+    last_batches: int = 0
+    last_fallback_batches: int = 0
 
     def evaluate(
         self,
@@ -160,6 +164,8 @@ class BaseCritic:
         Returns ``(findings, explicit_conflicts)`` where ``explicit_conflicts`` maps
         ``finding_id -> conflicting CriticDomain`` when declared by the model.
         """
+        self.last_batches = 0
+        self.last_fallback_batches = 0
         if not nodes:
             return [], {}
 
@@ -168,6 +174,7 @@ class BaseCritic:
         explicit_conflicts: dict[str, CriticDomain] = {}
 
         for batch in cluster_requirements_into_batches(nodes, batch_size=_BATCH_SIZE):
+            self.last_batches += 1
             prompt = _format_nodes_compact(batch, glossary_header)
             request = LLMRequest(
                 prompt=prompt,
@@ -208,6 +215,7 @@ class BaseCritic:
                     if raw.conflicts_with is not None and raw.conflicts_with != self.domain:
                         explicit_conflicts[fid] = raw.conflicts_with
             else:
+                self.last_fallback_batches += 1
                 all_findings.extend(self._deterministic_fallback(batch, graph=graph))
 
         return all_findings, explicit_conflicts
