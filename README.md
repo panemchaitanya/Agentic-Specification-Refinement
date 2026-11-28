@@ -54,8 +54,42 @@ python -m reqhq.cli eval verify-bundle artifacts/dry_bundle/artifacts_manifest.j
 Mock runs are quarantined as `DRY_RUN_UNSCORED`. They check the plumbing only and are
 not evidence for any hypothesis. Full live-run instructions are in `REPRODUCIBILITY.md`.
 
+### Ablations: B3 (no human) and leave-one-critic-out
+
+```bash
+python -m reqhq.cli eval ablate --out artifacts/ablate --mode mock                  # offline check
+python -m reqhq.cli eval ablate --out artifacts/ablate --mode live --strict-local   # Ollama only
+python -m reqhq.cli eval ablate --out artifacts/ablate --mode live --cloud-only     # Gemini only, no Ollama
+```
+
+- Live ablations need Ollama (or `--cloud-only`) but not Java/Alloy.
+- `--cloud-only` paces Gemini calls (`--min-interval`, default 4 s for the 15 RPM free
+  tier) and stops on a daily-quota error instead of falling back to heuristics. The free
+  tier allows 500 requests/day for `gemini-3.1-flash-lite`; a full run is about 400.
+  Rerun the same command to resume. `cloud_only_run_meta.json` records the model and call
+  counts.
+- Every record has `critic_batches` and `fallback_batches`. A batch that fell back used
+  the deterministic heuristic, not the model, so only records with `fallback_batches == 0`
+  are model results.
+- B3 is scored from the critics' `recommended_default` texts (no questions asked); see
+  `REPRODUCIBILITY.md` section 3.5.
+
+### Checking the oracle matcher
+
+```bash
+python -c "from reqhq.evaluation.matcher_control import main; print(main())"
+```
+
+Scores each project's hidden gaps against another project's requirements. Unrelated text
+should recover close to 0% of gaps; it currently recovers about 46%. Details and options
+in `docs/eval_validity_notes.md`.
+
 ### What is and is not verified here
 
+- `docs/eval_validity_notes.md` (29 Nov 2026) lists issues that inflate the Layer 1 / H1
+  recall numbers: the oracle matcher credits unrelated text, the single-pass baseline is
+  fixed at 1 / number of gaps by construction, and Layer 1 does not call the five critics.
+  Read it before quoting H1.
 - The raw outputs of the reported live run (`eval_manifest.json`, `layer1-4.jsonl`,
   `analysis_summary.json`, `FINAL_REPORT.md`) were not found in the repository, its
   history or its release assets. The report's headline numbers cannot be re-derived
