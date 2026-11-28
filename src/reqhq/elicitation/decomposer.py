@@ -244,7 +244,7 @@ def _extract_chunk_fallback_clauses(
     offset = 0
 
     def _flush() -> None:
-        nonlocal para_parts, para_start, para_end
+        nonlocal para_parts, para_start
         if para_parts and para_start is not None:
             joined = re.sub(r"\s+", " ", " ".join(para_parts)).strip()
             if joined:
