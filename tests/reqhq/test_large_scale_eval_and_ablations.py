@@ -818,10 +818,14 @@ class TestEvalOrchestratorAndCLILargeScaleExtensions:
         assert res.exit_code == 0, res.output
         assert "records=21" in res.output  # 3 PURE dev * 7 arms
 
-        monkeypatch.setattr(
-            "reqhq.cli._build_live_eval_hooks",
-            lambda **kwargs: {"live_router": _build_offline_router()},
-        )
+        # Live ablate needs Ollama preflight + router, but no Alloy hooks.
+        monkeypatch.setattr("reqhq.cli._run_live_startup_preflight", lambda **kwargs: None)
+        monkeypatch.setattr("reqhq.cli._build_router", lambda **kwargs: _build_offline_router())
+
+        def _no_alloy(**kwargs: Any) -> Any:
+            raise AssertionError("eval ablate must not build Alloy live hooks")
+
+        monkeypatch.setattr("reqhq.cli._build_live_eval_hooks", _no_alloy)
         out_live = tmp_path / "cli_ablate_live"
         res_live = runner.invoke(
             app,

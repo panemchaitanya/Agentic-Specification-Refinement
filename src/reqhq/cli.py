@@ -1970,17 +1970,41 @@ def eval_ablate_command(
         Path,
         typer.Option("--sessions-dir", help="Directory for persistent quota, cache, and vault."),
     ] = Path(".reqhq_sessions"),
+    cloud_only: Annotated[
+        bool,
+        typer.Option(
+            "--cloud-only",
+            help="Live only: use Gemini as the only model (no Ollama). Results are labelled cloud_only.",
+        ),
+    ] = False,
+    min_interval: Annotated[
+        float,
+        typer.Option("--min-interval", help="Cloud-only: minimum seconds between Gemini calls."),
+    ] = 4.0,
 ) -> None:
     """Run Proposal B3 (zero-human) and leave-one-critic-out 5-critic ablations."""
     from reqhq.evaluation import AblationRunner, LiveExecutionUnavailableError, RunMode
 
+    paced = None
     try:
         _guard_eval_out_dir(out)
         run_mode = RunMode(mode)
         extra_kwargs: dict[str, Any] = {}
-        if run_mode == RunMode.LIVE:
-            hooks = _build_live_eval_hooks(sessions_dir=sessions_dir, strict_local=strict_local)
-            extra_kwargs["live_router"] = hooks["live_router"]
+        if cloud_only and run_mode != RunMode.LIVE:
+            raise ValueError("--cloud-only requires --mode live")
+        if cloud_only and strict_local:
+            raise ValueError("--cloud-only cannot be combined with --strict-local")
+        if cloud_only:
+            router, paced = _build_cloud_only_router(
+                sessions_dir=sessions_dir, min_interval_seconds=min_interval
+            )
+            extra_kwargs["live_router"] = router
+        elif run_mode == RunMode.LIVE:
+            # Ablations only call the critics, so they need Ollama + credentials but not Alloy.
+            _run_live_startup_preflight(sessions_dir=sessions_dir, strict_local=strict_local)
+            extra_kwargs["live_router"] = _build_router(
+                sessions_dir=sessions_dir, strict_local=strict_local, mock=False
+            )
 
         runner_obj = AblationRunner(
             out,
@@ -1996,10 +2020,65 @@ def eval_ablate_command(
         typer.echo(f"Error: {exc}", err=True)
         raise typer.Exit(code=1)
 
+    if paced is not None:
+        _write_cloud_only_meta(out, paced, min_interval_seconds=min_interval)
+        stats = paced.stats
+        typer.echo(
+            f"Cloud-only calls: {stats.calls} | ok={stats.succeeded} | "
+            f"rate_limited={stats.rate_limited} | failed={stats.failed} "
+            "(failed calls used the deterministic critic fallback)"
+        )
     typer.echo(
         f"Ablation study complete: mode={report.run_mode.value} | split={report.split} | "
         f"records={report.total_records} | arms={len(report.arms)}"
     )
+
+
+def _build_cloud_only_router(*, sessions_dir: Path, min_interval_seconds: float) -> tuple[Any, Any]:
+    """Router with a paced Gemini provider as the only model (no Ollama, no fallback cloud)."""
+    import os
+
+    from reqhq.config import ReqHQConfig
+    from reqhq.evaluation import LiveExecutionUnavailableError
+    from reqhq.llm import GeminiFreeProvider, ProviderRouter
+    from reqhq.llm.paced import PacedProvider
+    from reqhq.security import ensure_credentials_ready
+
+    report = ensure_credentials_ready(
+        _resolve_vault(sessions_dir),
+        required_keys=("GEMINI_API_KEY",),
+        interactive=False,
+        export_to_env=True,
+    )
+    if not report.all_required_ready:
+        raise LiveExecutionUnavailableError(
+            "--cloud-only needs GEMINI_API_KEY in the environment or the encrypted vault "
+            "(run `reqhq auth setup --keys GEMINI_API_KEY`)."
+        )
+    cfg = ReqHQConfig.from_env()
+    paced = PacedProvider(
+        GeminiFreeProvider(
+            api_key=os.environ.get("GEMINI_API_KEY", "").strip(),
+            default_model=cfg.gemini_model,
+        ),
+        min_interval_seconds=min_interval_seconds,
+    )
+    router = ProviderRouter(local_provider=paced, cloud_providers=[], enable_cache=False)
+    return router, paced
+
+
+def _write_cloud_only_meta(out: Path, paced: Any, *, min_interval_seconds: float) -> None:
+    """Record which model really produced a cloud-only ablation run."""
+    meta = {
+        "setup": "cloud_only",
+        "note": "Gemini is the only model; not comparable with local-first (Ollama) runs.",
+        "provider": paced.name,
+        "model": paced.default_model,
+        "min_interval_seconds": min_interval_seconds,
+        "stats": paced.stats.as_dict(),
+    }
+    path = Path(out).resolve() / "cloud_only_run_meta.json"
+    path.write_text(json.dumps(meta, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
 
 
 @eval_app.command("analyze")
