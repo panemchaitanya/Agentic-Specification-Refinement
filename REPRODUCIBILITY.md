@@ -143,6 +143,32 @@ $env:REQHQ_ALLOY_JAR_PATH = "C:/tools/alloy/org.alloytools.alloy.dist.jar"
   artifacts/live_release_bundle/artifacts_manifest.json
 ```
 
+### 3.5 Proposal B3 & Leave-One-Critic-Out Ablations
+
+`eval ablate` is a separate command (not part of `eval run`). It runs 7 arms on the
+frozen dev gold (3 PURE + 11 PROMISE NFR projects by default): `full_5_critics`,
+`b3_no_human`, and one `minus_<critic>` arm per critic. It is resumable; rerun the same
+command to continue.
+
+```powershell
+# Offline check first (mock critics, numbers are plumbing only)
+.venv/Scripts/python.exe -m reqhq.cli eval ablate --out artifacts/ablate_dry --mode mock
+
+# Live run (do not run at the same time as eval run or pytest on the same laptop)
+.venv/Scripts/python.exe -m reqhq.cli eval ablate `
+  --out artifacts/ablate_live `
+  --mode live `
+  --seed 42
+```
+
+Output: `ablation_records.jsonl` (one line per arm x project) and `ablation_summary.json`
+(per-arm means and deltas vs. `full_5_critics`).
+
+How B3 is scored: no questions are asked. Each critic finding's `recommended_default` is
+added to the spec as-is, and a stripped gap counts as recovered when one of those defaults
+matches it under the same matching rule the oracle uses for questions. So B3 recall shows
+how much the critics recover on their own, and `questions_asked` is always 0.
+
 ---
 
 ## 4. SHA-256 Bundle & Frozen Dataset Integrity Verification
