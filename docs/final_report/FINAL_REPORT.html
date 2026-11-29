@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ReqHQ v2 Final Research Report — Team ReqHQ (CS6.403, IIIT Hyderabad)</title>
+<style>
+  :root {
+    --navy: #0f172a;
+    --teal: #0f766e;
+    --teal-soft: #f0fdfa;
+    --slate: #334155;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --bg-soft: #f8fafc;
+    --green-bg: #dcfce7;
+    --green-fg: #166534;
+    --red-bg: #fee2e2;
+    --red-fg: #991b1b;
+    --amber-bg: #fef3c7;
+    --amber-fg: #92400e;
+    --blue-bg: #dbeafe;
+    --blue-fg: #1e40af;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--navy);
+    background: #ffffff;
+    line-height: 1.56;
+    font-size: 14.5px;
+    margin: 0;
+    padding: 0;
+  }
+  .page-wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 36px 40px 64px;
+  }
+  header.title-block {
+    border-bottom: 3px solid var(--navy);
+    padding-bottom: 18px;
+    margin-bottom: 24px;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 25px;
+    line-height: 1.24;
+    margin: 0 0 12px;
+    color: var(--navy);
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 8px 18px;
+    font-size: 12.8px;
+    color: var(--slate);
+  }
+  .meta-grid strong { color: var(--navy); }
+  h2 {
+    font-size: 18.5px;
+    color: var(--navy);
+    border-bottom: 1.5px solid var(--border);
+    padding-bottom: 5px;
+    margin: 28px 0 12px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 15.2px;
+    color: var(--teal);
+    margin: 18px 0 8px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 13.8px;
+    color: var(--navy);
+    margin: 14px 0 6px;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 10px; }
+  ul, ol { margin: 0 0 12px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 0.88em;
+    background: #f1f5f9;
+    padding: 1px 4px;
+    border-radius: 3px;
+    color: #0f172a;
+  }
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 13px 15px;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 11.8px;
+    line-height: 1.46;
+    margin: 10px 0 16px;
+    break-inside: avoid;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0 18px;
+    break-inside: avoid;
+  }
+  .kpi-card {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--teal);
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+  .kpi-val {
+    font-size: 18.5px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  .kpi-lbl {
+    font-size: 11.4px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .callout {
+    background: var(--teal-soft);
+    border-left: 4px solid var(--teal);
+    padding: 11px 14px;
+    border-radius: 0 6px 6px 0;
+    margin: 12px 0 16px;
+    font-size: 13.5px;
+    break-inside: avoid;
+  }
+  .callout-warn {
+    background: #fffbeb;
+    border-left: 4px solid #d97706;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 12.5px;
+    break-inside: auto;
+  }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.center, th.center { text-align: center; }
+  tr.total-row td { background: #f8fafc; font-weight: 700; }
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .badge-supported { background: var(--green-bg); color: var(--green-fg); }
+  .badge-refuted { background: var(--red-bg); color: var(--red-fg); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-fg); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-fg); }
+  figure {
+    margin: 14px 0 18px;
+    padding: 12px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .chart-svg {
+    width: 100%;
+    max-width: 740px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+  }
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 12px 0 16px;
+    break-inside: avoid;
+  }
+  .chart-grid figure { margin: 0; padding: 8px; }
+  figcaption {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-align: left;
+  }
+  .toc {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    font-size: 13px;
+  }
+  .toc ol { margin: 4px 0 0; padding-left: 18px; columns: 2; column-gap: 28px; }
+  .toc a { color: var(--teal); text-decoration: none; }
+  .toc a:hover { text-decoration: underline; }
+  .page-break { break-before: page; page-break-before: always; }
+  footer {
+    margin-top: 28px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  @page {
+    size: A4;
+    margin: 14mm 14mm 16mm 14mm;
+  }
+  @media print {
+    body { font-size: 10.8pt; line-height: 1.42; }
+    .page-wrap { max-width: none; padding: 0; }
+    .toc { display: none; }
+    pre {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      font-size: 8.5pt;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    a { color: var(--navy); text-decoration: none; }
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .chart-grid { grid-template-columns: 1fr 1fr; }
+    table { font-size: 9pt; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+<header class="title-block">
+  <div class="eyebrow">CS6.403 Autonomous Software Engineering &middot; Final Research Report &middot; IIIT Hyderabad (Monsoon 2026)</div>
+  <h1>Agentic Specification Refinement (<code>reqhq</code> v2): Local-First Multi-Critic Elicitation, Formal Alloy 6.2 Verification, and Tamper-Locked Guardrails</h1>
+  <div class="meta-grid">
+    <div><strong>Team:</strong> Team ReqHQ (<code>req-hq</code>)</div>
+    <div><strong>Authors:</strong> Panem Chaitanya Pavan Kumar (<code>2025204023</code>), Anjali Yadav (<code>2025204015</code>), Anshul Agrawal (<code>2025901015</code>)</div>
+    <div><strong>Repository:</strong> <a href="https://github.com/panemchaitanya/Agentic-Specification-Refinement">panemchaitanya/Agentic-Specification-Refinement</a> (<code>b3dcec2</code>)</div>
+    <div><strong>Verified Live Study:</strong> <span class="badge badge-supported">VERIFIED_LIVE</span> &middot; <code>eval_live_v6_full</code> (137 rec) + <code>eval_live_v6_ablate</code> (98) + <code>eval_cleaner_trial</code> (15)</div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Table of Contents">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#sec-1">1. Executive Summary &amp; Plain-English Guide</a></li>
+    <li><a href="#sec-2">2. Problem &amp; Evolution from the Registered Report</a></li>
+    <li><a href="#sec-3">3. System Architecture (<code>reqhq</code> v2): Deep-Dive Walkthrough of Every Stage</a></li>
+    <li><a href="#sec-4">4. Experimental Setup &amp; Scientific Guardrails</a></li>
+    <li><a href="#sec-5">5. Empirical Findings (<code>eval_live_v6_full</code>, <code>eval_live_v6_ablate</code> &amp; <code>eval_cleaner_trial</code>)</a></li>
+    <li><a href="#sec-6">6. Error Taxonomy &amp; Honest Negative / Unexpected Findings</a></li>
+    <li><a href="#sec-7">7. Threats to Validity, Brownfield Readiness &amp; Reproducibility</a></li>
+  </ol>
+</nav>
+
+
+<section id="sec-1">
+  <h2>1. Executive Summary &amp; Plain-English Guide</h2>
+  <h3>1.1 The Core Problem &amp; What <code>reqhq</code> v2 Solves</h3>
+  <p>When product managers or domain experts write a Product Requirement Document (PRD) in plain English, they naturally leave out engineering edge cases, skip numeric performance or security targets (writing <em>"must be fast and secure"</em> instead of <em>"p95 latency &lt;= 500 ms with RBAC"</em>), hide subtle contradictions across pages, and treat human workflow problems (like finance sign-offs or staff training) as if code alone could solve them.</p>
+  <p>If you paste that raw PRD into a single Large Language Model (LLM) and ask it to <em>"write the specification"</em> or <em>"build the code,"</em> it fails in the opposite way: instead of pausing to ask clarifying questions, it confidently guesses the missing rules, writes code for its wrong guesses, and even writes unit tests that pass its own wrong code.</p>
+  <p><strong>ReqHQ v2 (<code>reqhq</code>)</strong> fixes this upstream gap <strong>before a single line of target code is written</strong>, running primarily on an ordinary consumer laptop (Windows 11, integrated <code>2.0 GB</code> VRAM GPU, <code>13.35 GB</code> RAM) rather than expensive cloud servers. It combines:</p>
+  <ol>
+    <li><strong>Deterministic Pre-LLM Document Cleaning &amp; Semantic Chunking</strong> (cutting document noise nearly in half before any AI model runs),</li>
+    <li><strong>Five Sequential Local Specialist Critics</strong> running on a small on-device language model (<code>qwen3:4b</code>) that ask a human only a compact batch of high-value clarifying questions,</li>
+    <li><strong>Socio-Technical Triage</strong> that separates requirements into <strong>Software</strong>, <strong>Process</strong> (human SOPs), <strong>Training</strong> (staff onboarding), or <strong>Hybrid</strong> tracks with formal Architecture Decision Records (ADRs),</li>
+    <li><strong>Formal Mathematical Checking in Alloy 6.2</strong> backed by an anti-vacuity sanity check (<strong>Vacuity Gate</strong>), and</li>
+    <li><strong>Cryptographically Sealed Python Guardrails &amp; Randomized Edge-Case Tests</strong> that prevent downstream coding agents from weakening failing checks.</li>
+  </ol>
+  <h3>1.2 Plain-English Glossary of Technical Terms Used in This Report</h3>
+  <p>To make this report accessible to both non-specialists and systems architects, every specialized term is defined plainly here:</p>
+  <table>
+    <thead><tr>
+      <th>Technical Term</th>
+      <th>Plain-English Explanation</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Pydantic v2 (<code>extra=&quot;forbid&quot;</code>)</strong></td>
+        <td>Think of Pydantic as a <strong>strict digital form checker</strong> for AI outputs and Python function inputs. Turning on <code>extra=&quot;forbid&quot;</code> works like a bank form that rejects both missing required boxes <em>and</em> extra scribbled notes in the margins—so an AI model cannot silently drop a required field or hallucinate unexpected JSON keys.</td>
+      </tr>
+      <tr>
+        <td><strong>Vacuity Gate (<code>run __vacuity_witness_*</code>)</strong></td>
+        <td>A <strong>sanity check against "empty-world" logic bugs</strong>. In mathematical logic, if two rules contradict each other (e.g., <em>"refunds must be under $100"</em> AND <em>"refunds must be over $500"</em>), zero valid refunds can exist. Because no valid scenario exists, a solver checking <em>"can any bad refund happen?"</em> happily reports <em>"No counterexample found — PASS!"</em> Our Vacuity Gate stops that trap by forcing Alloy 6.2 to first prove at least one concrete valid scenario exists (<code>SAT</code>) before trusting any safety check (<code>UNSAT</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Constrained Decoding (<code>&quot;think&quot;: False</code>, JSON Schema)</strong></td>
+        <td>Steering the local AI model token-by-token so it can only emit valid structured JSON matching our form, and disabling hidden internal scratchpad thoughts (<code>&quot;think&quot;: False</code>) so small reasoning models (<code>qwen3:4b</code>) do not waste their entire output budget thinking silently and returning an empty string.</td>
+      </tr>
+      <tr>
+        <td><strong>Property-Based Testing (Hypothesis PBT)</strong></td>
+        <td>Instead of testing code on 2–3 hand-picked examples, <strong>Hypothesis</strong> automatically generates <strong>200+ randomized, adversarial inputs</strong> (zero, negative numbers, exact boundary limits, unusual strings) to try to break each business rule.</td>
+      </tr>
+      <tr>
+        <td><strong>Tamper Lock (<code>pbt_lock.sha256</code>)</strong></td>
+        <td>A cryptographic SHA-256 fingerprint file sealing our generated contract and Hypothesis test files. Before grading a coding agent, <code>reqhq</code> recomputes every file's fingerprint and immediately fails (<code>ContractTamperError</code>) if even <strong>1 byte</strong> of a test was weakened or altered.</td>
+      </tr>
+      <tr>
+        <td><strong>AST Mutation Testing (<code>ASTMutantEngine</code>)</strong></td>
+        <td><strong>"Testing the tests."</strong> Our Windows-native engine automatically injects tiny single-site bugs into the Python code's syntax tree (e.g., flipping <code>&lt;</code> to <code>&lt;=</code>, <code>+</code> to <code>-</code>, or <code>and</code> to <code>or</code>) and measures what percentage of those injected bugs the test suite catches ("kills").</td>
+      </tr>
+      <tr>
+        <td><strong>Local-First <code>TIER_0</code> Routing</strong></td>
+        <td>Running routine AI steps privately and for free on a consumer laptop (<code>TIER_0</code> = <code>&lt;= 4 GB</code> VRAM, running Ollama <code>qwen3:4b</code>), and only escalating to free-tier cloud models (Google Gemini / Groq) after stripping personal data (PII) when local retries exhaust or two critics disagree.</td>
+      </tr>
+      <tr>
+        <td><strong>Mock Quarantine (<code>VERIFIED_LIVE</code> vs. <code>DRY_RUN_UNSCORED</code>)</strong></td>
+        <td>A strict scientific honesty lock: offline fake/mock dry-runs used for fast CI testing are automatically stamped <code>DRY_RUN_UNSCORED</code> and rejected fail-closed by <code>--strict-live</code> so synthetic numbers can never masquerade as live experimental evidence.</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>1.3 Headline <code>VERIFIED_LIVE</code> Results (<code>eval_live_v6_full</code> + <code>eval_live_v6_ablate</code> + <code>eval_cleaner_trial</code>)</h3>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-val">67.06% vs 12.68%</div>
+      <div class="kpi-lbl">L1 Gap Recall (<code>p=0.00122</code>) &middot; <code>-57.52%</code> Qs &middot; <code>0</code> Cloud Calls</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">48/48 vs 24/48</div>
+      <div class="kpi-lbl">L2 Alloy Contradictions (<code>p=1.19e-7</code>) &middot; 100% Route (<code>&kappa;=1.0</code>)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">-93.19% / -83.01%</div>
+      <div class="kpi-lbl">L4 Cloud Reqs / Tokens Cut &middot; <code>75.6 MB</code> RAM &middot; <code>0.000</code> F1 Drop</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-val">100.00% Cov</div>
+      <div class="kpi-lbl"><code>14,334/14,334</code> Stmts (99 mods) &middot; <code>487</code> Tests &middot; <code>27</code> ADRs</div>
+    </div>
+  </div>
+  <p>All numbers below come verbatim from our single audited large-scale live study (<code>docs/final_report/EVIDENCE_LEDGER.json</code>, strictly dev-split only, <code>seed=42</code>, <code>replicates=2</code>, <code>0</code> failure events across all <code>137</code> live records):</p>
+  <table>
+    <thead><tr>
+      <th>Evaluation Pillar</th>
+      <th>Verified Live Result</th>
+      <th>Statistical Proof &amp; Operational Footprint</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>L1 Iterative Gap Elicitation (<code>n=14</code> dev projects)</strong></td>
+        <td><strong><code>67.06%</code></strong> gap recall vs. <code>12.68%</code> single-pass (<code>+54.38 pp</code>); <strong><code>15.93</code></strong> questions vs. <code>37.50</code> exhaustive (<strong><code>-57.52%</code></strong>)</td>
+        <td>Exact Wilcoxon recall <strong><code>p = 0.00122</code></strong> (95% CI <code>[0.351, 0.720]</code>); questions <strong><code>p = 0.00415</code></strong> (CI <code>[-35.71, -9.50]</code>); <strong><code>0</code> cloud calls</strong> (<code>100%</code> local Ollama)</td>
+      </tr>
+      <tr>
+        <td><strong>L2 Formal Alloy 6.2 &amp; Socio-Tech Triage (<code>n=48</code> cases)</strong></td>
+        <td><strong><code>100.0%</code></strong> routing accuracy (<code>κ = 1.00</code>); live Alloy 6.2 caught <strong><code>48/48</code></strong> contradictions vs. <strong><code>24/48</code></strong> LLM-only (<code>0/24</code> on concise one-liners)</td>
+        <td>Exact McNemar <strong><code>p = 1.19e-7</code></strong> (<code>b=24, c=0</code>); ADR rubric <strong><code>1.000</code></strong> vs. <code>0.250</code> software-only (Wilcoxon <strong><code>p = 4.44e-12</code></strong>); <strong><code>0</code> Alloy errors</strong></td>
+      </tr>
+      <tr>
+        <td><strong>L3 Downstream Coding (<code>n=72</code> trials / <code>12</code> tasks)</strong></td>
+        <td><strong>Cond C (<code>reqhq_full_bundle</code>):</strong> <strong><code>24/24</code> (<code>100%</code>)</strong> unseen Hidden Pass@1, <strong><code>0/24</code></strong> repair stalls, <strong><code>0.6751</code></strong> mutation score, <strong><code>24/24</code></strong> Alloy+lock verified, <strong>#1 Pareto quality (<code>0.8917</code>)</strong></td>
+        <td>Cond C &gt; Cond A Pass@1 (<code>24/24</code> vs. <code>0/24</code>, <strong><code>p = 1.19e-7</code></strong>); Cond B tied <code>24/24</code> Pass@1 with <code>8/24</code> stalled trials &amp; <code>0.6295</code> mutation → <strong>H4 formally <code>REFUTED</code></strong> (see Section 6.2)</td>
+      </tr>
+      <tr>
+        <td><strong>L4 Local-First Efficiency &amp; Laptop Footprint</strong></td>
+        <td><strong><code>0.0000</code></strong> F1 drop (<code>0.2196</code> vs. <code>0.2196</code>); <strong><code>-93.19%</code></strong> cloud requests (<code>81/1,190</code>); <strong><code>-83.01%</code></strong> cloud tokens (<code>164,522/968,208</code>)</td>
+        <td><code>84.30%</code> local-only steps (<code>451/535</code>); <strong><code>75.6 MB</code></strong> (<code>75.645 MB</code>) peak Python RAM; <strong><code>1.33 GB</code></strong> (<code>1,331.2 MB</code>) peak VRAM</td>
+      </tr>
+      <tr>
+        <td><strong>Live Proposal B3 &amp; Critic Ablations (<code>n=98</code> records)</strong></td>
+        <td><code>full_5_critics</code> <strong><code>94.29%</code></strong> recall (<code>11/14</code> projects at <code>100%</code>) vs. <code>b3_no_human</code> <strong><code>0.00%</code></strong> (<strong><code>-94.29 pp</code></strong>)</td>
+        <td><code>100%</code> local Ollama (<code>0</code> cloud calls); removing <code>LogicalConsistencyCritic</code> caused the largest unique drop (<strong><code>-2.74 pp</code></strong>)</td>
+      </tr>
+      <tr>
+        <td><strong>Pre-LLM Cleaner v2 &amp; Semantic Chunking (<code>n=15</code> SRS)</strong></td>
+        <td><code>1,649,072</code> raw → <code>924,219</code> cleaned (<code>-43.96%</code>) → <strong><code>824,945</code></strong> LLM-routed chars (<strong><code>-49.98%</code></strong> combined)</td>
+        <td><code>89</code> zero-LLM skipped chunks (<code>105,287</code> chars); <code>355</code> chunks <code>&lt;= 3,400</code> chars (<code>0%</code> clipped); <strong><code>0</code> normative lines removed</strong></td>
+      </tr>
+      <tr>
+        <td><strong>Software Engineering &amp; Governance Gate</strong></td>
+        <td><strong><code>14,334 / 14,334</code></strong> Python statements (<strong><code>100.00%</code></strong> line coverage across <code>99</code> modules); <strong><code>487</code></strong> passing tests</td>
+        <td><strong><code>27</code></strong> Nygard ADRs (<code>24</code> active, <code>3</code> archived); <code>0</code> failures, <code>0</code> skipped (including live Alloy 6.2); <code>16/16</code> bundle SHA-256 hashes verified</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>1.4 Master Hypothesis Verdict Table (Registered Report v1 H1–H3 &amp; Final v2 H1–H4)</h3>
+  <table>
+    <thead><tr>
+      <th>Hypothesis</th>
+      <th>Plain-English Claim</th>
+      <th class="center">Final <code>VERIFIED_LIVE</code> Verdict (<code>eval_live_v6_full</code> + <code>eval_live_v6_ablate</code>)</th>
+      <th>Key Quantitative Evidence &amp; Honest Caveats</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>v1 H1</strong> <em>(Registered)</em></td>
+        <td>Zero-human multi-critic pipeline (<code>B3</code>) beats a single LLM (<code>B1</code>) on NFR recall with precision drop <code>&lt;= 0.03</code></td>
+        <td class="center"><span class="badge badge-amber">REFUTED / NEGATIVE</span></td>
+        <td>Both v1 bounded-dev pilot (<code>B3</code> R=<code>0.1857</code> / P=<code>0.1690</code> vs. <code>B1</code> R=<code>0.4886</code> / P=<code>0.6884</code>) and live v2 <code>b3_no_human</code> (<code>0.00%</code> vs. <code>94.29%</code> recall) prove human input is essential.</td>
+      </tr>
+      <tr>
+        <td><strong>v1 H2</strong> <em>(Registered)</em></td>
+        <td>Small local critic models match cloud LLM critics within <code>0.05</code> F1 at far lower cost &amp; latency</td>
+        <td class="center"><span class="badge badge-blue">EVOLVED &rarr; v2 H2 (SUPPORTED)</span></td>
+        <td>Fine-tuned v1 DistilBERT suffered high unseeded variance (<code>0.6489</code>–<code>0.782</code> macro-F1) and <code>2 GB</code> VRAM thrashing; replaced by sequential <code>qwen3:4b</code>, which now passes the stricter v2 H2 gate.</td>
+      </tr>
+      <tr>
+        <td><strong>v1 H3</strong> <em>(Registered)</em></td>
+        <td>Targeted Q&amp;A achieves <code>&gt;= 95%</code> completeness of ask-everything review with <code>&gt;= 50%</code> fewer questions</td>
+        <td class="center"><span class="badge badge-blue">EVOLVED &rarr; v2 H1 (SUPPORTED)</span></td>
+        <td>Unscored in v1 due to Gemini's 500 RPD quota halt (<code>43/61</code> docs). In v2, question reduction exceeded target (<code>-57.52%</code>, <code>p=0.00415</code>); unranked 5-critic ceiling reached <code>94.29%</code>, converged Layer 1 recall <code>67.06%</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>v2 H1</strong> <em>(Layer 1)</em></td>
+        <td>Iterative delta Q&amp;A catches far more missing requirements than single-pass prompting while asking fewer questions than exhaustive review</td>
+        <td class="center"><span class="badge badge-supported">SUPPORTED</span></td>
+        <td><code>n=14</code> dev projects: <strong><code>67.06%</code></strong> vs. <code>12.68%</code> recall (<strong><code>p = 0.00122</code></strong>, CI <code>[0.351, 0.720]</code>); <strong><code>15.93</code></strong> vs. <code>37.50</code> questions (<strong><code>-57.52%</code></strong>, <strong><code>p = 0.00415</code></strong>); <strong><code>0</code> cloud calls</strong>. <em>Caveat:</em> cooperative simulated oracle.</td>
+      </tr>
+      <tr>
+        <td><strong>v2 H2</strong> <em>(Layer 4)</em></td>
+        <td>Local-first routing stays within <code>0.05</code> F1 of all-cloud critics AND cuts <strong>both</strong> cloud requests and cloud tokens by <code>&gt;= 80%</code></td>
+        <td class="center"><span class="badge badge-supported">SUPPORTED</span></td>
+        <td>F1 parity <strong><code>0.2196</code></strong> vs. <code>0.2196</code> (<code>diff = 0.0000</code>, <code>p = 1.0</code>); cloud requests <strong><code>-93.19%</code></strong> (<code>81/1,190</code>); cloud tokens <strong><code>-83.01%</code></strong> (<code>164,522/968,208</code>); <strong><code>75.6 MB</code></strong> RAM. <em>Caveat:</em> <code>20</code> of <code>69</code> L3 cloud turns replayed <code>PromptCache</code> on deterministic <code>r2</code>.</td>
+      </tr>
+      <tr>
+        <td><strong>v2 H3</strong> <em>(Layer 2)</em></td>
+        <td>Formal Alloy 6.2 catches more logical contradictions than LLM-only review, and socio-technical triage beats software-only ADRs</td>
+        <td class="center"><span class="badge badge-supported">SUPPORTED</span></td>
+        <td><code>n=48</code> cases (<code>8</code> domains): <strong><code>100%</code></strong> route accuracy (<code>κ=1.00</code>); Alloy <strong><code>48/48</code></strong> vs. LLM-only <strong><code>24/48</code></strong> (<code>0/24</code> one-liners, McNemar <strong><code>p = 1.19e-7</code></strong>); ADR rubric <strong><code>1.000</code></strong> vs. <code>0.250</code> (<strong><code>p = 4.44e-12</code></strong>).</td>
+      </tr>
+      <tr>
+        <td><strong>v2 H4</strong> <em>(Layer 3)</em></td>
+        <td>Full <code>reqhq</code> bundle (Cond C) strictly beats <strong>both</strong> Raw PRD (Cond A) and Single-Pass Spec (Cond B) on Pass@1, PBT pass rate, AND mutation score</td>
+        <td class="center"><span class="badge badge-refuted">REFUTED</span> <em>(formal all-3-metric gate)</em></td>
+        <td><code>n=72</code> trials (<code>24</code> pairs): Cond C scored <strong><code>24/24</code> (<code>100%</code>)</strong> Hidden Pass@1 (vs. Cond A <code>0/24</code>, <strong><code>p = 1.19e-7</code></strong>), <strong><code>0/24</code></strong> stalls (vs. <code>8/24</code> Cond B, <code>21</code> in Cond A), <code>0.6751</code> mut (vs. <code>0.6295</code> Cond B), <strong><code>24/24</code></strong> Alloy+lock, <strong>#1 Pareto (<code>0.8917</code>)</strong>. Formally <code>REFUTED</code> because Cond B hit the <code>100%</code> Pass@1 ceiling under <code>gemini-3.1-flash-lite</code> and Cond A inflated self-mutation (<code>0.7572</code>) on its own tests for <code>0%</code>-passing code.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="sec-2">
+  <h2>2. Problem &amp; Evolution from the Registered Report</h2>
+  <h3>2.1 Registered Report Commitments (<code>docs/Project_Proposal_ReqHQ.pdf</code>)</h3>
+  <p>Our original Registered Report (SHA-256 <code>06c5df6a...</code>) committed to evaluating four baselines—<code>B1</code> (single LLM), <code>B2</code> (orchestrator + cloud LLM critics), <code>B3</code> (pipeline without human input), and <code>B4</code> (ask-everything human review, plus leave-one-critic-out ablations)—on the public <strong>PURE</strong> requirements collection and <strong>PROMISE NFR</strong> corpus with project-level frozen test splits, anchored by a strict honesty pledge:</p>
+  <div class="callout callout-warn"><em>"Negative results will be reported as they are. If H1 fails, the ablations will show which critic or step is responsible."</em></div>
+  <h3>2.2 Five Concrete Bottlenecks Observed in Prototype v1 (<code>src/specpipe/</code>)</h3>
+  <p>Running our initial v1 prototype (<code>src/specpipe/</code>, preserved untouched with all <code>87</code> legacy tests still passing) exposed five empirical failure modes documented in <code>eval/runs/</code> and <code>docs/ReqHQ_MidSubmissionReport.pdf</code>:</p>
+  <ol>
+    <li><strong>Cloud Quota Wall (<code>eval/runs/PREGEN-20261106-manifest.json</code>, SHA-256 <code>c78aaefc...</code>):</strong> Calling cloud Gemini for every stage exhausted the 500 requests-per-day free tier and halted (<code>status: &quot;paused (budget)&quot;</code>) after <strong><code>43/61</code></strong> PURE <code>dev</code> documents, leaving <code>18/61</code> documents unscored.</li>
+    <li><strong>Silent <code>120K</code>-Character Truncation (<code>eval/runs/DEV-bounded-20261107T083218Z-meta.json</code>, SHA-256 <code>b77c03fd...</code>):</strong> <strong><code>18/61</code></strong> real industrial PURE <code>dev</code> documents exceeded <code>120,000</code> characters, causing v1 to silently chop off the end of long specifications.</li>
+    <li><strong>Zero-Human Critic Over-Emission (<code>eval/runs/DEV-bounded-20261107T083218Z-scores.json</code>, SHA-256 <code>25f89b79...</code>, <code>n=3</code> FROZEN PURE dev docs, <code>audited=false</code>):</strong> Without human filtering, v1 critics over-generated noisy clauses (<code>58</code> predictions vs. <code>28</code> gold on <code>cctns</code>), causing <code>B2</code> and <code>B3</code> to lose badly to <code>B1</code>:</li>
+  </ol>
+  <table>
+    <thead><tr>
+      <th>v1 Pilot Baseline (<code>n=3</code> FROZEN PURE dev)</th>
+      <th class="num">Mean Precision</th>
+      <th class="num">Mean Recall</th>
+      <th class="num">Mean F1</th>
+      <th class="num"><code>cctns</code> F1 (<code>n=28</code>)</th>
+      <th class="num"><code>gamma_j</code> F1 (<code>n=25</code>)</th>
+      <th class="num"><code>dii</code> F1 (<code>n=35</code>)</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong><code>B1</code> (Single LLM)</strong></td>
+        <td class="num"><code>0.6884</code></td>
+        <td class="num"><code>0.4886</code></td>
+        <td class="num"><strong><code>0.5666</code></strong></td>
+        <td class="num"><code>0.5833</code> (20 pred)</td>
+        <td class="num"><code>0.7391</code> (21 pred)</td>
+        <td class="num"><code>0.3774</code> (18 pred)</td>
+      </tr>
+      <tr>
+        <td><strong><code>B2</code> (Orchestrator + Cloud Critics)</strong></td>
+        <td class="num"><code>0.1889</code></td>
+        <td class="num"><code>0.2257</code></td>
+        <td class="num"><code>0.1988</code></td>
+        <td class="num"><code>0.0465</code> (58 pred)</td>
+        <td class="num"><code>0.4407</code> (34 pred)</td>
+        <td class="num"><code>0.1091</code> (20 pred)</td>
+      </tr>
+      <tr>
+        <td><strong><code>B3</code> (Pipeline Without Human)</strong></td>
+        <td class="num"><code>0.1690</code></td>
+        <td class="num"><code>0.1857</code></td>
+        <td class="num"><code>0.1709</code></td>
+        <td class="num"><code>0.0465</code> (58 pred)</td>
+        <td class="num"><code>0.3571</code> (31 pred)</td>
+        <td class="num"><code>0.1091</code> (20 pred)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>A two-model cross-check across <code>8</code> shared docs (<code>eval/runs/crosscheck_shared8.json</code>, SHA-256 <code>0e671be3...</code>: <code>207</code> vs. <code>261</code> suggestions, <code>99</code> greedy Token-Jaccard <code>&gt;= 0.6</code> matches) showed <code>94.9%</code> kind agreement on overlap (<code>47.8%</code> coverage of Model A), proving that LLM-as-a-judge agreement is only an attention signal—humans must decide.</p>
+  <ol start="4">
+    <li><strong>Fine-Tuned SLM Variance &amp; <code>2 GB</code> VRAM Thrashing:</strong> In Stage 3 PROMISE <code>dev</code> training pilots, TF-IDF + Logistic Regression scored <code>0.744</code> accuracy / <code>0.679</code> macro-F1, while DistilBERT GPU sweeps peaked at <code>0.826</code> / <code>0.782</code> (unpreserved) but swung down to <code>0.523</code> / <code>0.235</code> (<code>0.6489</code> preserved checkpoint). Loading 3 separate fine-tuned models simultaneously also thrashed a <code>2 GB</code> laptop GPU.</li>
+    <li><strong>Software-Only Blind Spots &amp; Unverified Specs:</strong> v1 assumed every requirement should become software code—missing human SOPs and training prerequisites—and had no formal contradiction checker or tamper-proof downstream coding guardrails.</li>
+  </ol>
+  <h3>2.3 How Each Bottleneck Shaped <code>reqhq</code> v2</h3>
+  <table>
+    <thead><tr>
+      <th>Observed v1 Bottleneck</th>
+      <th><code>reqhq</code> v2 Engineering Solution (<code>src/reqhq/</code>, isolated per <code>ADR-0002</code>)</th>
+      <th>Governing ADRs</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td>500 RPD cloud halt &amp; <code>2 GB</code> VRAM thrashing</td>
+        <td>Local-first <code>TIER_0</code> router running <strong>1 quantized SLM (<code>qwen3:4b</code>) sequentially</strong>, backed by a 90% <code>QuotaLedger</code>, <code>PromptCache</code>, and Gemini/Groq failover</td>
+        <td><code>ADR-0018</code>, <code>ADR-0019</code>, <code>ADR-0023</code></td>
+      </tr>
+      <tr>
+        <td><code>120K</code>-char silent tail truncation (<code>18/61</code> docs)</td>
+        <td>Deterministic <strong>PDFTextCleaner v2</strong> (<code>protect_normative_lines=True</code>), IEEE-830 heading promotion, <code>SectionRole</code> triage, and TF-IDF cosine-valley chunking (<code>&lt;= 3,400</code> chars)</td>
+        <td><code>ADR-0004</code>, <code>ADR-0025</code>, <code>ADR-0026</code>, <code>ADR-0027</code></td>
+      </tr>
+      <tr>
+        <td>Noisy zero-human critics (<code>B3</code> F1 = <code>0.1709</code>)</td>
+        <td>5-critic iterative <strong>delta-convergence loop</strong> with semantic batch clustering, targeted 3–5 question turns, and trace-preserving deduplication</td>
+        <td><code>ADR-0007</code>, <code>ADR-0027</code></td>
+      </tr>
+      <tr>
+        <td>Software-only bias &amp; hidden contradictions</td>
+        <td>4-track <strong>Socio-Technical Triage</strong> (<code>SOFTWARE</code>/<code>PROCESS</code>/<code>TRAINING</code>/<code>HYBRID</code>) + Nygard ADRs + headless <strong>Alloy 6.2</strong> solver with paired <strong>Vacuity Gate</strong></td>
+        <td><code>ADR-0008</code>, <code>ADR-0009</code>, <code>ADR-0010</code></td>
+      </tr>
+      <tr>
+        <td>No downstream coding safety guarantee</td>
+        <td>Dual-layer <strong>Pydantic v2 (<code>extra=&quot;forbid&quot;</code>)</strong> runtime guards + <strong>Hypothesis PBT</strong> suites sealed by <strong><code>pbt_lock.sha256</code></strong> + Windows-native <strong><code>ASTMutantEngine</code></strong></td>
+        <td><code>ADR-0011</code>, <code>ADR-0012</code>, <code>ADR-0022</code></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="sec-3" class="page-break">
+  <h2>3. System Architecture (<code>reqhq</code> v2): Deep-Dive Walkthrough of Every Stage</h2>
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 170" role="img" class="chart-svg" aria-label="ReqHQ v2 Five-Stage Local-First Pipeline">
+  <rect x="0" y="0" width="920" height="170" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="16" y="28" width="160" height="114" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="16" y="28" width="160" height="24" rx="6" fill="#0f766e"/>
+  <text x="96" y="44" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff">1. Smart Ingestion</text>
+  <text x="96" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">Cleaner v2 + Triage</text>
+  <text x="96" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">TF-IDF Chunker (&lt;=3.4K)</text>
+  <text x="96" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f766e">-49.98% chars | 0 lost</text>
+  <text x="96" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#475569">ADR-0025 / ADR-0026</text>
+  <line x1="176" y1="85" x2="196" y2="85" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="198" y="28" width="160" height="114" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="198" y="28" width="160" height="24" rx="6" fill="#0f766e"/>
+  <text x="278" y="44" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff">2. 5-Critic Delta Loop</text>
+  <text x="278" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">Local qwen3:4b (TIER_0)</text>
+  <text x="278" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">Targeted Human Q&amp;A</text>
+  <text x="278" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f766e">67.1% rec | -57.5% Qs</text>
+  <text x="278" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#475569">0 L1 Cloud Calls</text>
+  <line x1="358" y1="85" x2="378" y2="85" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="380" y="28" width="160" height="114" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="380" y="28" width="160" height="24" rx="6" fill="#0f766e"/>
+  <text x="460" y="44" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff">3. Socio-Tech Triage</text>
+  <text x="460" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">SW / Process / Train / Hyb</text>
+  <text x="460" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">Target Routing ADRs</text>
+  <text x="460" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f766e">100% acc (kappa=1.00)</text>
+  <text x="460" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#475569">ADR Rubric 1.000</text>
+  <line x1="540" y1="85" x2="560" y2="85" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="562" y="28" width="160" height="114" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="562" y="28" width="160" height="24" rx="6" fill="#0f766e"/>
+  <text x="642" y="44" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff">4. Alloy 6.2 + Vacuity</text>
+  <text x="642" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">Two-Layer Literate .als</text>
+  <text x="642" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">UNSAT Check + SAT Witness</text>
+  <text x="642" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f766e">48/48 caught (0 errors)</text>
+  <text x="642" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#475569">Temurin JRE 21 + Alloy 6.2</text>
+  <line x1="722" y1="85" x2="742" y2="85" stroke="#0f766e" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="744" y="28" width="160" height="114" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="744" y="28" width="160" height="24" rx="6" fill="#0f766e"/>
+  <text x="824" y="44" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#ffffff">5. Locked PBT Handoff</text>
+  <text x="824" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">Pydantic + Hypothesis</text>
+  <text x="824" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#0f172a">pbt_lock.sha256 + AST Mut</text>
+  <text x="824" y="112" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" font-weight="600" fill="#0f766e">24/24 Pass@1 | 0 Stalls</text>
+  <text x="824" y="129" text-anchor="middle" font-family="system-ui, sans-serif" font-size="9.5" fill="#475569">Pareto #1 (0.8917)</text>
+</svg>
+    <figcaption><strong>Figure 1:</strong> Five-stage local-first <code>reqhq</code> v2 architecture from pre-LLM deterministic cleaning through live Alloy 6.2 formal verification and SHA-256 tamper-locked PBT handoff.</figcaption>
+  </figure>
+  <p>Every session in <code>reqhq</code> v2 is persisted in an append-only <code>SessionEventLog</code> (<code>SQLite + JSONL</code>, <code>ADR-0005</code>) so long runs survive crashes and resume with zero duplicates. Below is a concrete, stage-by-stage explanation—written in plain language and backed by <strong>real prompts and generated artifacts</strong> from our live <code>eval_live_v6_full</code> study.</p>
+  <p>!<a href="./live_release/fig_decomposition_flow.png">ReqHQ v2 Decomposition &amp; Smart Ingestion Flow</a></p>
+  <h3>3.1 Stage 1 — Pre-LLM Smart Ingestion &amp; Atomic Decomposition (<code>ADR-0004</code>, <code>ADR-0025</code>–<code>0027</code>)</h3>
+  <p><strong>Plain-English Idea:</strong> Before sending a messy 100-page PDF to a small laptop AI, clean out the junk deterministically using fast Python rules—without spending a single AI token—and slice the remaining text along natural topic boundaries so every piece fits cleanly inside the model's context window.</p>
+  <p><strong>How it works step-by-step:</strong></p>
+  <ol>
+    <li><strong>Immutable Snapshotting (<code>snapshot.py</code>, <code>connectors.py</code>):</strong> Inputs (a 1-liner brief, local <code>.md</code>/<code>.txt</code>/<code>.pdf</code>/<code>.docx</code>, or read-only Google Drive / SharePoint files) are hashed with SHA-256 so every downstream requirement links back to exact source bytes.</li>
+    <li><strong>Deterministic PDF Cleaning (<code>src/reqhq/ingestion/cleaner.py</code>):</strong> Applies 11 rule categories—removing repeated page headers/footers, Tables of Contents (with duplicate-section body-start exit detection), revision histories, page numbers, copyright stamps, and broken PDF line wraps, while reconstructing multi-column PDF tables into clean Markdown pipe tables (<code>| Term | Definition |</code>) and hoisting vertically centered row numbers. A hard safety shield (<code>protect_normative_lines=True</code>) guarantees that any line containing normative modals (<code>shall</code>, <code>must</code>, <code>REQ-</code>, <code>FR-</code>, <code>NFR-</code>) is <strong>never</strong> dropped.</li>
+    <li><strong>Heading Promotion &amp; Section-Role Triage (<code>src/reqhq/ingestion/semantic_chunker.py</code>):</strong> Promotes numbered IEEE-830 titles to Markdown <code>#</code> headings, then classifies every section into one of four roles:</li>
+  </ol>
+  <ul>
+    <li><code>GLOSSARY_ONLY</code> → extracted deterministically into the shared <code>GlobalGlossary</code> (<strong><code>0</code> LLM calls</strong>).</li>
+    <li><code>BACKGROUND_REFERENCE</code> (zero normative modals) → routed to background context (<strong><code>0</code> LLM calls</strong>).</li>
+    <li><code>CONSTRAINTS_ASSUMPTIONS</code> &amp; <code>REQUIREMENT_DENSE</code> → routed to the AI decomposer.</li>
+  </ul>
+  <ol start="4">
+    <li><strong>TF-IDF Cosine-Valley Chunking &amp; Decomposition (<code>semantic_chunker.py</code>, <code>decomposer.py</code>):</strong> Large sections are split at natural topic shifts (local valleys in TF-IDF + RE concept-synonym cosine similarity) into cohesive chunks of <strong><code>&lt;= 3,400</code> characters</strong> (fitting comfortably below <code>RequirementDecomposer</code>'s <code>3,600</code>-char excerpt limit for <strong><code>0%</code> silent tail clipping</strong>). Each chunk is decomposed into typed <code>RequirementNode</code> objects (<code>req_id</code>, <code>title</code>, <code>statement</code>, <code>kind</code>, <code>priority</code>, <code>acceptance_criteria</code>, verbatim <code>TraceLink</code>) and <code>RequirementEdge</code> links (<code>DEPENDS_ON</code>, <code>REFINES</code>, <code>CONFLICTS_WITH</code>). Finally, <code>deduplicate_requirements()</code> merges near-duplicates (<code>cosine &gt;= 0.85</code>) while preserving all <code>TraceLink</code> provenance.</li>
+  </ol>
+  <h3>3.2 Stage 2 — Local-First 5-Critic Delta Convergence (<code>ADR-0007</code>, <code>ADR-0027</code>)</h3>
+  <p>!<a href="./live_release/fig_5_critics_delta_loop.png">ReqHQ v2 Five-Critic Iterative Delta Convergence Loop</a></p>
+  <p><strong>Plain-English Idea:</strong> Instead of asking one overwhelmed AI <em>"what's wrong with this 50-page spec?"</em>, <code>reqhq</code> hands small, topically grouped batches of up to 5 requirements (<code>cluster_requirements_into_batches</code>) to <strong>five focused reviewers</strong>, one after another, on the same loaded local laptop model (<code>qwen3:4b</code>). Rather than dumping 100 noisy complaints on the user, it prioritizes the top questions, asks the human, and then re-checks <strong>only</strong> the small neighborhood of requirements affected by the user's answer.</p>
+  <h4>Exact System Prompts (Rubrics) Used by the Five Critics (<code>src/reqhq/elicitation/critics.py</code>)</h4>
+  <p>Every critic sends a concise role rubric as its <code>system_prompt</code> alongside <code>temperature=0.0</code>, <code>max_tokens=1024</code>, <code>&quot;think&quot;: False</code>, and a strict Pydantic v2 JSON schema (<code>_CriticResponsePayload</code>, <code>extra=&quot;forbid&quot;</code>):</p>
+  <p>| # | Specialist Critic | Exact System Prompt (<code>rubric</code>) in <code>src/reqhq/elicitation/critics.py</code> | Deterministic Fallback (if LLM fails) | | :-: | :--- | :--- | :--- | | <strong>1</strong> | <strong>Functional Completeness</strong> | <em>"You are the Functional Completeness Critic. Flag missing inputs/outputs, boundary conditions, failure handling, and untestable requirements."</em> | Flags any node with empty <code>acceptance_criteria</code> and no user clarification (<code>BLOCKER</code> for <code>P0</code>, else <code>MAJOR</code>). | | <strong>2</strong> | <strong>Non-Functional Quality</strong> | <em>"You are the Non-Functional Quality Critic. Flag missing quantitative SLA, latency, security, privacy, availability, and observability targets."</em> | Flags non-process nodes lacking measurable regex patterns (<code>ms</code>, <code>p95</code>, <code>SLA</code>, <code>RBAC</code>, <code>TLS</code>, <code>audit log</code>). | | <strong>3</strong> | <strong>Logical Consistency</strong> | <em>"You are the Logical Consistency Critic. Flag contradictions, mutually exclusive constraints, cyclic assumptions, and conflicting state transitions."</em> | Scans <code>graph.edges</code> for unresolved <code>CONFLICTS_WITH</code> links (<code>BLOCKER</code>). | | <strong>4</strong> | <strong>Process &amp; Operational</strong> | <em>"You are the Process &amp; Operational Critic. Flag missing human approval SOPs, incident escalation owners, operational runbooks, and governance boundaries."</em> | Flags <code>PROCESS</code> nodes or operational triggers (<code>approval</code>, <code>payment</code>, <code>incident</code>, <code>audit</code>, <code>compliance</code>, <code>escalat</code>). | | <strong>5</strong> | <strong>Training &amp; Adoption</strong> | <em>"You are the Training &amp; Adoption Critic. Flag user-facing or role-gated workflows lacking training prerequisites, role certification, or rollout plans."</em> | Flags nodes mentioning human roles (<code>training</code>, <code>staff</code>, <code>operator</code>, <code>admin</code>, <code>onboarding</code>, <code>workflow</code>). |</p>
+  <h4>Sample User Prompt Sent to a Critic (<code>_format_nodes_compact()</code>, <code>&lt;= 5,500</code> chars)</h4>
+  <pre><code class="lang-text">## Global Glossary
+- Dual-Control Review: Manual sign-off by two authorized Finance Operations officers.
+- Chargeback: Disputed card settlement reversed by issuing bank.
+
+## Target Requirements
+- REQ-01 [functional/P0] Auto-approve small refunds: The service shall auto-approve small refunds quickly and escalate large or chargeback refunds. | AC: none
+- REQ-02 [functional/P0] Refund SLA tracking: The service shall track refund processing turnaround times. | AC: none
+
+Return strict JSON: {&quot;findings&quot;: [{&quot;req_id&quot;, &quot;severity&quot;, &quot;title&quot;, &quot;description&quot;, &quot;suggested_question&quot;, &quot;recommended_default&quot;}]}. Return {&quot;findings&quot;: []} if no gaps remain.</code></pre>
+  <h4>How Inter-Critic Disagreement Arbitration &amp; Delta Convergence Work</h4>
+  <ul>
+    <li><strong>Detecting Critic Disagreements (<code>_findings_conflict()</code>):</strong> If two critics flag the same <code>REQ-ID</code> with opposing polarity (e.g., <code>sync</code> vs. <code>async</code>, <code>mandatory</code> vs. <code>optional</code>, <code>allow</code> vs. <code>deny</code>) or explicit <code>conflicts_with</code>, <code>CriticPanel</code> builds a compact arbitration prompt:</li>
+  </ul>
+  <pre><code class="lang-text">  System: &quot;You are a senior requirements arbitrator. Reconcile the conflicting critic assessments into a single clear resolution.&quot;
+  User:   &quot;Arbitrate critic disagreement on REQ-01:
+           - non_functional_quality (major): Missing synchronous audit log | ...
+           - functional_completeness (blocker): Async sub-50ms approval path | ...
+           Return strict JSON: {&quot;resolution&quot;: &quot;...&quot;, &quot;recommended_default&quot;: &quot;...&quot;}.&quot;</code></pre>
+  <p>Because disagreement arbitration carries an explicit audited <code>EscalationReason.CRITIC_DISAGREEMENT</code>, <code>ProviderRouter</code> short-circuits straight to PII-scrubbed cloud arbitration (Gemini / Groq) in ~1.5s without burning redundant local SLM cycles.</p>
+  <ul>
+    <li><strong>Delta-Only Re-Critiquing (<code>DeltaDependencyTracker</code> in <code>delta.py</code>):</strong> When the user answers a question (or rewinds history with <code>reqhq revise</code>), <code>DeltaDependencyTracker</code> runs a breadth-first search (BFS) over <code>DEPENDS_ON</code> / <code>REFINES</code> / <code>CONFLICTS_WITH</code> edges from the edited <code>REQ-ID</code>s and re-critiques <strong>only</strong> that impacted subgraph. If a team chooses to ship early via <code>reqhq finalize --accept-defaults</code>, every unanswered finding is explicitly recorded as an Assumption ADR (<code>ADR-AXXX.md</code>, <code>user_confirmed: false</code>) rather than silently hidden.</li>
+  </ul>
+  <h3>3.3 Stage 3 — Socio-Technical Triage &amp; Target ADR Synthesis (<code>ADR-0008</code>)</h3>
+  <p><strong>Plain-English Idea:</strong> Real-world software failures often happen because teams try to code their way out of an organizational problem (e.g., writing an automated override button instead of defining a human dual-approval SOP and staff certification). Stage 3 forces an explicit architectural decision on <em>who</em> or <em>what</em> owns every requirement.</p>
+  <ul>
+    <li><strong>Four Routing Tracks (<code>src/reqhq/synthesis/triage.py</code>):</strong></li>
+    <li><code>SOFTWARE</code> — Implemented in code and formally verified in Stage 4 &amp; Stage 5.</li>
+    <li><code>PROCESS</code> — Owned by human Standard Operating Procedures (SOPs), SLAs, and escalation runbooks (<code>Process_and_Training.md</code>).</li>
+    <li><code>TRAINING</code> — Owned by role onboarding, certification, and job aids (<code>Process_and_Training.md</code>).</li>
+    <li><code>HYBRID</code> — Coordinated across software enforcement + human SOP/training (e.g., code routes high-value refunds to <code>dual_control_review</code>, while Finance Ops SOP defines the two-person sign-off).</li>
+    <li><strong>Strict ADR Namespace Isolation:</strong> Target-system Routing ADRs (<code>&lt;export_dir&gt;/ADRs/ADR-RXXX.md</code>) and Assumption ADRs (<code>ADR-AXXX.md</code>) are strictly isolated from our repository's own governance ADRs (<code>docs/adr/0001</code>–<code>0027</code>) via write-refusal guards on all export/eval CLI commands.</li>
+  </ul>
+  <h3>3.4 Stage 4 — Two-Layer Literate Alloy 6.2 &amp; The Vacuity Gate (<code>ADR-0009</code>, <code>ADR-0010</code>)</h3>
+  <p><strong>Plain-English Idea:</strong> English prose hides logical contradictions effortlessly—especially in short one-liner briefs. Stage 4 translates software-routed requirements into <strong>Alloy 6.2</strong>, a lightweight mathematical model checker (think of it as an automated chess grandmaster that tries millions of combinations of system states to find a counterexample that breaks your safety rules).</p>
+  <h4>Why Two Layers? (Verbatim Excerpt from <code>eval_live_v6_full/bundles/refund_sla_engine/Spec.md</code>)</h4>
+  <p><code>reqhq</code> emits <strong>literate Alloy</strong> directly inside <code>Spec.md</code> (human-readable Markdown prose interleaved with fenced <code>.als</code> code blocks carrying <code>// @trace REQ-XX</code> links), split cleanly into two layers:</p>
+  <ol>
+    <li><strong>Layer 1 (<code>core_domain.als</code> — Static, Version-Agnostic Ontology):</strong> Defines the timeless entities and rules that must <em>always</em> hold (and intentionally forbids temporal keywords so it remains compatible with Alloy 4, 5, and 6). Notice <code>sig HumanActor</code> and <code>sig TrainedRole</code>—software models explicitly reference human roles without trying to code human SOPs:</li>
+  </ol>
+  <pre><code class="lang-alloy">   module core_domain
+   // Layer 1: Version-agnostic relational domain ontology (Alloy 5 &amp; Alloy 6 compatible).
+   sig HumanActor {}
+   sig TrainedRole { assignedTo: some HumanActor }
+   sig SystemEntity {
+     owner: one HumanActor,
+     governingRole: lone TrainedRole
+   }
+   // @trace REQ-01
+   fact Inv_REQ_01 { all e: SystemEntity | some e.owner }</code></pre>
+  <ol start="2">
+    <li><strong>Layer 2 (<code>behavior.als</code> — Mutable State &amp; Temporal Safety/Liveness Rules):</strong> Imports <code>core_domain</code> and uses Alloy 6 mutable fields (<code>var</code>) and Linear Temporal Logic (<code>always</code>, <code>eventually</code>, prime <code>&#x27;</code>) to verify state transitions over time (or deterministically lowers to <code>util/ordering[Time]</code> under <code>--alloy-compat=legacy</code> for Alloy 5 environments):</li>
+  </ol>
+  <pre><code class="lang-alloy">   module behavior
+   open core_domain
+
+   one sig SystemState {
+     var activeEntities: set SystemEntity,
+     var authorizedActors: set HumanActor
+   }
+   pred Init {
+     some SystemState.authorizedActors
+     SystemState.activeEntities.owner in SystemState.authorizedActors
+   }
+   pred ActivateEntity[e: SystemEntity] {
+     e.owner in SystemState.authorizedActors
+     SystemState.activeEntities&#x27; = SystemState.activeEntities + e
+     SystemState.authorizedActors&#x27; = SystemState.authorizedActors
+   }
+   fact Traces { Init; always ((some e: SystemEntity | ActivateEntity[e]) or Stutter) }
+
+   // @trace REQ-01, REQ-02, REQ-03, REQ-04
+   assert SafetyAuthorizedOwnership {
+     always (SystemState.activeEntities.owner in SystemState.authorizedActors)
+   }
+   check SafetyAuthorizedOwnership for 4 but 4 int</code></pre>
+  <h4>How the Vacuity Gate &amp; Headless Alloy 6.2 Runner Work (<code>src/reqhq/alloy/vacuity.py</code>, <code>runner.py</code>)</h4>
+  <p>Before executing <code>java -jar org.alloytools.alloy.dist.jar exec</code>, <code>inject_vacuity_witnesses()</code> scans every <code>assert</code>/<code>check</code> in <code>behavior.als</code> and automatically appends a paired satisfiability witness:</p>
+  <pre><code class="lang-alloy">// --- Auto-injected anti-vacuity witnesses ---
+pred __vacuity_witness_SafetyAuthorizedOwnership {
+  some univ
+}
+run __vacuity_witness_SafetyAuthorizedOwnership for 4 but 4 int</code></pre>
+  <p>Real Alloy 6.2 <code>exec</code> prints its solver summary table to <strong><code>stderr</code></strong> (not <code>stdout</code>). Our runner parses every row and enforces a strict 3-way gate:</p>
+  <table>
+    <thead><tr>
+      <th class="center"><code>run __vacuity_witness_*</code> Result</th>
+      <th class="center"><code>check &lt;Assertion&gt;</code> Result</th>
+      <th><code>reqhq</code> Verdict &amp; Next Action</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td class="center"><strong><code>SAT</code></strong> (a valid world exists!)</td>
+        <td class="center"><strong><code>UNSAT</code></strong> (zero counterexamples found)</td>
+        <td><strong><code>VERIFIED</code> (Non-Vacuous Pass)</strong> — Safe to lower into Stage 5 PBT guardrails.</td>
+      </tr>
+      <tr>
+        <td class="center"><strong><code>UNSAT</code></strong> (contradictory axioms — empty world!)</td>
+        <td class="center"><em>(ignored — would be vacuous truth!)</em></td>
+        <td><strong><code>VACUOUS_UNSAT</code> (Fail Closed)</strong> — Triggers UNSAT core mapping &amp; bounded repair loop (2 local retries → audited cloud escalation <code>ALLOY_REPAIR_EXHAUSTED</code>).</td>
+      </tr>
+      <tr>
+        <td class="center"><strong><code>SAT</code></strong></td>
+        <td class="center"><strong><code>SAT</code></strong> (concrete counterexample found!)</td>
+        <td><strong><code>COUNTEREXAMPLE_FOUND</code></strong> — Extracts violating trace (<code>counterexample.py</code>) &amp; feeds it back to repair the spec or escalate to the user.</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>3.5 Stage 5 — Dual-Layer Pydantic/Hypothesis Guardrails, Tamper Lock &amp; Handoff (<code>ADR-0011</code>, <code>ADR-0012</code>, <code>ADR-0022</code>)</h3>
+  <p><strong>Plain-English Idea:</strong> Even a mathematically verified specification is useless if the downstream coding AI ignores it—or worse, edits the test file to make broken code pass. Stage 5 turns verified requirements into <strong>executable Python armor</strong> in four concrete files (shown verbatim from <code>eval_live_v6_full/bundles/refund_sla_engine/</code>):</p>
+  <ol>
+    <li><strong>Machine-Readable Contract (<code>PBT_Spec.yaml</code>):</strong> Pure-Python YAML (zero <code>PyYAML</code> dependency) pairing every <code>REQ-ID</code> with exact preconditions, assertions, and Hypothesis input generators:</li>
+  </ol>
+  <pre><code class="lang-yaml">   invariants:
+     - invariant_id: PBT-001-REQ_01
+       req_id: REQ-01
+       precondition: &quot;amount &gt;= 0&quot;
+       assertion_expr: &quot;result &gt;= 0&quot;
+       strategies:
+         - parameter_name: amount
+           strategy_expr: &quot;st.integers(min_value=0, max_value=100000)&quot;
+       max_examples: 200</code></pre>
+  <ol start="2">
+    <li><strong>Layer A — Runtime Guardrails (<code>guardrails/task_refund_sla_engine_guards.py</code>):</strong> Strict Pydantic v2 models (<code>extra=&quot;forbid&quot;</code>) plus a fail-closed <code>@enforce_contract</code> decorator that raises <code>ContractViolationError</code> at runtime if invalid data enters or exits the target function:</li>
+  </ol>
+  <pre><code class="lang-python">   class Req01Input(BaseModel):
+       model_config = ConfigDict(extra=&quot;forbid&quot;)
+       amount: int = Field(..., ge=0, le=100000)
+
+   class Req03Input(BaseModel):
+       model_config = ConfigDict(extra=&quot;forbid&quot;)
+       entity_id: str = Field(..., pattern=&quot;^[a-z0-9_-]{1,32}$&quot;)</code></pre>
+  <ol start="3">
+    <li><strong>Layer B — Test-Time Randomized Edge-Case Suite (<code>tests/properties/test_task_refund_sla_engine_pbt.py</code>):</strong> Deterministic Hypothesis tests (<code>derandomize=True, max_examples=200</code>) carrying a <code>PROPERTY_TRACE_MAP</code> back to <code>REQ-ID</code>, <code>ADR-ID</code>, and <code>core_domain.als</code>:</li>
+  </ol>
+  <pre><code class="lang-python">   @settings(derandomize=True, max_examples=200, deadline=None, database=None)
+   @given(amount=st.integers(min_value=0, max_value=100000))
+   def test_pbt_001_req_01(amount) -&gt; None:
+       assume(amount &gt;= 0)
+       _fn = _resolve_target(&quot;enforce_req_01&quot;)
+       ...
+       assert (result &gt;= 0), &quot;[PBT-001-REQ_01 | REQ-01] refund_sla_engine invariant 1&quot;</code></pre>
+  <ol start="4">
+    <li><strong>Cryptographic Tamper Lock (<code>pbt_lock.sha256</code>) &amp; Mutation Harness:</strong> All three files are sealed with SHA-256 digests:</li>
+  </ol>
+  <pre><code class="lang-text">   99ffb8571c25a6d55d1805da9aeed73eab5cfc610d90356c5f3da45eedb154b7  PBT_Spec.yaml
+   09dae0333b9f41240cd16eda84841b5d3f2a5037c03138988750f93d3b6f14e1  guardrails/task_refund_sla_engine_guards.py
+   ed4f94fd39fb7ae575cf05ac308eb9edec60b9a358928a99934595310c0a8773  tests/properties/test_task_refund_sla_engine_pbt.py</code></pre>
+  <p>When a downstream coding agent (or our <code>LiveLLMCodingAgent</code>) receives the read-only handoff bundle (<code>Spec.md</code>, <code>Design.md</code>, <code>PBT_Spec.yaml</code>, <code>HANDOFF_INSTRUCTIONS.md</code>, <code>ADRs/</code>), <code>verify_contract_lock()</code> re-hashes every file before scoring—raising <code>ContractTamperError</code> on any 1-byte modification. Passing code is then scored post-generation against unseen <code>hidden_tests/test_acceptance.py</code> (never shown in any prompt) and our Windows-native <code>ASTMutantEngine</code> (<code>max_mutants=20</code>).</p>
+  <h3>3.6 Architect's Deep-Dive Q&amp;A: Design Decisions &amp; Trade-Offs</h3>
+  <p>Principal architects reviewing <code>reqhq</code> v2 typically probe six specific operational concerns:</p>
+  <ol>
+    <li><strong>Why run 5 critics sequentially on 1 local model instead of in parallel?</strong> On a <code>TIER_0</code> laptop (<code>AMD Radeon 660M</code>, <code>2.0 GB</code> VRAM, <code>13.35 GB</code> RAM), loading multiple models or issuing concurrent requests causes immediate VRAM swapping and <code>3–5×</code> latency collapse. Running 5 compact prompts (<code>&lt;= 5,500</code> chars) sequentially against a single quantized <code>qwen3:4b</code> (<code>Q4_K_M</code>) keeps peak VRAM at <strong><code>1.33 GB</code></strong> and Python RAM at <strong><code>75.6 MB</code></strong> with zero swapping.</li>
+    <li><strong>How do you handle local SLM hallucinations, empty thinking responses, or timeouts?</strong> Four layers of defense (<code>ADR-0023</code>, <code>ADR-0027</code>): (a) <code>&quot;think&quot;: False</code> on both constrained JSON and plain-text elicitation calls (<code>DEF-P5-005</code>) so <code>qwen3:4b</code> never burns <code>num_predict</code> on hidden thoughts; (b) <code>OllamaLocalProvider</code> default <code>timeout=120.0s</code> (<code>REQHQ_OLLAMA_TIMEOUT</code>); (c) up to <code>max_local_retries=2</code> schema validation retries before audited cloud escalation (<code>Gemini</code> <code>gemini-3.1-flash-lite</code> using <code>v1beta</code> <code>responseJsonSchema</code> + thought-part filtering + 2 exponential HTTP 503 retries → <code>Groq</code> <code>openai/gpt-oss-20b</code> using <code>reasoning_effort=&quot;low&quot;</code> + automatic <code>json_validate_failed</code> fallback); and (d) universal <code>ProviderError</code> catch blocks in every stage degrading cleanly to deterministic heuristics (<code>cloud_verified=False</code>).</li>
+    <li><strong>How do you prevent proprietary PRDs and API keys from leaking?</strong> Every outbound cloud prompt passes through reversible <code>PIIScrubber</code> (redacting emails, SSNs, IPs, credentials, API keys before egress and restoring locally), a SQLite <code>QuotaLedger</code> enforcing a hard 90% free-tier RPM/RPD/TPM cap, and <code>--strict-local</code> mode (zero network). API keys are stored exclusively inside a gitignored Windows DPAPI + Fernet encrypted vault (<code>REQHQ_VAULT_PATH=&quot;.reqhq_sessions/credentials.vault.enc&quot;</code>, <code>ADR-0019</code>)—never in plaintext <code>.env</code> files.</li>
+    <li><strong>How does <code>reqhq</code> stay fast on multi-arm ablations and long documents?</strong> Pre-LLM Cleaner v2 + Section-Role triage cuts raw-to-LLM characters by <strong><code>-49.98%</code></strong> before the first LLM call; <code>DeltaDependencyTracker</code> re-critiques only touched graph neighborhoods; SQLite <code>PromptCache</code> deduplicates identical prompts by SHA-256; and <code>AblationRunner</code> (<code>ADR-0027</code>) evaluates each unique specialist critic <strong>once per document</strong> and skips unused disagreement-arbitration calls (<code>~7–10×</code> faster live ablations).</li>
+    <li><strong>How do you guarantee Windows 11 reliability without POSIX dependencies?</strong> Every subprocess and contract-lock entry point calls <code>Path.resolve()</code> (<code>DEF-P5-002/003</code>), temporary directories use <code>ignore_cleanup_errors=True</code> (<code>WinError 32</code> handle safety), <code>ASTMutantEngine</code> sits behind a <code>MutationRunner</code> Protocol (avoiding POSIX-only <code>mutmut</code>/<code>os.fork()</code>), and <code>.gitattributes</code> enforces LF-only line endings across ADRs, benchmarks, and reports.</li>
+    <li><strong>How is architectural governance enforced over time?</strong> All design changes are recorded in an append-only Nygard ADR ledger (<code>docs/adr/INDEX.md</code>, <strong><code>27</code> total ADRs</strong>: <code>24</code> active, <code>3</code> archived — <code>ADR-0001</code>–<code>0023</code> for core v2 and <code>ADR-0024</code>–<code>0027</code> for scaling, smart ingestion, and live runtime hardening). The repository maintains <strong><code>14,334 / 14,334</code> statements (<code>100.00%</code> line coverage across <code>99</code> modules)</strong> and <strong><code>487</code> passing tests</strong> (<code>87</code> legacy <code>specpipe</code> + <code>399</code> <code>tests/reqhq</code> + <code>1</code> live Alloy 6.2 system test; <code>0</code> failures, <code>0</code> skipped).</li>
+  </ol>
+</section>
+
+<section id="sec-4">
+  <h2>4. Experimental Setup &amp; Scientific Guardrails</h2>
+  <h3>4.1 Datasets &amp; Strictly Dev-Split-Only Protocol</h3>
+  <p>Runtime guard <code>assert_dev_split_only()</code> enforces that held-out test splits (<code>18</code> PURE test docs and <code>4</code> PROMISE NFR test projects / <code>185</code> rows) remain cryptographically frozen and <strong>completely untouched</strong> throughout development and this study.</p>
+  <table>
+    <thead><tr>
+      <th>Dataset / Benchmark Suite</th>
+      <th>Total Size</th>
+      <th>Active Dev / Study Split (<code>eval_live_v6_full</code> + <code>ablate</code> + <code>cleaner</code>)</th>
+      <th>Held-Out Split</th>
+      <th>Provenance SHA-256 (prefix)</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>PURE</strong> (<code>data/frozen/pure/FREEZE.json</code>, CC-BY-4.0)</td>
+        <td><code>79</code> docs</td>
+        <td><code>61</code> dev docs (<code>3</code> FROZEN gold: <code>cctns</code>=28, <code>gamma_j</code>=25, <code>dii</code>=35 → <code>88</code> reqs; <code>15</code> stratified docs for Cleaner v2 trial)</td>
+        <td><code>18</code> test docs (<strong>UNTOUCHED</strong>)</td>
+        <td><code>44c8e018a73b...</code></td>
+      </tr>
+      <tr>
+        <td><strong>PROMISE NFR</strong> (<code>data/frozen/promise_nfr/FREEZE.json</code>, CC-BY-SA-3.0)</td>
+        <td><code>625</code> parsed (<code>622</code> unique, <code>15</code> projects)</td>
+        <td><code>11</code> dev projects (<code>437</code> human-labeled rows; project IDs <code>2, 5, 6, 8–15</code>)</td>
+        <td><code>4</code> test projects / <code>185</code> rows (<strong>UNTOUCHED</strong>)</td>
+        <td><code>0f774dc84528...</code></td>
+      </tr>
+      <tr>
+        <td><strong>Layer 1 &amp; Ablation Combined Dev Gold</strong></td>
+        <td><code>14</code> projects</td>
+        <td><code>3</code> FROZEN PURE + <code>11</code> PROMISE NFR dev projects (<code>seed=42</code>, <code>30%</code> gap injection)</td>
+        <td>Test splits untouched</td>
+        <td>Deterministic <code>GapInjector</code></td>
+      </tr>
+      <tr>
+        <td><strong>Layer 2 Extended Cross-Domain Suite</strong></td>
+        <td><code>48</code> cases (<code>8</code> domains)</td>
+        <td><code>24</code> terse one-liners + <code>24</code> multi-paragraph PRDs (<code>6</code> cases per domain)</td>
+        <td>—</td>
+        <td><code>00b39f65c219...</code> (<code>cases_extended.json</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Layer 3 Extended Greenfield Coding Suite</strong></td>
+        <td><code>12</code> tasks</td>
+        <td><code>72</code> live trials (<code>12</code> tasks × <code>3</code> conditions × <code>2</code> replicates, <code>seed=42</code>)</td>
+        <td>Unseen <code>hidden_tests/test_acceptance.py</code></td>
+        <td>Zero-leakage locked PBT suites</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>The <code>8</code> Layer 2 domains span <code>aviation_safety</code>, <code>cloud_iam_security</code>, <code>ecommerce_payments</code>, <code>enterprise_it_hr</code>, <code>fintech_settlements</code>, <code>healthcare_operations</code>, <code>inventory_logistics</code>, and <code>telecom_sla_ops</code>. The <code>12</code> Layer 3 coding tasks cover <code>refund_sla_engine</code>, <code>triage_escalation_queue</code>, <code>cold_chain_inventory</code>, <code>access_approval_workflow</code>, <code>loan_disbursement_gate</code>, <code>incident_shift_handover</code>, <code>breakglass_iam_elevation</code>, <code>clinical_dosage_guard</code>, <code>customs_export_hold_engine</code>, <code>payment_idempotency_ledger</code>, <code>runway_clearance_interlock</code>, and <code>telecom_qos_throttle_gate</code>.</p>
+  <h3>4.2 Experimental Conditions, Oracles &amp; Statistical Protocol</h3>
+  <ul>
+    <li><strong>Layer 1 &amp; Live Ablations:</strong> Compares iterative delta elicitation (<code>reqhq</code> v2) against single-pass extraction (<code>B1</code>-style), exhaustive ask-everything review (<code>B4</code>), zero-human Proposal <code>B3</code> (<code>b3_no_human</code>), and five leave-one-critic-out arms (<code>minus_logical</code>, <code>minus_functional</code>, <code>minus_process</code>, <code>minus_nfr</code>, <code>minus_training</code>). <code>FrozenOracleSimulator</code> answers strictly from stripped gold clauses without leaking unasked facts.</li>
+    <li><strong>Layer 3 Controlled Coding Conditions (Zero Hidden-Test Leakage):</strong></li>
+    <li><strong>Cond A (<code>raw_prd</code>):</strong> Coding agent receives only the raw prose PRD + entry symbol name and writes its own unit tests.</li>
+    <li><strong>Cond B (<code>single_pass_nl_spec</code>):</strong> Coding agent receives a single-pass natural-language specification (no Alloy, no ADRs, no locked PBT).</li>
+    <li><strong>Cond C (<code>reqhq_full_bundle</code>):</strong> Coding agent receives the full read-only <code>reqhq</code> v2 handoff bundle (<code>Spec.md</code> verified non-vacuous in Alloy 6.2, <code>Design.md</code>, Routing ADRs, <code>PBT_Spec.yaml</code>, and tamper-locked <code>tests/properties/</code>).</li>
+    <li><strong>Hardware &amp; Statistical Guardrails:</strong> Executed live on Windows 11 (<code>TIER_0</code>: AMD Radeon(TM) 660M <code>2.0 GB</code> VRAM, <code>13.35 GB</code> RAM, <code>12</code> CPU cores, Python <code>3.15.0</code>, Ollama <code>qwen3:4b</code>, Gemini <code>gemini-3.1-flash-lite</code>, Groq <code>openai/gpt-oss-20b</code>, Temurin JRE <code>21.0.13.1</code>, Alloy <code>6.2</code>). All statistics use zero-dependency pure-Python exact <strong>Wilcoxon signed-rank</strong> tests, exact <strong>McNemar</strong> tests, and <code>2,000</code>-resample <strong>95% paired bootstrap confidence intervals</strong> (<code>alpha=0.05</code>) under fail-closed Mock Quarantine (<code>--strict-live</code>).</li>
+  </ul>
+  <p>!<a href="./live_release/fig_cond_abc_experiment.png">Layer 3 Condition A / B / C Controlled Experiment Design</a></p>
+</section>
+
+<section id="sec-5" class="page-break">
+  <h2>5. Empirical Findings (<code>eval_live_v6_full</code>, <code>eval_live_v6_ablate</code> &amp; <code>eval_cleaner_trial</code>)</h2>
+  <h3>5.1 Layer 1 — Iterative Gap Elicitation &amp; Question Efficiency (v2 H1: <code>SUPPORTED</code>)</h3>
+  <p>Across all <strong><code>14</code> dev projects</strong> (<code>870.44s</code> wall clock, <strong><code>0</code> cloud requests</strong>, <strong><code>0</code> cloud tokens</strong> — <code>100%</code> local Ollama), iterative delta elicitation lifted mean gap recall from <strong><code>12.68%</code></strong> (<code>0.1268</code>) single-pass to <strong><code>67.06%</code></strong> (<code>0.6706</code>, <strong><code>+54.38 pp</code></strong>, Wilcoxon <strong><code>p = 0.00122</code></strong>, 95% CI <code>[0.351, 0.720]</code>) while cutting stakeholder questions from <strong><code>37.50</code></strong> exhaustive review to <strong><code>15.93</code></strong> (<strong><code>-57.52%</code></strong>, Wilcoxon <strong><code>p = 0.00415</code></strong>, 95% CI <code>[-35.71, -9.50]</code>). Mean iterative precision was <code>0.1510</code>, mean F1 <code>0.2196</code>, and mean redundant question rate <code>0.2433</code>.</p>
+  <table>
+    <thead><tr>
+      <th>Dev Project (<code>n=14</code>)</th>
+      <th class="num">Single-Pass Recall</th>
+      <th class="num">Iterative Recall</th>
+      <th class="num">Iterative Prec.</th>
+      <th class="num">Iterative F1</th>
+      <th class="num">Qs Asked</th>
+      <th class="num">Exhaustive Qs</th>
+      <th class="num">Redundant Rate</th>
+      <th class="num">Cloud Reqs</th>
+      <th class="num">Wall Clock (s)</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><code>pure-0000_-_cctns</code></td>
+        <td class="num"><code>0.1250</code></td>
+        <td class="num"><code>0.8750</code></td>
+        <td class="num"><code>0.0435</code></td>
+        <td class="num"><code>0.0828</code></td>
+        <td class="num"><code>23</code></td>
+        <td class="num"><code>28</code></td>
+        <td class="num"><code>0.1304</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>62.83</code></td>
+      </tr>
+      <tr>
+        <td><code>pure-0000_-_gamma_j</code></td>
+        <td class="num"><code>0.1250</code></td>
+        <td class="num"><strong><code>1.0000</code></strong></td>
+        <td class="num"><code>0.1111</code></td>
+        <td class="num"><code>0.2000</code></td>
+        <td class="num"><code>9</code></td>
+        <td class="num"><code>25</code></td>
+        <td class="num"><code>0.5556</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>65.07</code></td>
+      </tr>
+      <tr>
+        <td><code>pure-1999_-_dii</code></td>
+        <td class="num"><code>0.1000</code></td>
+        <td class="num"><code>0.5000</code></td>
+        <td class="num"><code>0.3333</code></td>
+        <td class="num"><code>0.4000</code></td>
+        <td class="num"><code>15</code></td>
+        <td class="num"><code>35</code></td>
+        <td class="num"><code>0.2000</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>64.69</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-02</code></td>
+        <td class="num"><code>0.0833</code></td>
+        <td class="num"><code>0.8333</code></td>
+        <td class="num"><code>0.2308</code></td>
+        <td class="num"><code>0.3614</code></td>
+        <td class="num"><code>13</code></td>
+        <td class="num"><code>40</code></td>
+        <td class="num"><code>0.3846</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>61.14</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-05</code></td>
+        <td class="num"><code>0.0455</code></td>
+        <td class="num"><code>0.0000</code>\*</td>
+        <td class="num"><code>0.0000</code></td>
+        <td class="num"><code>0.0000</code></td>
+        <td class="num"><code>17</code></td>
+        <td class="num"><code>73</code></td>
+        <td class="num"><code>0.0000</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>61.07</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-06</code></td>
+        <td class="num"><code>0.0455</code></td>
+        <td class="num"><code>0.9091</code></td>
+        <td class="num"><code>0.1250</code></td>
+        <td class="num"><code>0.2198</code></td>
+        <td class="num"><code>16</code></td>
+        <td class="num"><code>74</code></td>
+        <td class="num"><code>0.1875</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>61.25</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-08</code></td>
+        <td class="num"><code>0.0357</code></td>
+        <td class="num"><code>0.5000</code></td>
+        <td class="num"><code>0.4118</code></td>
+        <td class="num"><code>0.4516</code></td>
+        <td class="num"><code>17</code></td>
+        <td class="num"><code>92</code></td>
+        <td class="num"><code>0.1765</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>60.17</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-09</code></td>
+        <td class="num"><code>0.1429</code></td>
+        <td class="num"><strong><code>1.0000</code></strong></td>
+        <td class="num"><code>0.4000</code></td>
+        <td class="num"><code>0.5714</code></td>
+        <td class="num"><code>10</code></td>
+        <td class="num"><code>24</code></td>
+        <td class="num"><code>0.2000</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>59.60</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-10</code></td>
+        <td class="num"><code>0.0625</code></td>
+        <td class="num"><code>0.9375</code></td>
+        <td class="num"><code>0.0526</code></td>
+        <td class="num"><code>0.0997</code></td>
+        <td class="num"><code>19</code></td>
+        <td class="num"><code>52</code></td>
+        <td class="num"><code>0.5789</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>62.34</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-11</code></td>
+        <td class="num"><code>0.2500</code></td>
+        <td class="num"><code>0.7500</code></td>
+        <td class="num"><code>0.1176</code></td>
+        <td class="num"><code>0.2034</code></td>
+        <td class="num"><code>17</code></td>
+        <td class="num"><code>13</code></td>
+        <td class="num"><code>0.4118</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>63.52</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-12</code></td>
+        <td class="num"><code>0.1429</code></td>
+        <td class="num"><strong><code>1.0000</code></strong></td>
+        <td class="num"><code>0.0476</code></td>
+        <td class="num"><code>0.0909</code></td>
+        <td class="num"><code>21</code></td>
+        <td class="num"><code>22</code></td>
+        <td class="num"><code>0.1905</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>65.18</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-13</code></td>
+        <td class="num"><code>0.1667</code></td>
+        <td class="num"><code>0.8333</code></td>
+        <td class="num"><code>0.1818</code></td>
+        <td class="num"><code>0.2985</code></td>
+        <td class="num"><code>11</code></td>
+        <td class="num"><code>19</code></td>
+        <td class="num"><code>0.2727</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>64.72</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-14</code></td>
+        <td class="num"><code>0.2000</code></td>
+        <td class="num"><code>0.0000</code>\*</td>
+        <td class="num"><code>0.0000</code></td>
+        <td class="num"><code>0.0000</code></td>
+        <td class="num"><code>18</code></td>
+        <td class="num"><code>16</code></td>
+        <td class="num"><code>0.0000</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>58.25</code></td>
+      </tr>
+      <tr>
+        <td><code>promise-nfr-proj-15</code></td>
+        <td class="num"><code>0.2500</code></td>
+        <td class="num"><code>0.2500</code></td>
+        <td class="num"><code>0.0588</code></td>
+        <td class="num"><code>0.0952</code></td>
+        <td class="num"><code>17</code></td>
+        <td class="num"><code>12</code></td>
+        <td class="num"><code>0.1176</code></td>
+        <td class="num"><code>0</code></td>
+        <td class="num"><code>60.61</code></td>
+      </tr>
+      <tr>
+        <td><strong>Mean / Total (<code>n=14</code>)</strong></td>
+        <td class="num"><strong><code>0.1268</code></strong></td>
+        <td class="num"><strong><code>0.6706</code></strong></td>
+        <td class="num"><strong><code>0.1510</code></strong></td>
+        <td class="num"><strong><code>0.2196</code></strong></td>
+        <td class="num"><strong><code>15.93</code></strong></td>
+        <td class="num"><strong><code>37.50</code></strong></td>
+        <td class="num"><strong><code>0.2433</code></strong></td>
+        <td class="num"><strong><code>0</code></strong></td>
+        <td class="num"><strong><code>870.44</code></strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <p>\*Section 6.2 analyzes why <code>proj-05</code> and <code>proj-14</code> scored <code>0.0000</code> under the budgeted top-K convergence cap despite achieving <code>1.0000</code> and <code>0.8000</code> in the unranked 5-critic ablation.</p>
+  <h3>5.2 Layer 2 — Formal Alloy 6.2 Verification &amp; Socio-Technical Routing (v2 H3: <code>SUPPORTED</code>)</h3>
+  <p>Across all <strong><code>48</code> cross-domain projects</strong> (<code>8</code> domains × <code>6</code> cases = <code>24</code> concise one-liners + <code>24</code> multi-paragraph PRDs; <code>2,780.08s</code> wall clock; <strong><code>0</code> Alloy errors</strong>), <code>reqhq</code> v2 achieved <strong><code>100.0%</code></strong> routing accuracy (<code>Cohen&#x27;s κ = 1.00</code>), <strong><code>48/48</code></strong> formal contradiction detection via live <strong>Alloy 6.2</strong> versus <strong><code>24/48</code></strong> for LLM-only review (exact McNemar <strong><code>p = 1.19e-7</code></strong>, <code>b=24, c=0</code>), and <strong><code>1.000</code></strong> Routing ADR rubric quality versus <strong><code>0.250</code></strong> for software-only output (Wilcoxon <strong><code>p = 4.44e-12</code></strong>, 95% CI <code>[0.75, 0.75]</code>). Splitting by input style reveals the practical value of formal modeling: LLM-only review caught <strong><code>24/24</code></strong> contradictions in verbose multi-paragraph PRDs where conflicting sentences sat side-by-side, yet missed <strong><code>24/24</code> (<code>0%</code> caught)</strong> in concise one-liner prompts—whereas live Alloy 6.2 caught <strong><code>48/48</code></strong> across every domain.</p>
+  <table>
+    <thead><tr>
+      <th>Domain (<code>n=6</code> cases each: 3 one-liners + 3 multi-para)</th>
+      <th class="num">Route Acc.</th>
+      <th class="num">Cohen's <code>κ</code></th>
+      <th class="num">Alloy Caught</th>
+      <th class="num">LLM-Only Caught</th>
+      <th class="num">ADR Rubric</th>
+      <th class="num">SW-Only Rubric</th>
+      <th class="num">Wall Clock (s)</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><code>aviation_safety</code> (<code>AVN-01..06</code>)</td>
+        <td class="num"><code>100.0%</code></td>
+        <td class="num"><code>1.00</code></td>
+        <td class="num"><code>6/6</code></td>
+        <td class="num"><code>3/6</code></td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.250</code></td>
+        <td class="num"><code>314.98</code></td>
+      </tr>
+      <tr>
+        <td><code>cloud_iam_security</code> (<code>IAM-01..06</code>)</td>
+        <td class="num"><code>100.0%</code></td>
+        <td class="num"><code>1.00</code></td>
+        <td class="num"><code>6/6</code></td>
+        <td class="num"><code>3/6</code></td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.250</code></td>
+        <td class="num"><code>434.02</code></td>
+      </tr>
+      <tr>
+        <td><code>ecommerce_payments</code> (<code>ECO-01..06</code>)</td>
+        <td class="num"><code>100.0%</code></td>
+        <td class="num"><code>1.00</code></td>
+        <td class="num"><code>6/6</code></td>
+        <td class="num"><code>3/6</code></td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.250</code></td>
+        <td class="num"><code>327.84</code></td>
+      </tr>
+      <tr>
+        <td><code>enterprise_it_hr</code> (<code>ENT-01..06</code>)</td>
+        <td class="num"><code>100.0%</code></td>
+        <td class="num"><code>1.00</code></td>
+        <td class="num"><code>6/6</code></td>
+        <td class="num"><code>3/6</code></td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.250</code></td>
+        <td class="num"><code>310.56</code></td>
+      </tr>
+      <tr>
+        <td><code>fintech_settlements</code> (<code>FIN-01..06</code>)</td>
+        <td class="num"><code>100.0%</code></td>
+        <td class="num"><code>1.00</code></td>
+        <td class="num"><code>6/6</code></td>
+        <td class="num"><code>3/6</code></td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.250</code></td>
+        <td class="num"><code>360.09</code></td>
+      </tr>
+      <tr>
+        <td><code>healthcare_operations</code> (<code>HLT-01..06</code>)</td>
+        <td class="num"><code>100.0%</code></td>
+        <td class="num"><code>1.00</code></td>
+        <td class="num"><code>6/6</code></td>
+        <td class="num"><code>3/6</code></td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.250</code></td>
+        <td class="num"><code>343.01</code></td>
+      </tr>
+      <tr>
+        <td><code>inventory_logistics</code> (<code>INV-01..06</code>)</td>
+        <td class="num"><code>100.0%</code></td>
+        <td class="num"><code>1.00</code></td>
+        <td class="num"><code>6/6</code></td>
+        <td class="num"><code>3/6</code></td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.250</code></td>
+        <td class="num"><code>339.25</code></td>
+      </tr>
+      <tr>
+        <td><code>telecom_sla_ops</code> (<code>TEL-01..06</code>)</td>
+        <td class="num"><code>100.0%</code></td>
+        <td class="num"><code>1.00</code></td>
+        <td class="num"><code>6/6</code></td>
+        <td class="num"><code>3/6</code></td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.250</code></td>
+        <td class="num"><code>350.32</code></td>
+      </tr>
+      <tr class="total-row">
+        <td><strong>Total / Mean (<code>n=48</code>)</strong></td>
+        <td class="num"><strong><code>100.0%</code></strong></td>
+        <td class="num"><strong><code>1.00</code></strong></td>
+        <td class="num"><strong><code>48/48</code></strong></td>
+        <td class="num"><strong><code>24/48</code></strong></td>
+        <td class="num"><strong><code>1.000</code></strong></td>
+        <td class="num"><strong><code>0.250</code></strong></td>
+        <td class="num"><strong><code>2,780.08</code></strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>5.3 Layer 3 — Downstream Coding Guardrails (v2 H4: Formally <code>REFUTED</code>)</h3>
+  <p>Across <strong><code>12</code> extended greenfield tasks × <code>3</code> conditions × <code>2</code> replicates = <code>72</code> live trials</strong> (<code>24</code> paired trials per comparison), our router executed <code>101</code> total completions (<code>32</code> Ollama <code>qwen3:4b</code>, <code>63</code> Gemini <code>gemini-3.1-flash-lite</code>, <code>6</code> Groq <code>openai/gpt-oss-20b</code>, <strong><code>0</code> cooldowns, <code>0</code> provider errors</strong>): Cond A used <code>22</code> Ollama / <code>22</code> Gemini / <code>1</code> Groq (<code>23</code> cloud reqs, <code>33,466</code> tokens), Cond B used <code>10</code> Ollama / <code>21</code> Gemini / <code>1</code> Groq (<code>22</code> cloud reqs, <code>31,332</code> tokens), and Cond C used <code>0</code> Ollama / <code>20</code> Gemini / <code>4</code> Groq (<code>24</code> cloud reqs, <code>91,324</code> tokens).</p>
+  <table>
+    <thead><tr>
+      <th>Condition (<code>n=24</code> trials each)</th>
+      <th class="num">Hidden <code>Pass@1</code></th>
+      <th class="num">PBT Pass Rate</th>
+      <th class="num">AST Mutation</th>
+      <th class="num">Total Stalls (Stalled Trials)</th>
+      <th class="num">Alloy &amp; Lock Verified</th>
+      <th class="num">Mean Wall Clock</th>
+      <th class="num">Pareto Composite Quality</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Cond A (<code>raw_prd</code>)</strong></td>
+        <td class="num"><code>0/24</code> (<code>0.0%</code>)</td>
+        <td class="num"><code>1.000</code> <em>(self)</em></td>
+        <td class="num"><code>0.7572</code> <em>(self)</em></td>
+        <td class="num"><code>21</code> (<code>20/24</code>)</td>
+        <td class="num"><code>0/24</code></td>
+        <td class="num"><code>90.96s</code></td>
+        <td class="num"><code>0.5857</code> <em>(dominated)</em></td>
+      </tr>
+      <tr>
+        <td><strong>Cond B (<code>single_pass_nl_spec</code>)</strong></td>
+        <td class="num"><code>24/24</code> (<code>100.0%</code>)</td>
+        <td class="num"><code>1.000</code></td>
+        <td class="num"><code>0.6295</code></td>
+        <td class="num"><code>8</code> (<code>8/24</code>)</td>
+        <td class="num"><code>0/24</code></td>
+        <td class="num"><code>125.62s</code></td>
+        <td class="num"><code>0.8765</code> <em>(frontier)</em></td>
+      </tr>
+      <tr class="total-row">
+        <td><strong>Cond C (<code>reqhq_full_bundle</code>)</strong></td>
+        <td class="num"><strong><code>24/24</code> (<code>100.0%</code>)</strong></td>
+        <td class="num"><strong><code>1.000</code> (locked)</strong></td>
+        <td class="num"><strong><code>0.6751</code></strong></td>
+        <td class="num"><strong><code>0</code> (<code>0/24</code>)</strong></td>
+        <td class="num"><strong><code>24/24</code></strong></td>
+        <td class="num"><code>126.58s</code></td>
+        <td class="num"><strong><code>0.8917</code> (#1, frontier)</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <p><strong>Statistical Breakdown of H4 (<code>n=24</code> pairs):</strong></p>
+  <ul>
+    <li><strong>Cond C vs. Cond A:</strong> Cond C crushed Cond A on unseen hidden acceptance (<code>24/24</code> vs. <code>0/24</code>, exact McNemar <strong><code>p = 1.19e-7</code></strong>) and eliminated all <code>21</code> repair stalls. Yet Cond A achieved <code>1.000</code> on its own self-written tests and <code>0.7572</code> self-mutation (<code>C vs A</code> mutation diff <code>-0.0821</code>, <code>p = 0.0761</code>, 95% CI <code>[-0.1566, -0.0108]</code>).</li>
+    <li><strong>Cond C vs. Cond B:</strong> Cond C eliminated all repair stalls (<strong><code>0/24</code></strong> vs. <code>8/24</code> stalled trials in Cond B), raised AST mutation kill rate by <code>+4.56 pp</code> (<code>0.6751</code> vs. <code>0.6295</code>, Wilcoxon <code>p = 0.1935</code>, 95% CI <code>[-0.0009, 0.0999]</code>), uniquely delivered <strong><code>24/24</code></strong> formal Alloy 6.2 non-vacuity + <code>pbt_lock.sha256</code> verification, and ranked <strong>#1 on Pareto composite quality (<code>0.8917</code> vs. <code>0.8765</code>)</strong>. Because Cond B also reached the <code>24/24</code> (<code>100%</code>) Pass@1 ceiling (<code>p = 1.0</code>) under <code>gemini-3.1-flash-lite</code>, the strict automated all-3-metric conjunction recorded <span class="badge badge-refuted">REFUTED</span>.</li>
+  </ul>
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" class="chart-svg" role="img" aria-label="Condition A / B / C Coding Quality Comparison (eval_live_v6_full)">
+  <rect x="0" y="0" width="760" height="440" fill="#ffffff"/>
+  <text x="380.0" y="28" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f172a">Condition A / B / C Coding Quality Comparison</text>
+  <rect x="78.0" y="68.0" width="646.0" height="298.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <rect x="78.0" y="42" width="12" height="12" fill="#94a3b8"/>
+  <text x="95.0" y="52" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond A (Raw PRD)</text>
+  <rect x="278.0" y="42" width="12" height="12" fill="#f59e0b"/>
+  <text x="295.0" y="52" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond B (Single-Pass NL)</text>
+  <rect x="478.0" y="42" width="12" height="12" fill="#0f766e"/>
+  <text x="495.0" y="52" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond C (reqhq Bundle)</text>
+  <line x1="78.0" y1="366.0" x2="724.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="68.0" y="370.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0%</text>
+  <line x1="78.0" y1="291.5" x2="724.0" y2="291.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="68.0" y="295.5" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">25%</text>
+  <line x1="78.0" y1="217.0" x2="724.0" y2="217.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="68.0" y="221.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">50%</text>
+  <line x1="78.0" y1="142.5" x2="724.0" y2="142.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="68.0" y="146.5" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">75%</text>
+  <line x1="78.0" y1="68.0" x2="724.0" y2="68.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="68.0" y="72.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">100%</text>
+  <rect x="116.7" y="366.0" width="42.0" height="0.0" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="137.7" y="361.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">0%</text>
+  <rect x="162.7" y="68.0" width="42.0" height="298.0" fill="#f59e0b" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="183.7" y="63.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">100%</text>
+  <rect x="208.7" y="68.0" width="42.0" height="298.0" fill="#0f766e" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="229.7" y="63.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">100%</text>
+  <text x="185.7" y="388.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e293b">Hidden Pass@1</text>
+  <rect x="332.0" y="68.0" width="42.0" height="298.0" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="353.0" y="63.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">100%</text>
+  <rect x="378.0" y="68.0" width="42.0" height="298.0" fill="#f59e0b" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="399.0" y="63.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">100%</text>
+  <rect x="424.0" y="68.0" width="42.0" height="298.0" fill="#0f766e" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="445.0" y="63.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">100%</text>
+  <text x="401.0" y="388.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e293b">PBT Pass Rate</text>
+  <rect x="547.3" y="140.4" width="42.0" height="225.6" fill="#94a3b8" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="568.3" y="135.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">76%</text>
+  <rect x="593.3" y="178.4" width="42.0" height="187.6" fill="#f59e0b" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="614.3" y="173.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">63%</text>
+  <rect x="639.3" y="164.8" width="42.0" height="201.2" fill="#0f766e" stroke="#0f172a" stroke-width="0.6"/>
+  <text x="660.3" y="159.8" text-anchor="middle" font-family="Arial, sans-serif" font-size="10" fill="#1e293b">68%</text>
+  <text x="616.3" y="388.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="bold" fill="#1e293b">Mutation Score</text>
+  <text x="401.0" y="424.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Layer 3 Evaluation Metrics</text>
+  <text x="22" y="217.0" text-anchor="middle" transform="rotate(-90 22 217.0)" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Score (%)</text>
+</svg>
+    <figcaption><strong>Figure 2:</strong> Condition A / B / C Coding Quality Comparison (eval_live_v6_full) (verbatim SVG from <code>eval_live_v6_full/analysis/cond_abc_comparison.svg</code>).</figcaption>
+  </figure>
+  <h3>5.4 Layer 4 — Local-First Parity, Cloud Reduction &amp; Laptop Footprint (v2 H2: <code>SUPPORTED</code>)</h3>
+  <p>Local-first orchestration preserved <strong><code>0.0000</code></strong> F1 drop versus the all-cloud baseline (<code>0.2196</code> vs. <code>0.2196</code>, Wilcoxon <code>p = 1.0</code>, 95% CI <code>[0.0, 0.0]</code>) while slashing cloud requests by <strong><code>93.19%</code></strong> (<code>81 / 1,190</code>) and cloud tokens by <strong><code>83.01%</code></strong> (<code>164,522 / 968,208</code>), executing <strong><code>84.30%</code></strong> of all steps (<code>451 / 535</code>) strictly locally within <strong><code>75.6 MB</code></strong> (<code>75.645 MB</code>) peak Python RAM and <strong><code>1.33 GB</code></strong> (<code>1,331.2 MB</code>) peak VRAM.</p>
+  <table>
+    <thead><tr>
+      <th>Stage (<code>eval_live_v6_full</code>)</th>
+      <th class="num">Total Steps</th>
+      <th class="num">Local-Only (%)</th>
+      <th class="num">Cloud Reqs / Base (<code>% Red.</code>)</th>
+      <th class="num">Cloud Tokens / Base (<code>% Red.</code>)</th>
+      <th class="num">Wall Clock</th>
+      <th class="num">Peak RAM / VRAM</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><code>layer1_elicitation</code> (<code>n=14</code>)</td>
+        <td class="num"><code>223</code></td>
+        <td class="num"><code>223</code> (<code>100.0%</code>)</td>
+        <td class="num"><code>0 / 446</code> (<code>100.00%</code>)</td>
+        <td class="num"><code>0 / 276,520</code> (<code>100.00%</code>)</td>
+        <td class="num"><code>870.44s</code></td>
+        <td class="num"><code>75.6 MB</code> / <code>1.33 GB</code></td>
+      </tr>
+      <tr>
+        <td><code>layer2_cross_domain</code> (<code>n=48</code>)</td>
+        <td class="num"><code>96</code></td>
+        <td class="num"><code>84</code> (<code>87.5%</code>)</td>
+        <td class="num"><code>12 / 96</code> (<code>87.50%</code>)</td>
+        <td class="num"><code>8,400 / 67,200</code> (<code>87.50%</code>)</td>
+        <td class="num"><code>2,780.08s</code></td>
+        <td class="num"><code>75.6 MB</code> / <code>1.33 GB</code></td>
+      </tr>
+      <tr>
+        <td><code>layer3_coding_guardrails</code> (<code>n=72</code>)</td>
+        <td class="num"><code>216</code></td>
+        <td class="num"><code>144</code> (<code>66.7%</code>)</td>
+        <td class="num"><code>69 / 648</code> (<code>89.35%</code>)</td>
+        <td class="num"><code>156,122 / 624,488</code> (<code>75.00%</code>)</td>
+        <td class="num"><code>8,235.78s</code></td>
+        <td class="num"><code>75.6 MB</code> / <code>1.33 GB</code></td>
+      </tr>
+      <tr class="total-row">
+        <td><strong>Aggregate (Layers 1–4)</strong></td>
+        <td class="num"><strong><code>535</code></strong></td>
+        <td class="num"><strong><code>451</code> (<code>84.30%</code>)</strong></td>
+        <td class="num"><strong><code>81 / 1,190</code> (<code>93.19%</code>)</strong></td>
+        <td class="num"><strong><code>164,522 / 968,208</code> (<code>83.01%</code>)</strong></td>
+        <td class="num"><strong><code>11,886.30s</code></strong></td>
+        <td class="num"><strong><code>75.6 MB</code> / <code>1.33 GB</code></strong></td>
+      </tr>
+    </tbody>
+  </table>
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" class="chart-svg" role="img" aria-label="Pareto Frontier: Quality vs. Cloud Cost (eval_live_v6_full)">
+  <rect x="0" y="0" width="760" height="440" fill="#ffffff"/>
+  <text x="380.0" y="30" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f172a">Pareto Frontier: Quality vs. Cloud Cost</text>
+  <rect x="84.0" y="56.0" width="636.0" height="310.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="84.0" y1="56.0" x2="84.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="84.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">-3.82</text>
+  <line x1="84.0" y1="366.0" x2="720.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="370.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.14</text>
+  <line x1="243.0" y1="56.0" x2="243.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="243.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">6.05</text>
+  <line x1="84.0" y1="288.5" x2="720.0" y2="288.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="292.5" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.35</text>
+  <line x1="402.0" y1="56.0" x2="402.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="402.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">15.93</text>
+  <line x1="84.0" y1="211.0" x2="720.0" y2="211.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="215.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.56</text>
+  <line x1="561.0" y1="56.0" x2="561.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="561.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">25.80</text>
+  <line x1="84.0" y1="133.5" x2="720.0" y2="133.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="137.5" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.76</text>
+  <line x1="720.0" y1="56.0" x2="720.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="720.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">35.68</text>
+  <line x1="84.0" y1="56.0" x2="720.0" y2="56.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="60.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.97</text>
+  <polyline points="145.5,336.0 160.3,91.6 161.6,86.0" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <circle cx="161.0" cy="199.8" r="5" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+  <text x="169.0" y="193.8" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond A (Raw PRD)</text>
+  <circle cx="160.3" cy="91.6" r="6" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="168.3" y="85.6" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond B (Single-Pass NL)</text>
+  <circle cx="161.6" cy="86.0" r="6" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="169.6" y="80.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond C (reqhq Full Bundle)</text>
+  <circle cx="145.5" cy="336.0" r="6" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="153.5" y="330.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Layer1 Local-First</text>
+  <circle cx="658.5" cy="336.0" r="5" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+  <text x="666.5" y="330.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Layer1 All-Cloud</text>
+  <text x="402.0" y="420.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Mean Cloud Requests</text>
+  <text x="22" y="211.0" text-anchor="middle" transform="rotate(-90 22 211.0)" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Composite Quality Score</text>
+  <rect x="550" y="62" width="160" height="46" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="564" cy="78" r="5" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="576" y="82" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Pareto Frontier</text>
+  <circle cx="564" cy="96" r="5" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+  <text x="576" y="100" font-family="Arial, sans-serif" font-size="11" fill="#475569">Dominated</text>
+</svg>
+    <figcaption><strong>Figure 5:</strong> Pareto Frontier: Quality vs. Cloud Cost (eval_live_v6_full) (verbatim SVG from <code>eval_live_v6_full/analysis/pareto_quality_vs_cloud_cost.svg</code>).</figcaption>
+  </figure>
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" class="chart-svg" role="img" aria-label="Pareto Frontier: Quality vs. Wall-Clock Latency (eval_live_v6_full)">
+  <rect x="0" y="0" width="760" height="440" fill="#ffffff"/>
+  <text x="380.0" y="30" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f172a">Pareto Frontier: Quality vs. Wall-Clock Latency</text>
+  <rect x="84.0" y="56.0" width="636.0" height="310.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="84.0" y1="56.0" x2="84.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="84.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">54.45</text>
+  <line x1="84.0" y1="366.0" x2="720.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="370.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.14</text>
+  <line x1="243.0" y1="56.0" x2="243.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="243.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">74.41</text>
+  <line x1="84.0" y1="288.5" x2="720.0" y2="288.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="292.5" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.35</text>
+  <line x1="402.0" y1="56.0" x2="402.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="402.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">94.38</text>
+  <line x1="84.0" y1="211.0" x2="720.0" y2="211.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="215.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.56</text>
+  <line x1="561.0" y1="56.0" x2="561.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="561.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">114.34</text>
+  <line x1="84.0" y1="133.5" x2="720.0" y2="133.5" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="137.5" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.76</text>
+  <line x1="720.0" y1="56.0" x2="720.0" y2="366.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="720.0" y="384.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">134.31</text>
+  <line x1="84.0" y1="56.0" x2="720.0" y2="56.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="74.0" y="60.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.97</text>
+  <polyline points="145.5,336.0 374.8,199.8 650.8,91.6 658.5,86.0" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="6,4"/>
+  <circle cx="374.8" cy="199.8" r="6" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="382.8" y="193.8" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond A (Raw PRD)</text>
+  <circle cx="650.8" cy="91.6" r="6" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="658.8" y="85.6" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond B (Single-Pass NL)</text>
+  <circle cx="658.5" cy="86.0" r="6" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="666.5" y="80.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Cond C (reqhq Full Bundle)</text>
+  <circle cx="145.5" cy="336.0" r="6" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="153.5" y="330.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Layer1 Local-First</text>
+  <text x="402.0" y="420.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Mean Wall-Clock Latency (s)</text>
+  <text x="22" y="211.0" text-anchor="middle" transform="rotate(-90 22 211.0)" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Composite Quality Score</text>
+  <rect x="550" y="62" width="160" height="46" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+  <circle cx="564" cy="78" r="5" fill="#0f766e" stroke="#0f172a" stroke-width="1"/>
+  <text x="576" y="82" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">Pareto Frontier</text>
+  <circle cx="564" cy="96" r="5" fill="#94a3b8" stroke="#0f172a" stroke-width="1"/>
+  <text x="576" y="100" font-family="Arial, sans-serif" font-size="11" fill="#475569">Dominated</text>
+</svg>
+    <figcaption><strong>Figure 5:</strong> Pareto Frontier: Quality vs. Wall-Clock Latency (eval_live_v6_full) (verbatim SVG from <code>eval_live_v6_full/analysis/pareto_quality_vs_latency.svg</code>).</figcaption>
+  </figure>
+  <p>On the <strong>Quality vs. Cloud Cost</strong> frontier, <code>Cond C (reqhq Full Bundle)</code> (<code>quality=0.8917</code>, <code>cost=1.00 req/trial</code>), <code>Cond B (Single-Pass NL)</code> (<code>0.8765</code>, <code>0.9167</code>), and <code>Layer1 Local-First</code> (<code>0.2196</code>, <code>0.00</code>) form the Pareto frontier, while <code>Cond A (Raw PRD)</code> (<code>0.5857</code>, <code>0.9583</code>) and <code>Layer1 All-Cloud</code> (<code>0.2196</code>, <code>31.86</code>) are strictly dominated.</p>
+  <h3>5.5 Live Proposal <code>B3</code> &amp; Leave-One-Critic-Out Ablations (<code>eval_live_v6_ablate</code>)</h3>
+  <p>To fulfill our Registered Report ablation commitment (<em>"B3: our pipeline without human input; each critic is also removed in turn"</em>), we ran <code>eval_live_v6_ablate</code> across all <strong><code>14</code> dev projects × <code>7</code> arms = <code>98/98</code> live records</strong> (<code>ablation_summary.json</code> SHA-256 <code>b4000f48...</code>, <code>ablation_records.jsonl</code> SHA-256 <code>c93b9099...</code>) using <code>100%</code> local Ollama (<code>0</code> cloud calls, <code>0</code> errors):</p>
+  <table>
+    <thead><tr>
+      <th>Ablation Arm (<code>n=14</code> dev docs)</th>
+      <th class="center">Active Critics</th>
+      <th class="num">Mean Findings (<code>Blk/Maj</code>)</th>
+      <th class="num">Mean Qs Asked</th>
+      <th class="num">Mean Gap Recall</th>
+      <th class="num"><code>Δ</code> Recall vs. Full</th>
+      <th class="num">Mean Raw F1</th>
+      <th>Unique Per-Document Recall Drops</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong><code>full_5_critics</code></strong></td>
+        <td class="center">5</td>
+        <td class="num"><code>117.43</code> (<code>98.64</code>)</td>
+        <td class="num"><code>117.43</code></td>
+        <td class="num"><strong><code>94.29%</code></strong></td>
+        <td class="num"><code>0.00 pp</code></td>
+        <td class="num"><code>0.0806</code></td>
+        <td><code>11/14</code> projects hit <code>100%</code> recall (<code>dii</code> 90%, <code>proj-14</code> 80%, <code>proj-15</code> 50%)</td>
+      </tr>
+      <tr>
+        <td><strong><code>b3_no_human</code> (Proposal B3)</strong></td>
+        <td class="center">5</td>
+        <td class="num"><code>117.43</code> (<code>98.64</code>)</td>
+        <td class="num"><strong><code>0.00</code></strong></td>
+        <td class="num"><strong><code>0.00%</code></strong></td>
+        <td class="num"><strong><code>-94.29 pp</code></strong></td>
+        <td class="num"><code>0.0000</code></td>
+        <td>Zero gap recovery across all <code>14/14</code> projects</td>
+      </tr>
+      <tr>
+        <td><code>minus_logical</code></td>
+        <td class="center">4</td>
+        <td class="num"><code>97.21</code> (<code>84.14</code>)</td>
+        <td class="num"><code>97.21</code></td>
+        <td class="num"><code>91.55%</code></td>
+        <td class="num"><strong><code>-2.74 pp</code></strong></td>
+        <td class="num"><code>0.0908</code></td>
+        <td><code>proj-02</code> (<code>-8.33 pp</code>), <code>proj-14</code> (<code>-20.00 pp</code>), <code>dii</code> (<code>-10.00 pp</code>)</td>
+      </tr>
+      <tr>
+        <td><code>minus_functional</code></td>
+        <td class="center">4</td>
+        <td class="num"><code>93.43</code> (<code>82.29</code>)</td>
+        <td class="num"><code>93.43</code></td>
+        <td class="num"><code>93.10%</code></td>
+        <td class="num"><strong><code>-1.19 pp</code></strong></td>
+        <td class="num"><code>0.1042</code></td>
+        <td><code>proj-13</code> (<code>-16.67 pp</code>)</td>
+      </tr>
+      <tr>
+        <td><code>minus_process</code></td>
+        <td class="center">4</td>
+        <td class="num"><code>92.43</code> (<code>73.93</code>)</td>
+        <td class="num"><code>92.43</code></td>
+        <td class="num"><code>93.10%</code></td>
+        <td class="num"><strong><code>-1.19 pp</code></strong></td>
+        <td class="num"><code>0.0984</code></td>
+        <td><code>proj-13</code> (<code>-16.67 pp</code>)</td>
+      </tr>
+      <tr>
+        <td><code>minus_nfr</code></td>
+        <td class="center">4</td>
+        <td class="num"><code>94.36</code> (<code>80.14</code>)</td>
+        <td class="num"><code>94.36</code></td>
+        <td class="num"><code>94.29%</code></td>
+        <td class="num"><code>0.00 pp</code></td>
+        <td class="num"><code>0.0993</code></td>
+        <td>Trims <code>-23.07</code> findings/doc; raises raw F1 (<code>0.0806 → 0.0993</code>)</td>
+      </tr>
+      <tr>
+        <td><code>minus_training</code></td>
+        <td class="center">4</td>
+        <td class="num"><code>92.29</code> (<code>74.07</code>)</td>
+        <td class="num"><code>92.29</code></td>
+        <td class="num"><code>94.29%</code></td>
+        <td class="num"><code>0.00 pp</code></td>
+        <td class="num"><code>0.1009</code></td>
+        <td>Trims <code>-25.14</code> findings/doc; raises raw F1 (<code>0.0806 → 0.1009</code>)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Two sharp lessons stand out: (1) <strong>Human-in-the-loop resolution is indispensable</strong>—dropping stakeholder answers (<code>b3_no_human</code>) collapses recall from <strong><code>94.29%</code> → <code>0.00%</code></strong> (<code>-94.29 pp</code>); (2) <strong><code>LogicalConsistencyCritic</code> is the highest-leverage unique critic</strong> (<code>-2.74 pp</code> across 3 projects), followed by <code>FunctionalCompletenessCritic</code> (<code>-1.19 pp</code>) and <code>ProcessOperationalCritic</code> (<code>-1.19 pp</code>), while <code>NonFunctionalQualityCritic</code> and <code>TrainingAdoptionCritic</code> overlap heavily with the remaining four on software-centric requirements, explaining why <code>ElicitationEngine</code>'s ranking/convergence filter (<code>15.93</code> Qs, F1=<code>0.2196</code>) is vital atop the raw panel (<code>117.43</code> Qs, F1=<code>0.0806</code>).</p>
+  <h3>5.6 Pre-LLM Deterministic Cleaner v2 &amp; Semantic Chunking Trial (<code>eval_cleaner_trial</code>)</h3>
+  <p>Across <strong><code>15</code> size-stratified PURE <code>dev</code> SRS documents</strong> (<code>10.7 KB</code> to <code>456.9 KB</code>; <code>batch_summary.json</code> SHA-256 <code>d1e79b03...</code>), deterministic pre-LLM ingestion cut prompt volume in half with <strong>zero normative line loss</strong>:</p>
+  <table>
+    <thead><tr>
+      <th>Metric (<code>n=15</code> PURE dev SRS docs)</th>
+      <th class="num">Raw Input</th>
+      <th class="num">After Cleaner v2</th>
+      <th class="num">After Semantic Triage &amp; Chunking</th>
+      <th>Net Engineering Impact</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Characters Sent to LLM</strong></td>
+        <td class="num"><code>1,649,072</code></td>
+        <td class="num"><code>924,219</code> (<code>-43.96%</code>)</td>
+        <td class="num"><strong><code>824,945</code></strong></td>
+        <td><strong><code>-49.98%</code> combined</strong> (peak <code>2003_-_pnnl.pdf</code>: <strong><code>-64.41%</code></strong>)</td>
+      </tr>
+      <tr>
+        <td><strong>Skipped Zero-LLM Chunks / Chars</strong></td>
+        <td class="num"><code>0</code> / <code>0</code></td>
+        <td class="num"><code>0</code> / <code>0</code></td>
+        <td class="num"><strong><code>89</code> chunks / <code>105,287</code> chars</strong></td>
+        <td><code>11.31%</code> of <code>930,524</code> promoted chars (<code>GLOSSARY_ONLY</code> + <code>BACKGROUND_REFERENCE</code>)</td>
+      </tr>
+      <tr>
+        <td><strong>Prompt-Fit Chunks</strong></td>
+        <td class="num"><code>214</code> (<code>8K</code>, clipped)</td>
+        <td class="num"><code>124</code> (<code>8K</code>)</td>
+        <td class="num"><strong><code>355</code> (<code>&lt;= 3,400</code> chars, <code>0%</code> clipped)</strong></td>
+        <td><code>181,208</code> est. tokens saved by Cleaner v2 alone</td>
+      </tr>
+      <tr>
+        <td><strong>Normative Lines Removed</strong></td>
+        <td class="num">—</td>
+        <td class="num"><strong><code>0</code></strong></td>
+        <td class="num"><strong><code>0</code></strong></td>
+        <td><strong><code>100.0%</code> normative preservation</strong> (<code>protect_normative_lines=True</code>)</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="sec-6">
+  <h2>6. Error Taxonomy &amp; Honest Negative / Unexpected Findings</h2>
+  <h3>6.1 Seven-Category Error Taxonomy (<code>0</code> Failures Across <code>137</code> Live Records)</h3>
+  <p>Every single one of the 7 standardized error categories (<code>SCHEMA_DRIFT</code>, <code>ALLOY_SYNTAX</code>, <code>ALLOY_VACUOUS</code>, <code>UNSAT_CONTRADICTION</code>, <code>ROUTING_AMBIGUITY</code>, <code>PBT_COUNTEREXAMPLE</code>, <code>QUOTA_FALLBACK</code>) logged <strong><code>0</code> failures (<code>0.0%</code>)</strong> across all <code>137</code> live records in <code>eval_live_v6_full</code> (<code>14</code> L1 + <code>48</code> L2 + <code>72</code> L3 + <code>3</code> L4).</p>
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" class="chart-svg" role="img" aria-label="7-Category Evaluation Error Taxonomy (eval_live_v6_full: 0 Failures)">
+  <rect x="0" y="0" width="760" height="440" fill="#ffffff"/>
+  <text x="380.0" y="28" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f172a">7-Category Evaluation Error Taxonomy</text>
+  <text x="380.0" y="48" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" fill="#475569">Total failures: 0</text>
+  <rect x="195.0" y="62.0" width="470.0" height="322.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <line x1="195.0" y1="62.0" x2="195.0" y2="384.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="195.0" y="402.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.0</text>
+  <line x1="312.5" y1="62.0" x2="312.5" y2="384.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="312.5" y="402.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.2</text>
+  <line x1="430.0" y1="62.0" x2="430.0" y2="384.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="430.0" y="402.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.5</text>
+  <line x1="547.5" y1="62.0" x2="547.5" y2="384.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="547.5" y="402.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">0.8</text>
+  <line x1="665.0" y1="62.0" x2="665.0" y2="384.0" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="665.0" y="402.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" fill="#475569">1.0</text>
+  <text x="185.0" y="89.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">SCHEMA_DRIFT</text>
+  <rect x="195.0" y="72.0" width="0.0" height="26.0" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.6"/>
+  <text x="201.0" y="89.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">0 (0.0%)</text>
+  <text x="185.0" y="135.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">ALLOY_SYNTAX</text>
+  <rect x="195.0" y="118.0" width="0.0" height="26.0" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.6"/>
+  <text x="201.0" y="135.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">0 (0.0%)</text>
+  <text x="185.0" y="181.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">ALLOY_VACUOUS</text>
+  <rect x="195.0" y="164.0" width="0.0" height="26.0" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.6"/>
+  <text x="201.0" y="181.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">0 (0.0%)</text>
+  <text x="185.0" y="227.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">UNSAT_CONTRADICTION</text>
+  <rect x="195.0" y="210.0" width="0.0" height="26.0" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.6"/>
+  <text x="201.0" y="227.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">0 (0.0%)</text>
+  <text x="185.0" y="273.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">ROUTING_AMBIGUITY</text>
+  <rect x="195.0" y="256.0" width="0.0" height="26.0" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.6"/>
+  <text x="201.0" y="273.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">0 (0.0%)</text>
+  <text x="185.0" y="319.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">PBT_COUNTEREXAMPLE</text>
+  <rect x="195.0" y="302.0" width="0.0" height="26.0" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.6"/>
+  <text x="201.0" y="319.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">0 (0.0%)</text>
+  <text x="185.0" y="365.0" text-anchor="end" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">QUOTA_FALLBACK</text>
+  <rect x="195.0" y="348.0" width="0.0" height="26.0" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.6"/>
+  <text x="201.0" y="365.0" font-family="Arial, sans-serif" font-size="11" fill="#1e293b">0 (0.0%)</text>
+  <text x="430.0" y="426.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" font-weight="bold" fill="#1e293b">Failure Event Count</text>
+</svg>
+    <figcaption><strong>Figure 5:</strong> 7-Category Evaluation Error Taxonomy (eval_live_v6_full: 0 Failures) (verbatim SVG from <code>eval_live_v6_full/analysis/error_taxonomy_bar.svg</code>).</figcaption>
+  </figure>
+  <h3>6.2 Negative &amp; Unexpected Findings Reported Transparently</h3>
+  <p>Honoring our Registered Report commitment (<em>"Negative results will be reported as they are"</em>), we document four unexpected or negative findings openly:</p>
+  <ol>
+    <li><strong>H4 Formally <code>REFUTED</code> Due to Cond B Ceiling Saturation:</strong> On our 12 self-contained greenfield tasks, once multi-line Python codegen prompts and Groq failover were hardened (<code>ADR-0027</code>), <code>gemini-3.1-flash-lite</code> solved <strong><code>24/24</code> (<code>100%</code>)</strong> of Cond B (<code>single_pass_nl_spec</code>) trials as well as <strong><code>24/24</code> (<code>100%</code>)</strong> of Cond C (<code>reqhq_full_bundle</code>) trials—eliminating the Pass@1 gap (<code>p = 1.0</code>). Cond C's remaining measurable advantages over Cond B were <strong>zero repair stalls</strong> (<code>0/24</code> vs. <code>8/24</code> stalled trials), <strong><code>+4.56 pp</code> higher AST mutation score</strong> (<code>0.6751</code> vs. <code>0.6295</code>, <code>p = 0.1935</code>), <strong>cryptographically locked formal proofs</strong> (<code>24/24</code> vs. <code>0/24</code>), and <strong>#1 Pareto quality (<code>0.8917</code>)</strong>. Separating Cond C from Cond B on Pass@1 with strong cloud coders requires harder multi-module or brownfield tasks.</li>
+    <li><strong>The Cond A "Self-Test Illusion of Correctness":</strong> Cond A (<code>raw_prd</code>) failed <strong><code>24/24</code> (<code>0.0%</code>)</strong> of the unseen hidden acceptance tests—yet achieved <strong><code>1.000</code></strong> on its own self-written unit tests and <strong><code>0.7572</code></strong> AST mutation score, actually <em>outscoring</em> Cond C's <code>0.6751</code> mutation score (<code>p = 0.0761</code>). Because each condition was mutated against its own test suite, an agent writing tautological tests for its own buggy assumptions inflates self-mutation while failing every real specification requirement. This proves why <strong>tamper-locked, spec-derived oracles</strong> (<code>pbt_lock.sha256</code>) and a shared cross-condition mutation oracle are essential.</li>
+    <li><strong>Deterministic <code>PromptCache</code> Replay Across <code>r1 → r2</code> Replicates (<code>AUDIT-NOTE-002</code>):</strong> While Layer 4 attributed <code>81</code> cloud requests (<code>0</code> L1 + <code>12</code> L2 + <code>69</code> L3), <code>.reqhq_sessions_v6/quota_ledger.db</code> (SHA-256 <code>b8662b5c...</code>) recorded <strong><code>49</code> live uncached HTTP calls</strong> (<code>45</code> Gemini <code>87,977</code> tokens + <code>4</code> Groq <code>12,574</code> tokens = <code>100,551</code> tokens, <code>0</code> cooldowns). Auditing <code>.reqhq_sessions_v6/prompt_cache.db</code> (SHA-256 <code>6e91a952...</code>, <code>36</code> hits / <code>443</code> misses: <code>18</code> Gemini, <code>2</code> Groq, <code>16</code> Ollama) confirms that at <code>temperature=0.0</code>, <code>20</code> of <code>69</code> Layer 3 cloud completions replayed cached <code>r1</code> outputs on identical <code>r2</code> prompts (<code>12/12</code> Cond C, <code>11/12</code> Cond B, and <code>7/12</code> Cond A tasks yielded identical <code>r1</code>/<code>r2</code> scores). Thus <code>r2</code> validates deterministic repeatability rather than independent stochastic draws.</li>
+    <li><strong>Converged Layer 1 Budget-Ranking Trade-Off on <code>promise-nfr-proj-05</code> &amp; <code>proj-14</code>:</strong> In converged Layer 1, <code>promise-nfr-proj-05</code> (<code>17</code> Qs) and <code>promise-nfr-proj-14</code> (<code>18</code> Qs) scored <strong><code>0.0000</code></strong> iterative recall, even though the unranked <code>full_5_critics</code> ablation recovered <strong><code>1.0000</code></strong> (<code>237</code> findings) on <code>proj-05</code> and <strong><code>0.8000</code></strong> (<code>54</code> findings) on <code>proj-14</code>. On dense NFR catalogs, top-K question ranking spent the question budget on lower-overlap boilerplate before reaching the stripped gold clauses—highlighting a concrete ranking improvement opportunity for future work.</li>
+  </ol>
+</section>
+
+<section id="sec-7">
+  <h2>7. Threats to Validity, Brownfield Readiness &amp; Reproducibility</h2>
+  <h3>7.1 Threats to Validity</h3>
+  <ul>
+    <li><strong>Construct Validity:</strong> (1) <code>FrozenOracleSimulator</code> answers strictly from stripped gold clauses and is more cooperative than real stakeholders; the optional classmate human study was not conducted. (2) Layer 3 <code>ASTMutantEngine</code> evaluated each condition against its own test suite (exposing Cond A's self-test mutation inflation); a shared cross-condition mutation oracle is planned next. (3) Layer 1 all-cloud F1 parity compares structured local outputs against estimated all-cloud request/token baselines.</li>
+    <li><strong>Internal Validity:</strong> <code>PromptCache</code> replayed deterministic <code>r1</code> completions on <code>r2</code> (<code>20</code> cloud cache hits), so <code>r1</code>/<code>r2</code> pairs reflect deterministic repeatability across <code>12</code> unique tasks rather than <code>24</code> independent stochastic draws. Adding a <code>--no-cache-replicates</code> option with non-zero temperature is recommended for future stochastic variance testing.</li>
+    <li><strong>External Validity:</strong> Every reported experiment strictly obeyed the <strong>dev-split-only</strong> protocol (<code>18</code> PURE test docs and <code>4</code> PROMISE NFR test projects / <code>185</code> rows remain untouched). Layer 2 (<code>48</code> cases) and Layer 3 (<code>12</code> tasks) use fresh curated greenfield benchmarks to avoid LLM pretraining leakage; industrial brownfield repositories remain future validation.</li>
+  </ul>
+  <h3>7.2 Brownfield Readiness (<code>SystemContextBase</code>, <code>ADR-0006</code>)</h3>
+  <p>Although Phases 1–5 target greenfield specification refinement, <code>reqhq</code> v2 embeds a zero-breakage brownfield seam from Day 1 in <code>src/reqhq/schemas/system_context.py</code> (<code>ADR-0006</code>). Its <code>SystemContext</code> Protocol, <code>SystemContextBase</code> ABC, and <code>BrownfieldArtifactRef</code> reserve structured slots for <code>ARCHITECTURE.md</code>, static AST public API graphs, legacy Alloy <code>.als</code> invariants, and archived ADRs (<code>docs/adr/archive/</code>). Currently sessions inject <code>GreenfieldEmptyContext</code> (<code>is_empty() == True</code>, <code>extra=&quot;forbid&quot;</code>); plugging in a future <code>BrownfieldRepoContext</code> requires zero changes to core schemas, <code>SessionEventLog</code>, or CLI pipelines.</p>
+  <h3>7.3 Explicit Non-Claims &amp; Earlier Intermediate Runs (<code>do_not_claim</code>)</h3>
+  <p>To keep this report focused cleanly on our single complete <code>VERIFIED_LIVE</code> study (<code>eval_live_v6_full</code> + <code>eval_live_v6_ablate</code> + <code>eval_cleaner_trial</code>), all earlier, partial, or quarantined runs are <strong>explicitly excluded from primary claims</strong>:</p>
+  <table>
+    <thead><tr>
+      <th>Excluded / Earlier Artifact</th>
+      <th>Status</th>
+      <th>Plain-English Reason for Exclusion</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><code>eval_live_v2/</code></td>
+        <td><code>EARLIER_SMALLER_PILOT</code></td>
+        <td>Earlier Phase 5 canonical pilot (<code>n=3</code> L1, <code>16</code> L2, <code>6</code> L3 tasks / <code>36</code> trials, <code>72.1 MB</code> RAM); superseded in scale and statistical power by <code>eval_live_v6_full</code> (<code>14</code> L1, <code>48</code> L2, <code>12</code> L3 tasks / <code>72</code> trials).</td>
+      </tr>
+      <tr>
+        <td><code>eval_live_full/</code></td>
+        <td><code>PRE_FIX_DEBUGGING_RUN</code></td>
+        <td>Pre-<code>DEF-P5-001..004</code> relative-path &amp; quota-telemetry debugging run (<code>72</code> false errors); used only to diagnose and verify fixes.</td>
+      </tr>
+      <tr>
+        <td><code>eval_live_v3_full/</code> &amp; <code>eval_live_v4_full/</code></td>
+        <td><code>SUPERSEDED_PRE_ADR0027</code></td>
+        <td>Intermediate scaling runs prior to <code>ADR-0027</code> (retired Groq <code>HTTP 404</code> / single-line syntax collapse).</td>
+      </tr>
+      <tr>
+        <td><code>eval_live_v5_full/</code></td>
+        <td><code>QUARANTINED_DRY_RUN_UNSCORED</code></td>
+        <td>Incomplete <code>replicates=1</code> (<code>36/72</code> L3 trials) fail-closed quarantined; its RAM reading is excluded (<code>v6</code> audited peak RAM is <strong><code>75.6 MB</code></strong> [<code>75.645 MB</code>]).</td>
+      </tr>
+      <tr>
+        <td><code>eval_live_v4_ablate/</code></td>
+        <td><code>PARTIAL_1_OF_98</code></td>
+        <td>Interrupted <code>1/98</code> pre-memoization run; superseded by complete <code>98/98</code> <code>eval_live_v6_ablate/</code>.</td>
+      </tr>
+      <tr>
+        <td><code>eval_live_corpus_pure61/</code> &amp; <code>eval_live_v4_corpus_pure61/</code></td>
+        <td><code>PARTIAL_6_OF_61_AND_EMPTY</code></td>
+        <td>Only <code>6/61</code> and <code>0/61</code> docs completed; <strong>no completed 61-doc PURE live corpus benchmark is claimed</strong>.</td>
+      </tr>
+      <tr>
+        <td><code>eval_live_stageA_l1_promise/</code></td>
+        <td><code>INTERMEDIATE_STAGE_A_ONLY</code></td>
+        <td>Intermediate Layer 1+4 check (<code>57.6%</code> recall); superseded by <code>eval_live_v6_full/</code> (<code>67.06%</code>).</td>
+      </tr>
+      <tr>
+        <td><code>--mock</code> / <code>MockCodingAgent</code> runs</td>
+        <td><code>MOCK_QUARANTINED</code></td>
+        <td>Offline CI plumbing only; rejected fail-closed by <code>MockRunQuarantineError</code>.</td>
+      </tr>
+      <tr>
+        <td><code>data/frozen/pure/test/</code> &amp; <code>promise_nfr/test/</code></td>
+        <td><code>HELD_OUT_UNTOUCHED</code></td>
+        <td><code>18</code> PURE docs &amp; <code>4</code> PROMISE projects (<code>185</code> rows) strictly untouched; <strong>no test-split scores claimed</strong>.</td>
+      </tr>
+      <tr>
+        <td>Classmate human user study</td>
+        <td><code>NOT_CONDUCTED_FUTURE_WORK</code></td>
+        <td>Optional proposal item not executed (<code>FrozenOracleSimulator</code> used instead).</td>
+      </tr>
+      <tr>
+        <td>Hosted Render demo (<code>agentic-specification-refinement.onrender.com</code>)</td>
+        <td><code>V1_DETERMINISTIC_DEMO_MODE_ONLY</code></td>
+        <td>Legacy v1 <code>src/specpipe/</code> Streamlit UX walkthrough in deterministic mock mode only.</td>
+      </tr>
+    </tbody>
+  </table>
+  <h3>7.4 Reproducibility &amp; Cryptographic SHA-256 Provenance</h3>
+  <pre><code class="lang-powershell"># 1. Shared encrypted DPAPI vault &amp; live Java 21 / Alloy 6.2 environment (PowerShell)
+$jdk = Get-ChildItem &quot;C:\Program Files\Eclipse Adoptium&quot; -Directory | Select-Object -First 1 -ExpandProperty FullName
+if ($jdk) { $env:PATH = &quot;$jdk\bin;$env:PATH&quot; }
+$env:REQHQ_VAULT_PATH = &quot;.reqhq_sessions/credentials.vault.enc&quot;
+$env:REQHQ_ALLOY_JAR_PATH = &quot;C:/tools/alloy/org.alloytools.alloy.dist.jar&quot;
+
+# 2. Complete VERIFIED_LIVE Evaluation (137 records: 14 L1 + 48 L2 + 72 L3 + 3 L4)
+.venv/Scripts/python.exe -m reqhq.cli eval run `
+  --mode live --layers 1,2,3,4 --split dev --include-promise `
+  --cross-domain-suite extended --coding-suite extended `
+  --replicates 2 --seed 42 `
+  --sessions-dir .reqhq_sessions_v6 --out eval_live_v6_full
+
+# 3. Fail-Closed Analysis, Report Generation, Packaging &amp; Cryptographic Verification
+.venv/Scripts/python.exe -m reqhq.cli eval analyze --in eval_live_v6_full --out eval_live_v6_full/analysis --strict-live
+.venv/Scripts/python.exe -m reqhq.cli eval report --in eval_live_v6_full/analysis --out eval_live_v6_full/report --format both
+.venv/Scripts/python.exe -m reqhq.cli eval package --in eval_live_v6_full --out release_bundle_live_v6_full
+.venv/Scripts/python.exe -m reqhq.cli eval verify-bundle release_bundle_live_v6_full/artifacts_manifest.json
+
+# 4. Live Proposal B3 &amp; Leave-One-Critic-Out Ablations (98 records, 100% local Ollama)
+.venv/Scripts/python.exe -m reqhq.cli eval ablate `
+  --out eval_live_v6_ablate --mode live --split dev --include-promise --seed 42 `
+  --sessions-dir .reqhq_sessions_v6
+
+# 5. Full Regression + 100% Coverage + Live Alloy 6.2 Gate (487 passing tests)
+.venv/Scripts/python.exe -m pytest tests/test_app.py tests/test_llm_retry.py tests/test_match_rubric.py tests/test_merge_verdicts.py tests/test_metrics.py tests/test_pipeline.py -q
+if ($LASTEXITCODE -eq 0) {
+  .venv/Scripts/python.exe -m pytest tests/reqhq --ignore=tests/reqhq/system -W error::hypothesis.errors.HypothesisWarning -W error::pytest.PytestUnknownMarkWarning --cov=src/reqhq --cov-report=term-missing -q
+}
+if ($LASTEXITCODE -eq 0) {
+  .venv/Scripts/python.exe -m pytest tests/reqhq/system -m &quot;alloy_live&quot; -W error::hypothesis.errors.HypothesisWarning -W error::pytest.PytestUnknownMarkWarning -q
+}</code></pre>
+  <table>
+    <thead><tr>
+      <th>Release Bundle / Provenance Artifact</th>
+      <th>Scope</th>
+      <th>SHA-256 Digest</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><code>release_bundle_live_v6_full/artifacts_manifest.json</code></td>
+        <td><code>16/16</code> verified (<code>eval_live_v6_full</code>, <code>137</code> rec)</td>
+        <td><code>3b1c74128b1f3043eb6cb628be80e5a61a3b9f531ddcb6fa3d87e4b782c8d125</code></td>
+      </tr>
+      <tr>
+        <td><code>eval_live_v6_full/analysis/analysis_summary.json</code></td>
+        <td>Primary statistical summary (<code>VERIFIED_LIVE</code>)</td>
+        <td><code>81f857d8f7a0fdfba9ae4f7233e9c845bde9ca296eba0ee89d2626c94687b040</code></td>
+      </tr>
+      <tr>
+        <td><code>eval_live_v6_full/layer3_harness/results.csv</code></td>
+        <td><code>72</code> Layer 3 live trials (<code>12</code> tasks × 3 × 2)</td>
+        <td><code>e381f96b06a912d6b3743fa37b62e20e53366c4885bf0f71b2174b749a9e4192</code></td>
+      </tr>
+      <tr>
+        <td><code>eval_live_v6_ablate/ablation_summary.json</code></td>
+        <td><code>98/98</code> live Proposal B3 + critic ablations</td>
+        <td><code>b4000f4874f8d34881ad19fcaa786b93a23e7a77eb8a9a4bcf64309517ce3232</code></td>
+      </tr>
+      <tr>
+        <td><code>eval_cleaner_trial/batch_summary.json</code></td>
+        <td><code>15</code> PURE dev Cleaner v2 + semantic chunking</td>
+        <td><code>d1e79b03512eb736d1e206dbe68c4053fec04837f9f642198d76a6eafdfc6365</code></td>
+      </tr>
+      <tr>
+        <td><code>data/frozen/pure/FREEZE.json</code></td>
+        <td>Frozen PURE split manifest (<code>61</code> dev / <code>18</code> test)</td>
+        <td><code>44c8e018a73b3fe93be5c77f8dfbd936d73edb5c8540fa02e0b8d220b4001a43</code></td>
+      </tr>
+      <tr>
+        <td><code>data/frozen/promise_nfr/FREEZE.json</code></td>
+        <td>Frozen PROMISE NFR manifest (<code>11</code> dev / <code>4</code> test)</td>
+        <td><code>0f774dc8452817f2e73226afa0bb589930e55cc258238d29d685f8f564f2bff4</code></td>
+      </tr>
+      <tr>
+        <td><code>data/benchmarks/cross_domain/cases_extended.json</code></td>
+        <td><code>48</code> extended cross-domain cases (<code>8</code> domains)</td>
+        <td><code>00b39f65c2190e8f0d1a242d4d7b6881c78b2e6da9243f99a1cd764ae8c87456</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <p><em>Overleaf LaTeX Tables:</em> See companion <a href="./tables_latex.tex"><code>tables_latex.tex</code></a> (<code>\usepackage{booktabs}</code>). <em>Standalone Print-to-PDF HTML Edition:</em> See companion <a href="./FINAL_REPORT.html"><code>FINAL_REPORT.html</code></a> with all four <code>eval_live_v6_full/analysis/*.svg</code> charts inlined verbatim.</p>
+</section>
+
+<footer>
+  <strong>Provenance:</strong> Synchronized 100% with <code>docs/final_report/FINAL_REPORT.md</code> and audited verbatim against <code>docs/final_report/EVIDENCE_LEDGER.json</code> (STRICT DEV-SPLIT ONLY; <code>data/frozen/*/test/</code> untouched). Offline-self-contained HTML with 5 inline XML-verified SVGs for one-click Chrome/Edge Print-to-PDF.
+</footer>
+
+</div>
+</body>
+</html>

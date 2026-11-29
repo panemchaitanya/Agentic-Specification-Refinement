@@ -1,0 +1,3970 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "@data-auditor",
+  "strict_dev_split_only": true,
+  "metadata": {
+    "project_title": "Agentic Specification Refinement (ReqHQ v2)",
+    "team_name": "Team ReqHQ (req-hq)",
+    "course": "CS6.403 Autonomous Software Engineering",
+    "institution": "IIIT Hyderabad",
+    "term": "Monsoon 2026",
+    "members": [
+      {
+        "name": "Panem Chaitanya Pavan Kumar",
+        "roll_number": "2025204023"
+      },
+      {
+        "name": "Anjali Yadav",
+        "roll_number": "2025204015"
+      },
+      {
+        "name": "Anshul Agrawal",
+        "roll_number": "2025901015"
+      }
+    ],
+    "repository_url": "https://github.com/panemchaitanya/Agentic-Specification-Refinement",
+    "git_branch": "docs/final-report-and-presentation",
+    "git_commit": "b3dcec29566fec81664c1a3d5fabc439951d0955",
+    "v1_hosted_demo_url": "https://agentic-specification-refinement.onrender.com",
+    "hardware_profile": {
+      "os_name": "Windows 11",
+      "gpu_name": "AMD Radeon(TM) 660M",
+      "vram_gb": 2.0,
+      "ram_gb": 13.35,
+      "cpu_cores": 12,
+      "detection_method": "directml-dxgi",
+      "tier": "TIER_0",
+      "tier_int": 0
+    },
+    "software_stack": {
+      "python": "3.15.0 (.venv/Scripts/python.exe)",
+      "local_slm_runtime": "Ollama (qwen3:4b Q4_K_M primary, phi4-mini fallback, think=False under constrained/plain-text calls)",
+      "cloud_primary": "Google Gemini (gemini-3.1-flash-lite via v1beta responseJsonSchema)",
+      "cloud_failover": "Groq (openai/gpt-oss-20b, reasoning_effort=low)",
+      "formal_verifier": "Eclipse Temurin JRE 21.0.13.1 + Alloy 6.2 (org.alloytools.alloy.dist.jar)",
+      "pbt_and_validation": "Pydantic v2 (extra=forbid) + Hypothesis + Windows-native ASTMutantEngine"
+    },
+    "governance_and_verification": {
+      "adr_index_path": "docs/adr/INDEX.md",
+      "adr_total": 27,
+      "adr_active": 24,
+      "adr_archived": 3,
+      "adr_range_core_v2": "ADR-0001..ADR-0023",
+      "adr_range_large_scale_and_hardening": "ADR-0024..ADR-0027",
+      "archived_adrs": [
+        {
+          "id": "ADR-0003",
+          "status": "Superseded",
+          "superseded_by": "ADR-0023"
+        },
+        {
+          "id": "ADR-0020",
+          "status": "Deprecated",
+          "superseded_by": null
+        },
+        {
+          "id": "ADR-0021",
+          "status": "Superseded",
+          "superseded_by": "ADR-0022"
+        }
+      ],
+      "src_reqhq_modules": 99,
+      "line_coverage_pct": 100.0,
+      "covered_statements": 14334,
+      "total_statements": 14334,
+      "total_tests": 487,
+      "test_breakdown": {
+        "legacy_specpipe_tests": 87,
+        "reqhq_unit_pbt_adr_alloy_tests": 399,
+        "reqhq_system_live_alloy_tests": 1,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "audit_discrepancy_notes": [
+      {
+        "id": "AUDIT-NOTE-001",
+        "topic": "Peak Python RAM in eval_live_v6_full vs. prior report prose",
+        "ground_truth_raw_log": "75.645 MB (75.6 MB) in eval_live_v6_full/layer4_telemetry.jsonl; 72.141 MB (72.1 MB) in eval_live_v2/layer4_telemetry.jsonl",
+        "prior_doc_value": "69.7 MB in docs/final_report/live_release/COMPREHENSIVE_EXPERIMENT_REPORT.md (originated from quarantined eval_live_v5_full where peak_ram_mb=69.734)",
+        "guidance": "Report 75.6 MB (75.645 MB) for eval_live_v6_full and 72.1 MB (72.141 MB) for eval_live_v2."
+      },
+      {
+        "id": "AUDIT-NOTE-002",
+        "topic": "v6 Cloud HTTP calls vs. Layer 3 attributed completions",
+        "ground_truth_raw_log": "Layer 4 attributes 81 cloud requests (0 L1 + 12 L2 + 69 L3) across 72 trials; .reqhq_sessions_v6/quota_ledger.db logs 49 live uncached HTTP calls (45 Gemini + 4 Groq, 100,551 tokens, 0 cooldowns) because PromptCache replayed 20 cached cloud completions (18 Gemini + 2 Groq) on identical deterministic r2 prompts.",
+        "guidance": "Report 81/1,190 attributed cloud requests (93.19% reduction) for H2 and note the 49 uncached HTTP calls + PromptCache deterministic r2 replay transparently."
+      },
+      {
+        "id": "AUDIT-NOTE-003",
+        "topic": "Cleaner v2 + Semantic Chunker post-clean percentage denominator",
+        "ground_truth_raw_log": "Raw=1,649,072 chars -> Cleaner v2=924,219 chars (-43.96%) -> Heading-promoted total=930,524 chars -> Semantic LLM-routed=824,945 chars (skipped=105,287 chars across 89 chunks = 11.31% of promoted total / 11.32% of routed+skipped; combined raw-to-LLM reduction = 49.98%).",
+        "guidance": "Cite -43.96% Cleaner v2, -49.98% combined raw-to-LLM reduction, and 89 skipped chunks (105,287 chars, 11.31% of heading-promoted post-clean chars)."
+      }
+    ]
+  },
+  "datasets_and_splits": {
+    "strict_dev_split_only_rule": "All development, tuning, ablations, and reported live evaluations strictly used dev splits only; data/frozen/*/test/ was never opened, read, or scored.",
+    "pure": {
+      "source": {
+        "zenodo_record": "https://zenodo.org/records/7118517",
+        "doi": "10.5281/zenodo.7118517",
+        "license": "CC-BY-4.0",
+        "provenance_caveat": "Curator gathered documents from public web sources and is not aware of license/IP claims; credit the dataset and drop any document the curator removes."
+      },
+      "freeze_manifest": {
+        "path": "data/frozen/pure/FREEZE.json",
+        "sha256": "44c8e018a73b3fe93be5c77f8dfbd936d73edb5c8540fa02e0b8d220b4001a43",
+        "bytes": 23635
+      },
+      "total_documents": 79,
+      "dev_documents": 61,
+      "test_documents_untouched": 18,
+      "human_verified_frozen_gold_dev_docs": [
+        "pure-0000_-_cctns",
+        "pure-0000_-_gamma_j",
+        "pure-1999_-_dii"
+      ],
+      "human_verified_frozen_gold_count": 3,
+      "excluded_dev_docs_in_v1_gold_loader": 58
+    },
+    "promise_nfr": {
+      "source": {
+        "zenodo_record": "https://zenodo.org/records/268542",
+        "doi": "10.5281/zenodo.268542",
+        "tera_promise": "https://openscience.us/repo/requirements/requirements-other/nfr.html",
+        "license_record_metadata": "CC-BY-4.0",
+        "license_file_header": "CC-BY-SA-3.0 (stricter; governs derived files)",
+        "attribution": "Cleland-Huang, Mazrouee, Liguo, Port (2007), PROMISE NFR dataset"
+      },
+      "freeze_manifest": {
+        "path": "data/frozen/promise_nfr/FREEZE.json",
+        "sha256": "0f774dc8452817f2e73226afa0bb589930e55cc258238d29d685f8f564f2bff4",
+        "bytes": 2725
+      },
+      "rows_parsed": 625,
+      "within_project_duplicates_removed": 3,
+      "dev_projects": [
+        2,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "dev_projects_count": 11,
+      "dev_rows": 437,
+      "test_projects_count_untouched": 4,
+      "test_rows_untouched": 185
+    },
+    "layer1_combined_dev_gold_v6": {
+      "n_projects": 14,
+      "composition": "3 FROZEN human-verified PURE dev docs (88 gold reqs: cctns=28, gamma_j=25, dii=35) + 11 SHA-256-verified PROMISE NFR dev projects (437 human-labeled reqs)"
+    },
+    "cross_domain_benchmarks": {
+      "canonical_16": {
+        "file": {
+          "path": "data/benchmarks/cross_domain/cases.json",
+          "sha256": "2ffaecd92e80b7521ac43ef8ed63a69a9d7424b1aa76f97aa3c235761235d625",
+          "bytes": 31339
+        },
+        "n_cases": 16,
+        "n_domains": 4,
+        "composition": "4 domains x 4 cases (8 one-liners + 8 multi-paragraph PRDs)"
+      },
+      "extended_48": {
+        "file": {
+          "path": "data/benchmarks/cross_domain/cases_extended.json",
+          "sha256": "00b39f65c2190e8f0d1a242d4d7b6881c78b2e6da9243f99a1cd764ae8c87456",
+          "bytes": 89688
+        },
+        "n_cases": 48,
+        "n_domains": 8,
+        "composition": "8 domains x 6 cases (24 one-liners + 24 multi-paragraph PRDs)"
+      }
+    },
+    "layer3_greenfield_coding_suites": {
+      "canonical_6": {
+        "n_tasks": 6,
+        "conditions": 3,
+        "replicates": 2,
+        "total_trials": 36,
+        "tasks": [
+          "refund_sla_engine",
+          "triage_escalation_queue",
+          "cold_chain_inventory",
+          "access_approval_workflow",
+          "loan_disbursement_gate",
+          "incident_shift_handover"
+        ]
+      },
+      "extended_12": {
+        "n_tasks": 12,
+        "conditions": 3,
+        "replicates": 2,
+        "total_trials": 72,
+        "tasks": [
+          "refund_sla_engine",
+          "triage_escalation_queue",
+          "cold_chain_inventory",
+          "access_approval_workflow",
+          "loan_disbursement_gate",
+          "incident_shift_handover",
+          "breakglass_iam_elevation",
+          "clinical_dosage_guard",
+          "customs_export_hold_engine",
+          "payment_idempotency_ledger",
+          "runway_clearance_interlock",
+          "telecom_qos_throttle_gate"
+        ]
+      }
+    }
+  },
+  "v1_registered_report_and_pilot": {
+    "provenance": {
+      "project_proposal_pdf": {
+        "path": "docs/Project_Proposal_ReqHQ.pdf",
+        "sha256": "06c5df6afa77745ff17ea4ae59b69c43e63fe4cc9d3c3ce477fdb4ec5afc8c82",
+        "bytes": 6736
+      },
+      "mid_submission_report_pdf": {
+        "path": "docs/ReqHQ_MidSubmissionReport.pdf",
+        "sha256": "7e41255e1c9b0d24c2b5068816760f2194aa2e445f5e1763cd9b7013202d455d",
+        "bytes": 59249
+      },
+      "dev_bounded_scores_json": {
+        "path": "eval/runs/DEV-bounded-20261107T083218Z-scores.json",
+        "sha256": "25f89b79f2ec07d141eabeedd1f9b042efc834a53a175bee8347a1eba1102fca",
+        "bytes": 3195
+      },
+      "dev_bounded_meta_json": {
+        "path": "eval/runs/DEV-bounded-20261107T083218Z-meta.json",
+        "sha256": "b77c03fd176c21771b3c31ebc6bcbf5b14a0223211999758a8b5941d7546e556",
+        "bytes": 21384
+      },
+      "pregen_manifest_json": {
+        "path": "eval/runs/PREGEN-20261106-manifest.json",
+        "sha256": "c78aaefcbad037f07c7a11e8d6c0ac76fd9aa17294f135b839ee3040b73ef847",
+        "bytes": 17665
+      },
+      "crosscheck_shared8_json": {
+        "path": "eval/runs/crosscheck_shared8.json",
+        "sha256": "0e671be36af809f4da910007f7d7f16386e53a159d2fafd3763fb65fba076c6c",
+        "bytes": 1965
+      }
+    },
+    "registered_report_verbatim_hypotheses": {
+      "H1": "The full pipeline (without human input) has higher NFR recall than a single LLM given the same PRD, with precision dropping by no more than 0.03.",
+      "H2": "SLM critics come within 0.05 NFR F1 of LLM critics in the same roles, at much lower token cost and latency.",
+      "H3": "Targeted questioning reaches at least 95% of the completeness of asking the human to review everything, using at least 50% fewer questions."
+    },
+    "registered_report_baselines": {
+      "B1": "Single LLM",
+      "B2": "Orchestrator with LLM critics",
+      "B3": "Our pipeline without human input",
+      "B4": "Our pipeline with ask-everything review (plus each critic removed in turn)"
+    },
+    "scientific_honesty_pledge": "Negative results will be reported as they are. If H1 fails, the ablations will show which critic or step is responsible.",
+    "mid_submission_stage3_training_pilot_promise_dev": {
+      "tfidf_logistic_regression": {
+        "accuracy": 0.744,
+        "macro_f1": 0.679
+      },
+      "distilbert_cpu_pilot": {
+        "accuracy": 0.779,
+        "macro_f1": 0.504
+      },
+      "distilbert_gpu_sweep_best_unpreserved": {
+        "accuracy": 0.826,
+        "macro_f1": 0.782
+      },
+      "distilbert_gpu_retrain_preserved_checkpoint": {
+        "macro_f1": 0.6489,
+        "note": "unseeded training variance across 0.782 / 0.7571 / 0.6489"
+      },
+      "weakest_sweep_config": {
+        "accuracy": 0.523,
+        "macro_f1": 0.235
+      }
+    },
+    "v1_bounded_dev_pilot_scores": {
+      "run_id": "DEV-bounded-20261107T083218Z",
+      "label": "bounded dev evaluation (120k-char prefix scope); judged-matcher pilot evidence, audited=false - not hypothesis verdicts",
+      "scope_chars": 120000,
+      "matcher": "llm-rubric (gemini-3.1-flash-lite)",
+      "eligible_items": [
+        "pure-0000_-_cctns",
+        "pure-0000_-_gamma_j",
+        "pure-1999_-_dii"
+      ],
+      "excluded_count": 58,
+      "audited": false,
+      "mean_prf_by_baseline": {
+        "B1": {
+          "items": 3,
+          "mean_P": 0.6884,
+          "mean_R": 0.4886,
+          "mean_F1": 0.5666
+        },
+        "B2": {
+          "items": 3,
+          "mean_P": 0.1889,
+          "mean_R": 0.2257,
+          "mean_F1": 0.1988
+        },
+        "B3": {
+          "items": 3,
+          "mean_P": 0.169,
+          "mean_R": 0.1857,
+          "mean_F1": 0.1709
+        }
+      },
+      "items": {
+        "B1": {
+          "pure-0000_-_cctns": {
+            "precision": 0.7,
+            "recall": 0.5,
+            "f1": 0.5833333333333334,
+            "n_gold": 28,
+            "n_pred": 20,
+            "n_matches": 14,
+            "many_to_one": false,
+            "audited": false
+          },
+          "pure-0000_-_gamma_j": {
+            "precision": 0.8095238095238095,
+            "recall": 0.68,
+            "f1": 0.7391304347826089,
+            "n_gold": 25,
+            "n_pred": 21,
+            "n_matches": 17,
+            "many_to_one": false,
+            "audited": false
+          },
+          "pure-1999_-_dii": {
+            "precision": 0.5555555555555556,
+            "recall": 0.2857142857142857,
+            "f1": 0.3773584905660377,
+            "n_gold": 35,
+            "n_pred": 18,
+            "n_matches": 10,
+            "many_to_one": false,
+            "audited": false
+          }
+        },
+        "B2": {
+          "pure-0000_-_cctns": {
+            "precision": 0.034482758620689655,
+            "recall": 0.07142857142857142,
+            "f1": 0.046511627906976744,
+            "n_gold": 28,
+            "n_pred": 58,
+            "n_matches": 2,
+            "many_to_one": false,
+            "audited": false
+          },
+          "pure-0000_-_gamma_j": {
+            "precision": 0.38235294117647056,
+            "recall": 0.52,
+            "f1": 0.4406779661016949,
+            "n_gold": 25,
+            "n_pred": 34,
+            "n_matches": 13,
+            "many_to_one": false,
+            "audited": false
+          },
+          "pure-1999_-_dii": {
+            "precision": 0.15,
+            "recall": 0.08571428571428572,
+            "f1": 0.10909090909090909,
+            "n_gold": 35,
+            "n_pred": 20,
+            "n_matches": 3,
+            "many_to_one": false,
+            "audited": false
+          }
+        },
+        "B3": {
+          "pure-0000_-_cctns": {
+            "precision": 0.034482758620689655,
+            "recall": 0.07142857142857142,
+            "f1": 0.046511627906976744,
+            "n_gold": 28,
+            "n_pred": 58,
+            "n_matches": 2,
+            "many_to_one": false,
+            "audited": false
+          },
+          "pure-0000_-_gamma_j": {
+            "precision": 0.3225806451612903,
+            "recall": 0.4,
+            "f1": 0.3571428571428571,
+            "n_gold": 25,
+            "n_pred": 31,
+            "n_matches": 10,
+            "many_to_one": false,
+            "audited": false
+          },
+          "pure-1999_-_dii": {
+            "precision": 0.15,
+            "recall": 0.08571428571428572,
+            "f1": 0.10909090909090909,
+            "n_gold": 35,
+            "n_pred": 20,
+            "n_matches": 3,
+            "many_to_one": false,
+            "audited": false
+          }
+        }
+      },
+      "diagnostic_note": "In v1 (src/specpipe/), B2 (mean F1=0.1988) and B3 (mean F1=0.1709) trailed single-pass B1 (mean F1=0.5666) on the 3 frozen docs because v1 critics emitted noisy unclustered requirements (e.g., 58 pred vs 28 gold on cctns) and lacked iterative human delta-convergence, formal Alloy verification, and socio-technical routing."
+    },
+    "v1_documented_bottlenecks": {
+      "free_tier_quota_exhaustion": {
+        "status": "paused (budget)",
+        "started_utc": "2026-11-06T15:42:32Z",
+        "docs_generated": 43,
+        "docs_halted_unwritten": 18,
+        "total_dev_docs": 61,
+        "quota_limit": "500 RPD Gemini free tier exhausted at 43/61 PURE dev documents, blocking rubric scoring"
+      },
+      "prefix_truncation": {
+        "scope_chars": 120000,
+        "truncated_docs_count": 18,
+        "total_dev_docs": 61,
+        "impact": "18/61 PURE dev documents exceeded 120,000 characters and suffered silent tail truncation in v1 (eliminated to 0% truncation in v2)."
+      },
+      "two_model_prelabel_crosscheck": {
+        "docs": 8,
+        "requirements_a": 207,
+        "requirements_b": 261,
+        "matched_pairs": 99,
+        "coverage_of_a": 0.478,
+        "coverage_of_b": 0.379,
+        "kind_agreement_on_matched": 0.949,
+        "note": "Token-Jaccard >= 0.6 fuzzy match, greedy. Model agreement is a quality prior / attention filter for human verification, NOT gold evidence. Human verdicts decide (D4)."
+      },
+      "software_only_blind_spots": "v1 emitted flat software-only FR/NFR text without socio-technical Software/Process/Training/Hybrid routing, Nygard ADRs, formal Alloy 6 checking, or tamper-locked PBT guardrails."
+    }
+  },
+  "v2_primary_verified_live_v6": {
+    "run_id": "eval-live-s42-2c6d69c92e53",
+    "run_mode": "live",
+    "verdict_status": "VERIFIED_LIVE",
+    "quarantined": false,
+    "created_at": "2026-11-28T12:58:29Z",
+    "bundle_created_at": "2026-11-29T03:25:14.958364+00:00",
+    "seed": 42,
+    "replicates": 2,
+    "total_records": 137,
+    "record_counts": {
+      "layer1": 14,
+      "layer2": 48,
+      "layer3": 72,
+      "layer4_telemetry": 3
+    },
+    "provenance": {
+      "run_dir": "eval_live_v6_full/",
+      "bundle_manifest": {
+        "path": "release_bundle_live_v6_full/artifacts_manifest.json",
+        "sha256": "3b1c74128b1f3043eb6cb628be80e5a61a3b9f531ddcb6fa3d87e4b782c8d125",
+        "bytes": 3869
+      },
+      "layer3_results_csv": {
+        "path": "eval_live_v6_full/layer3_harness/results.csv",
+        "sha256": "e381f96b06a912d6b3743fa37b62e20e53366c4885bf0f71b2174b749a9e4192",
+        "bytes": 19292
+      },
+      "bundle_artifacts": [
+        {
+          "rel_path": "analysis/analysis_summary.json",
+          "sha256": "81f857d8f7a0fdfba9ae4f7233e9c845bde9ca296eba0ee89d2626c94687b040",
+          "bytes": 8554,
+          "category": "analysis_summary"
+        },
+        {
+          "rel_path": "analysis/cond_abc_comparison.svg",
+          "sha256": "37cdf46b746becbd0293af3917075e14d61690d1c62f8dc082fb73a43c7267ad",
+          "bytes": 4869,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "analysis/error_taxonomy_bar.svg",
+          "sha256": "5dd76fa0ef2a6afb96ae63a0e7e711ffd2cb693ae57f39c430785455f9d59eee",
+          "bytes": 4175,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "analysis/pareto_quality_vs_cloud_cost.svg",
+          "sha256": "957465221cda037366176a4dd686cc858057ef87ebac20042919891639eb6c8d",
+          "bytes": 4505,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "analysis/pareto_quality_vs_latency.svg",
+          "sha256": "46b0b302cccc7923aca4a634653189c5b8f75692f71d6e13ccb014e4c1263759",
+          "bytes": 4333,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "eval_manifest.json",
+          "sha256": "72161ccd25b087b01796a61aa829cb176a7a688a1d14695b624545a7c64b5b5b",
+          "bytes": 1084,
+          "category": "eval_manifest"
+        },
+        {
+          "rel_path": "layer1.jsonl",
+          "sha256": "2e5ced7c9ccddb6e832fdc6b5a1b73b41c75ba0d4a94ba53bac7b7b4e7613b15",
+          "bytes": 6777,
+          "category": "layer_log"
+        },
+        {
+          "rel_path": "layer2.jsonl",
+          "sha256": "11567b4e11f99da96550c185bf3c276e4c42b339e9851afca5fee0dc30ced203",
+          "bytes": 19489,
+          "category": "layer_log"
+        },
+        {
+          "rel_path": "layer3.jsonl",
+          "sha256": "ac58ac825eae64bd80d40e8fb3fb0fa2457542d9f19805d7a289b5cbcfdd0bdf",
+          "bytes": 31595,
+          "category": "layer_log"
+        },
+        {
+          "rel_path": "layer4_telemetry.jsonl",
+          "sha256": "32f63ba4805728b24826649441332855797558dd9eae87a2f71ff201ee8bdf16",
+          "bytes": 1262,
+          "category": "layer_log"
+        },
+        {
+          "rel_path": "report/FINAL_REPORT.md",
+          "sha256": "ca0a4744636c66d8a6b8f7c03e08eb4ecdf243b9382df7c093fc1bc3e52da1c8",
+          "bytes": 12695,
+          "category": "report_markdown"
+        },
+        {
+          "rel_path": "report/cond_abc_comparison.svg",
+          "sha256": "37cdf46b746becbd0293af3917075e14d61690d1c62f8dc082fb73a43c7267ad",
+          "bytes": 4869,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "report/error_taxonomy_bar.svg",
+          "sha256": "5dd76fa0ef2a6afb96ae63a0e7e711ffd2cb693ae57f39c430785455f9d59eee",
+          "bytes": 4175,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "report/pareto_quality_vs_cloud_cost.svg",
+          "sha256": "957465221cda037366176a4dd686cc858057ef87ebac20042919891639eb6c8d",
+          "bytes": 4505,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "report/pareto_quality_vs_latency.svg",
+          "sha256": "46b0b302cccc7923aca4a634653189c5b8f75692f71d6e13ccb014e4c1263759",
+          "bytes": 4333,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "report/tables_latex.tex",
+          "sha256": "c7aff69b072e7d4ce4b733f1274c740d91201098f5ff556458164a23b32bf4a7",
+          "bytes": 3870,
+          "category": "report_latex"
+        }
+      ],
+      "frozen_dataset_hashes": {
+        "pure/FREEZE.json": "44c8e018a73b3fe93be5c77f8dfbd936d73edb5c8540fa02e0b8d220b4001a43",
+        "promise_nfr/FREEZE.json": "0f774dc8452817f2e73226afa0bb589930e55cc258238d29d685f8f564f2bff4"
+      }
+    },
+    "layer1": {
+      "n_items": 14,
+      "mean_iterative_recall": 0.670586,
+      "mean_single_pass_recall": 0.126786,
+      "mean_iterative_precision": 0.150993,
+      "mean_iterative_f1": 0.219621,
+      "mean_all_cloud_f1": 0.219621,
+      "mean_questions_asked": 15.928571,
+      "mean_exhaustive_baseline_questions": 37.5,
+      "question_reduction_pct": 57.52,
+      "mean_redundant_question_rate": 0.243293,
+      "total_cloud_requests": 0,
+      "total_all_cloud_requests": 446,
+      "total_cloud_tokens": 0,
+      "total_all_cloud_tokens": 276520,
+      "total_wall_clock_sec": 870.4436,
+      "per_item": [
+        {
+          "item_id": "pure-0000_-_cctns",
+          "single_pass_recall": 0.125,
+          "iterative_recall": 0.875,
+          "iterative_precision": 0.0435,
+          "iterative_f1": 0.0828,
+          "all_cloud_f1": 0.0828,
+          "questions_asked": 23,
+          "exhaustive_baseline_questions": 28,
+          "redundant_question_rate": 0.1304,
+          "cloud_requests": 0,
+          "all_cloud_requests": 46,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 28520,
+          "wall_clock_sec": 62.8307
+        },
+        {
+          "item_id": "pure-0000_-_gamma_j",
+          "single_pass_recall": 0.125,
+          "iterative_recall": 1.0,
+          "iterative_precision": 0.1111,
+          "iterative_f1": 0.2,
+          "all_cloud_f1": 0.2,
+          "questions_asked": 9,
+          "exhaustive_baseline_questions": 25,
+          "redundant_question_rate": 0.5556,
+          "cloud_requests": 0,
+          "all_cloud_requests": 18,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 11160,
+          "wall_clock_sec": 65.066
+        },
+        {
+          "item_id": "pure-1999_-_dii",
+          "single_pass_recall": 0.1,
+          "iterative_recall": 0.5,
+          "iterative_precision": 0.3333,
+          "iterative_f1": 0.4,
+          "all_cloud_f1": 0.4,
+          "questions_asked": 15,
+          "exhaustive_baseline_questions": 35,
+          "redundant_question_rate": 0.2,
+          "cloud_requests": 0,
+          "all_cloud_requests": 30,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 18600,
+          "wall_clock_sec": 64.6881
+        },
+        {
+          "item_id": "promise-nfr-proj-02",
+          "single_pass_recall": 0.0833,
+          "iterative_recall": 0.8333,
+          "iterative_precision": 0.2308,
+          "iterative_f1": 0.3614,
+          "all_cloud_f1": 0.3614,
+          "questions_asked": 13,
+          "exhaustive_baseline_questions": 40,
+          "redundant_question_rate": 0.3846,
+          "cloud_requests": 0,
+          "all_cloud_requests": 26,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 16120,
+          "wall_clock_sec": 61.142
+        },
+        {
+          "item_id": "promise-nfr-proj-05",
+          "single_pass_recall": 0.0455,
+          "iterative_recall": 0.0,
+          "iterative_precision": 0.0,
+          "iterative_f1": 0.0,
+          "all_cloud_f1": 0.0,
+          "questions_asked": 17,
+          "exhaustive_baseline_questions": 73,
+          "redundant_question_rate": 0.0,
+          "cloud_requests": 0,
+          "all_cloud_requests": 34,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 21080,
+          "wall_clock_sec": 61.0676
+        },
+        {
+          "item_id": "promise-nfr-proj-06",
+          "single_pass_recall": 0.0455,
+          "iterative_recall": 0.9091,
+          "iterative_precision": 0.125,
+          "iterative_f1": 0.2198,
+          "all_cloud_f1": 0.2198,
+          "questions_asked": 16,
+          "exhaustive_baseline_questions": 74,
+          "redundant_question_rate": 0.1875,
+          "cloud_requests": 0,
+          "all_cloud_requests": 32,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 19840,
+          "wall_clock_sec": 61.2523
+        },
+        {
+          "item_id": "promise-nfr-proj-08",
+          "single_pass_recall": 0.0357,
+          "iterative_recall": 0.5,
+          "iterative_precision": 0.4118,
+          "iterative_f1": 0.4516,
+          "all_cloud_f1": 0.4516,
+          "questions_asked": 17,
+          "exhaustive_baseline_questions": 92,
+          "redundant_question_rate": 0.1765,
+          "cloud_requests": 0,
+          "all_cloud_requests": 34,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 21080,
+          "wall_clock_sec": 60.1737
+        },
+        {
+          "item_id": "promise-nfr-proj-09",
+          "single_pass_recall": 0.1429,
+          "iterative_recall": 1.0,
+          "iterative_precision": 0.4,
+          "iterative_f1": 0.5714,
+          "all_cloud_f1": 0.5714,
+          "questions_asked": 10,
+          "exhaustive_baseline_questions": 24,
+          "redundant_question_rate": 0.2,
+          "cloud_requests": 0,
+          "all_cloud_requests": 20,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 12400,
+          "wall_clock_sec": 59.5965
+        },
+        {
+          "item_id": "promise-nfr-proj-10",
+          "single_pass_recall": 0.0625,
+          "iterative_recall": 0.9375,
+          "iterative_precision": 0.0526,
+          "iterative_f1": 0.0997,
+          "all_cloud_f1": 0.0997,
+          "questions_asked": 19,
+          "exhaustive_baseline_questions": 52,
+          "redundant_question_rate": 0.5789,
+          "cloud_requests": 0,
+          "all_cloud_requests": 38,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 23560,
+          "wall_clock_sec": 62.34
+        },
+        {
+          "item_id": "promise-nfr-proj-11",
+          "single_pass_recall": 0.25,
+          "iterative_recall": 0.75,
+          "iterative_precision": 0.1176,
+          "iterative_f1": 0.2034,
+          "all_cloud_f1": 0.2034,
+          "questions_asked": 17,
+          "exhaustive_baseline_questions": 13,
+          "redundant_question_rate": 0.4118,
+          "cloud_requests": 0,
+          "all_cloud_requests": 34,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 21080,
+          "wall_clock_sec": 63.5236
+        },
+        {
+          "item_id": "promise-nfr-proj-12",
+          "single_pass_recall": 0.1429,
+          "iterative_recall": 1.0,
+          "iterative_precision": 0.0476,
+          "iterative_f1": 0.0909,
+          "all_cloud_f1": 0.0909,
+          "questions_asked": 21,
+          "exhaustive_baseline_questions": 22,
+          "redundant_question_rate": 0.1905,
+          "cloud_requests": 0,
+          "all_cloud_requests": 42,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 26040,
+          "wall_clock_sec": 65.177
+        },
+        {
+          "item_id": "promise-nfr-proj-13",
+          "single_pass_recall": 0.1667,
+          "iterative_recall": 0.8333,
+          "iterative_precision": 0.1818,
+          "iterative_f1": 0.2985,
+          "all_cloud_f1": 0.2985,
+          "questions_asked": 11,
+          "exhaustive_baseline_questions": 19,
+          "redundant_question_rate": 0.2727,
+          "cloud_requests": 0,
+          "all_cloud_requests": 22,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 13640,
+          "wall_clock_sec": 64.7249
+        },
+        {
+          "item_id": "promise-nfr-proj-14",
+          "single_pass_recall": 0.2,
+          "iterative_recall": 0.0,
+          "iterative_precision": 0.0,
+          "iterative_f1": 0.0,
+          "all_cloud_f1": 0.0,
+          "questions_asked": 18,
+          "exhaustive_baseline_questions": 16,
+          "redundant_question_rate": 0.0,
+          "cloud_requests": 0,
+          "all_cloud_requests": 36,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 22320,
+          "wall_clock_sec": 58.2494
+        },
+        {
+          "item_id": "promise-nfr-proj-15",
+          "single_pass_recall": 0.25,
+          "iterative_recall": 0.25,
+          "iterative_precision": 0.0588,
+          "iterative_f1": 0.0952,
+          "all_cloud_f1": 0.0952,
+          "questions_asked": 17,
+          "exhaustive_baseline_questions": 12,
+          "redundant_question_rate": 0.1176,
+          "cloud_requests": 0,
+          "all_cloud_requests": 34,
+          "cloud_tokens": 0,
+          "all_cloud_tokens": 21080,
+          "wall_clock_sec": 60.6119
+        }
+      ]
+    },
+    "layer2": {
+      "n_cases": 48,
+      "n_domains": 8,
+      "route_accuracy_mean": 1.0,
+      "cohens_kappa_mean": 1.0,
+      "alloy_contradictions_caught": 48,
+      "llm_only_contradictions_caught": 24,
+      "routing_adr_rubric_mean": 1.0,
+      "software_only_rubric_mean": 0.25,
+      "total_error_events": 0,
+      "total_wall_clock_sec": 2780.0816,
+      "by_input_kind": {
+        "multi_paragraph": {
+          "n": 24,
+          "alloy_caught": 24,
+          "llm_only_caught": 24
+        },
+        "one_liner": {
+          "n": 24,
+          "alloy_caught": 24,
+          "llm_only_caught": 0
+        }
+      },
+      "by_domain": {
+        "aviation_safety": {
+          "n_cases": 6,
+          "case_ids": [
+            "AVN-01",
+            "AVN-02",
+            "AVN-03",
+            "AVN-04",
+            "AVN-05",
+            "AVN-06"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 6,
+          "llm_only_caught": 3,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 314.9832
+        },
+        "cloud_iam_security": {
+          "n_cases": 6,
+          "case_ids": [
+            "IAM-01",
+            "IAM-02",
+            "IAM-03",
+            "IAM-04",
+            "IAM-05",
+            "IAM-06"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 6,
+          "llm_only_caught": 3,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 434.017
+        },
+        "ecommerce_payments": {
+          "n_cases": 6,
+          "case_ids": [
+            "ECO-01",
+            "ECO-02",
+            "ECO-03",
+            "ECO-04",
+            "ECO-05",
+            "ECO-06"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 6,
+          "llm_only_caught": 3,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 327.8393
+        },
+        "enterprise_it_hr": {
+          "n_cases": 6,
+          "case_ids": [
+            "ENT-01",
+            "ENT-02",
+            "ENT-03",
+            "ENT-04",
+            "ENT-05",
+            "ENT-06"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 6,
+          "llm_only_caught": 3,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 310.5644
+        },
+        "fintech_settlements": {
+          "n_cases": 6,
+          "case_ids": [
+            "FIN-01",
+            "FIN-02",
+            "FIN-03",
+            "FIN-04",
+            "FIN-05",
+            "FIN-06"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 6,
+          "llm_only_caught": 3,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 360.089
+        },
+        "healthcare_operations": {
+          "n_cases": 6,
+          "case_ids": [
+            "HLT-01",
+            "HLT-02",
+            "HLT-03",
+            "HLT-04",
+            "HLT-05",
+            "HLT-06"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 6,
+          "llm_only_caught": 3,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 343.0146
+        },
+        "inventory_logistics": {
+          "n_cases": 6,
+          "case_ids": [
+            "INV-01",
+            "INV-02",
+            "INV-03",
+            "INV-04",
+            "INV-05",
+            "INV-06"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 6,
+          "llm_only_caught": 3,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 339.2524
+        },
+        "telecom_sla_ops": {
+          "n_cases": 6,
+          "case_ids": [
+            "TEL-01",
+            "TEL-02",
+            "TEL-03",
+            "TEL-04",
+            "TEL-05",
+            "TEL-06"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 6,
+          "llm_only_caught": 3,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 350.3216
+        }
+      }
+    },
+    "layer3": {
+      "n_trials": 72,
+      "n_pairs_per_comparison": 24,
+      "conditions": {
+        "raw_prd": {
+          "n_trials": 24,
+          "hidden_pass_count": 0,
+          "hidden_pass_at_1": 0.0,
+          "pbt_pass_rate_mean": 1.0,
+          "mutation_score_mean": 0.757158,
+          "total_stalls": 21,
+          "stalled_trials": 20,
+          "mean_stalls_per_trial": 0.875,
+          "stall_count_distribution": {
+            "0": 4,
+            "1": 19,
+            "2": 1
+          },
+          "cloud_requests_sum": 23,
+          "cloud_requests_mean": 0.958333,
+          "cloud_tokens_sum": 33466,
+          "alloy_non_vacuous_count": 0,
+          "lock_verified_count": 0,
+          "wall_clock_sec_sum": 2183.0692,
+          "wall_clock_sec_mean": 90.9612,
+          "r1_r2_identical_score_tasks": 7,
+          "n_tasks": 12,
+          "per_task": {
+            "refund_sla_engine": {
+              "domain": "fintech_settlements",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.60985,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 3186,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 79.6666
+            },
+            "triage_escalation_queue": {
+              "domain": "healthcare_operations",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.8155,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 3418,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 99.1482
+            },
+            "cold_chain_inventory": {
+              "domain": "inventory_logistics",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 1.0,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2942,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 85.875
+            },
+            "access_approval_workflow": {
+              "domain": "enterprise_it_hr",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.81725,
+              "total_stalls": 3,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 3,
+              "cloud_tokens_sum": 5383,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 104.3134
+            },
+            "loan_disbursement_gate": {
+              "domain": "fintech_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5833,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 3130,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 87.6665
+            },
+            "incident_shift_handover": {
+              "domain": "operations_sre",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 1.0,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 1970,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 68.7693
+            },
+            "breakglass_iam_elevation": {
+              "domain": "cloud_iam_security",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.7692,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 1844,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 111.219
+            },
+            "clinical_dosage_guard": {
+              "domain": "healthcare_safety",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.44285,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2673,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 69.4493
+            },
+            "customs_export_hold_engine": {
+              "domain": "supply_chain_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.82575,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 4656,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 134.9686
+            },
+            "payment_idempotency_ledger": {
+              "domain": "ecommerce_payments",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2762,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 103.5673
+            },
+            "runway_clearance_interlock": {
+              "domain": "aviation_safety",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.8889,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 0,
+              "cloud_tokens_sum": 0,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 67.9336
+            },
+            "telecom_qos_throttle_gate": {
+              "domain": "telecom_sla_ops",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.8333,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 1502,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 78.9577
+            }
+          }
+        },
+        "single_pass_nl_spec": {
+          "n_trials": 24,
+          "hidden_pass_count": 24,
+          "hidden_pass_at_1": 1.0,
+          "pbt_pass_rate_mean": 1.0,
+          "mutation_score_mean": 0.629513,
+          "total_stalls": 8,
+          "stalled_trials": 8,
+          "mean_stalls_per_trial": 0.3333,
+          "stall_count_distribution": {
+            "0": 16,
+            "1": 8
+          },
+          "cloud_requests_sum": 22,
+          "cloud_requests_mean": 0.916667,
+          "cloud_tokens_sum": 31332,
+          "alloy_non_vacuous_count": 0,
+          "lock_verified_count": 0,
+          "wall_clock_sec_sum": 3014.7823,
+          "wall_clock_sec_mean": 125.6159,
+          "r1_r2_identical_score_tasks": 11,
+          "n_tasks": 12,
+          "per_task": {
+            "refund_sla_engine": {
+              "domain": "fintech_settlements",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.4667,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2296,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 108.107
+            },
+            "triage_escalation_queue": {
+              "domain": "healthcare_operations",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.8,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 3566,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 125.5568
+            },
+            "cold_chain_inventory": {
+              "domain": "inventory_logistics",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.6667,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2528,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 102.4358
+            },
+            "access_approval_workflow": {
+              "domain": "enterprise_it_hr",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.8,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2772,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 147.7352
+            },
+            "loan_disbursement_gate": {
+              "domain": "fintech_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.6667,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 0,
+              "cloud_tokens_sum": 0,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 114.2861
+            },
+            "incident_shift_handover": {
+              "domain": "operations_sre",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 1.0,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2496,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 100.9999
+            },
+            "breakglass_iam_elevation": {
+              "domain": "cloud_iam_security",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.6,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2552,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 131.5234
+            },
+            "clinical_dosage_guard": {
+              "domain": "healthcare_safety",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2708,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 132.4033
+            },
+            "customs_export_hold_engine": {
+              "domain": "supply_chain_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.7333,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2354,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 117.7178
+            },
+            "payment_idempotency_ledger": {
+              "domain": "ecommerce_payments",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5625,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 4188,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 144.7862
+            },
+            "runway_clearance_interlock": {
+              "domain": "aviation_safety",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.22885,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 3076,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 149.6806
+            },
+            "telecom_qos_throttle_gate": {
+              "domain": "telecom_sla_ops",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5294,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2796,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 132.159
+            }
+          }
+        },
+        "reqhq_full_bundle": {
+          "n_trials": 24,
+          "hidden_pass_count": 24,
+          "hidden_pass_at_1": 1.0,
+          "pbt_pass_rate_mean": 1.0,
+          "mutation_score_mean": 0.675067,
+          "total_stalls": 0,
+          "stalled_trials": 0,
+          "mean_stalls_per_trial": 0.0,
+          "stall_count_distribution": {
+            "0": 24
+          },
+          "cloud_requests_sum": 24,
+          "cloud_requests_mean": 1.0,
+          "cloud_tokens_sum": 91324,
+          "alloy_non_vacuous_count": 24,
+          "lock_verified_count": 24,
+          "wall_clock_sec_sum": 3037.9242,
+          "wall_clock_sec_mean": 126.5802,
+          "r1_r2_identical_score_tasks": 12,
+          "n_tasks": 12,
+          "per_task": {
+            "refund_sla_engine": {
+              "domain": "fintech_settlements",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.3333,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7506,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 115.4464
+            },
+            "triage_escalation_queue": {
+              "domain": "healthcare_operations",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 1.0,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7600,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 133.9724
+            },
+            "cold_chain_inventory": {
+              "domain": "inventory_logistics",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.6471,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7546,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 125.4322
+            },
+            "access_approval_workflow": {
+              "domain": "enterprise_it_hr",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.75,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7598,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 136.8123
+            },
+            "loan_disbursement_gate": {
+              "domain": "fintech_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.6471,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7710,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 127.2479
+            },
+            "incident_shift_handover": {
+              "domain": "operations_sre",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 1.0,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7362,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 104.1044
+            },
+            "breakglass_iam_elevation": {
+              "domain": "cloud_iam_security",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.8,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7644,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 137.4155
+            },
+            "clinical_dosage_guard": {
+              "domain": "healthcare_safety",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.4667,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7596,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 126.0918
+            },
+            "customs_export_hold_engine": {
+              "domain": "supply_chain_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.8,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7668,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 139.9341
+            },
+            "payment_idempotency_ledger": {
+              "domain": "ecommerce_payments",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7606,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 125.3672
+            },
+            "runway_clearance_interlock": {
+              "domain": "aviation_safety",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5455,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7976,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 118.5569
+            },
+            "telecom_qos_throttle_gate": {
+              "domain": "telecom_sla_ops",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.6111,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7512,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 128.581
+            }
+          }
+        }
+      },
+      "provider_completions_from_trial_logs": {
+        "total_completions": 101,
+        "by_provider_model": {
+          "gemini(gemini-3.1-flash-lite)": 63,
+          "groq(openai/gpt-oss-20b)": 6,
+          "ollama(qwen3:4b)": 32
+        },
+        "by_condition": {
+          "raw_prd": {
+            "gemini(gemini-3.1-flash-lite)": 22,
+            "groq(openai/gpt-oss-20b)": 1,
+            "ollama(qwen3:4b)": 22
+          },
+          "reqhq_full_bundle": {
+            "gemini(gemini-3.1-flash-lite)": 20,
+            "groq(openai/gpt-oss-20b)": 4
+          },
+          "single_pass_nl_spec": {
+            "gemini(gemini-3.1-flash-lite)": 21,
+            "groq(openai/gpt-oss-20b)": 1,
+            "ollama(qwen3:4b)": 10
+          }
+        }
+      }
+    },
+    "layer4_telemetry": {
+      "n_stages": 3,
+      "stages": [
+        {
+          "all_cloud_baseline_requests": 446,
+          "all_cloud_baseline_tokens": 276520,
+          "cloud_reduction_pct": 100.0,
+          "cloud_requests": 0,
+          "cloud_tokens": 0,
+          "error_events": [],
+          "gpu_name": "AMD Radeon(TM) 660M",
+          "hardware_tier": 0,
+          "local_only_pct": 100.0,
+          "local_only_steps": 223,
+          "peak_ram_mb": 75.645,
+          "peak_vram_mb": 1331.2,
+          "ram_gb": 13.35,
+          "run_mode": "live",
+          "stage": "layer1_elicitation",
+          "total_steps": 223,
+          "vram_gb": 2.0,
+          "wall_clock_sec": 870.443575
+        },
+        {
+          "all_cloud_baseline_requests": 96,
+          "all_cloud_baseline_tokens": 67200,
+          "cloud_reduction_pct": 87.5,
+          "cloud_requests": 12,
+          "cloud_tokens": 8400,
+          "error_events": [],
+          "gpu_name": "AMD Radeon(TM) 660M",
+          "hardware_tier": 0,
+          "local_only_pct": 87.5,
+          "local_only_steps": 84,
+          "peak_ram_mb": 75.645,
+          "peak_vram_mb": 1331.2,
+          "ram_gb": 13.35,
+          "run_mode": "live",
+          "stage": "layer2_cross_domain",
+          "total_steps": 96,
+          "vram_gb": 2.0,
+          "wall_clock_sec": 2780.081563
+        },
+        {
+          "all_cloud_baseline_requests": 648,
+          "all_cloud_baseline_tokens": 624488,
+          "cloud_reduction_pct": 89.3519,
+          "cloud_requests": 69,
+          "cloud_tokens": 156122,
+          "error_events": [],
+          "gpu_name": "AMD Radeon(TM) 660M",
+          "hardware_tier": 0,
+          "local_only_pct": 66.6667,
+          "local_only_steps": 144,
+          "peak_ram_mb": 75.645,
+          "peak_vram_mb": 1331.2,
+          "ram_gb": 13.35,
+          "run_mode": "live",
+          "stage": "layer3_coding_guardrails",
+          "total_steps": 216,
+          "vram_gb": 2.0,
+          "wall_clock_sec": 8235.775737
+        }
+      ],
+      "aggregate": {
+        "total_steps": 535,
+        "local_only_steps": 451,
+        "local_only_pct": 84.2991,
+        "cloud_requests": 81,
+        "all_cloud_baseline_requests": 1190,
+        "cloud_request_reduction_pct": 93.1933,
+        "cloud_tokens": 164522,
+        "all_cloud_baseline_tokens": 968208,
+        "cloud_token_reduction_pct": 83.0076,
+        "total_wall_clock_sec": 11886.3009,
+        "peak_ram_mb": 75.645,
+        "peak_vram_mb": 1331.2
+      }
+    },
+    "hypotheses": [
+      {
+        "hypothesis_id": "H1",
+        "title": "Iterative Gap Elicitation & Question Efficiency",
+        "status": "SUPPORTED",
+        "metrics": {
+          "n_items": 14,
+          "mean_iterative_recall": 0.670586,
+          "mean_single_pass_recall": 0.126786,
+          "mean_questions_asked": 15.928571,
+          "mean_exhaustive_baseline_questions": 37.5
+        },
+        "p_values": {
+          "recall_wilcoxon_p": 0.001220703125,
+          "questions_wilcoxon_p": 0.004150390625
+        },
+        "bootstrap_cis": {
+          "recall_diff": {
+            "mean_diff": 0.5438,
+            "ci_low": 0.3508116071428572,
+            "ci_high": 0.7202846428571428,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 42
+          },
+          "questions_diff": {
+            "mean_diff": -21.571428571428573,
+            "ci_low": -35.714285714285715,
+            "ci_high": -9.498214285714296,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 43
+          }
+        },
+        "rationale": "Iterative recall (0.671) significantly exceeds single-pass (0.127, p=0.0012) with fewer questions (15.93 < 37.50, p=0.0042)."
+      },
+      {
+        "hypothesis_id": "H2",
+        "title": "Local-First Quality Parity & >=80% Cloud Reduction",
+        "status": "SUPPORTED",
+        "metrics": {
+          "mean_local_first_f1": 0.219621,
+          "mean_all_cloud_f1": 0.219621,
+          "f1_diff": 0.0,
+          "cloud_request_reduction_pct": 93.1933,
+          "cloud_token_reduction_pct": 83.0076
+        },
+        "p_values": {
+          "f1_wilcoxon_p": 1.0
+        },
+        "bootstrap_cis": {
+          "f1_diff": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 44
+          }
+        },
+        "rationale": "Local-first F1 (0.220) stays within 0.05 of all-cloud (0.220, CI low=0.0000) while cutting cloud requests by 93.2% and tokens by 83.0%."
+      },
+      {
+        "hypothesis_id": "H3",
+        "title": "Alloy Formal Verification & Socio-Technical Routing Quality",
+        "status": "SUPPORTED",
+        "metrics": {
+          "n_cases": 48,
+          "alloy_contradictions_caught": 48,
+          "llm_only_contradictions_caught": 24,
+          "mcnemar_b_wins": 24,
+          "mcnemar_c_wins": 0,
+          "mean_routing_adr_rubric_score": 1.0,
+          "mean_software_only_rubric_score": 0.25
+        },
+        "p_values": {
+          "contradictions_mcnemar_p": 1.1920928955078125e-07,
+          "rubric_wilcoxon_p": 4.443315828557546e-12
+        },
+        "bootstrap_cis": {
+          "rubric_diff": {
+            "mean_diff": 0.75,
+            "ci_low": 0.75,
+            "ci_high": 0.75,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 45
+          }
+        },
+        "rationale": "Alloy catches significantly more contradictions (48 > 24, McNemar p=0.0000) and socio-technical routing improves ADR rubric (1.000 > 0.250, p=0.0000)."
+      },
+      {
+        "hypothesis_id": "H4",
+        "title": "Downstream Code-Gen: Cond C > Cond A and Cond C > Cond B",
+        "status": "REFUTED",
+        "metrics": {
+          "n_pairs_c_vs_a": 24,
+          "n_pairs_c_vs_b": 24,
+          "cond_a_pass_at_1": 0.0,
+          "cond_b_pass_at_1": 1.0,
+          "cond_c_pass_at_1": 1.0,
+          "cond_a_pbt_pass_rate": 1.0,
+          "cond_b_pbt_pass_rate": 1.0,
+          "cond_c_pbt_pass_rate": 1.0,
+          "cond_a_mutation_score": 0.757158,
+          "cond_b_mutation_score": 0.629513,
+          "cond_c_mutation_score": 0.675067
+        },
+        "p_values": {
+          "pass_at_1_c_vs_a_mcnemar_p": 1.1920928955078125e-07,
+          "pass_at_1_c_vs_b_mcnemar_p": 1.0,
+          "pbt_c_vs_a_wilcoxon_p": 1.0,
+          "pbt_c_vs_b_wilcoxon_p": 1.0,
+          "mutation_c_vs_a_wilcoxon_p": 0.0760508020992698,
+          "mutation_c_vs_b_wilcoxon_p": 0.1935431809155103
+        },
+        "bootstrap_cis": {
+          "pbt_c_vs_a": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 52
+          },
+          "pbt_c_vs_b": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 62
+          },
+          "mutation_c_vs_a": {
+            "mean_diff": -0.08209166666666667,
+            "ci_low": -0.15660072916666667,
+            "ci_high": -0.010785208333333381,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 53
+          },
+          "mutation_c_vs_b": {
+            "mean_diff": 0.04555416666666667,
+            "ci_low": -0.0008993750000000004,
+            "ci_high": 0.09988979166666652,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 63
+          }
+        },
+        "rationale": "Cond C did not beat both Cond A and Cond B on all 3 metrics (Pass@1 C=1.00, A=0.00, B=1.00)."
+      }
+    ],
+    "pareto_cost_points": [
+      {
+        "label": "Cond A (Raw PRD)",
+        "quality": 0.585719,
+        "cost": 0.958333,
+        "is_frontier": false
+      },
+      {
+        "label": "Cond B (Single-Pass NL)",
+        "quality": 0.876504,
+        "cost": 0.916667,
+        "is_frontier": true
+      },
+      {
+        "label": "Cond C (reqhq Full Bundle)",
+        "quality": 0.891689,
+        "cost": 1.0,
+        "is_frontier": true
+      },
+      {
+        "label": "Layer1 Local-First",
+        "quality": 0.219621,
+        "cost": 0.0,
+        "is_frontier": true
+      },
+      {
+        "label": "Layer1 All-Cloud",
+        "quality": 0.219621,
+        "cost": 31.857143,
+        "is_frontier": false
+      }
+    ],
+    "pareto_latency_points": [
+      {
+        "label": "Cond A (Raw PRD)",
+        "quality": 0.585719,
+        "cost": 90.961215,
+        "is_frontier": true
+      },
+      {
+        "label": "Cond B (Single-Pass NL)",
+        "quality": 0.876504,
+        "cost": 125.615931,
+        "is_frontier": true
+      },
+      {
+        "label": "Cond C (reqhq Full Bundle)",
+        "quality": 0.891689,
+        "cost": 126.580176,
+        "is_frontier": true
+      },
+      {
+        "label": "Layer1 Local-First",
+        "quality": 0.219621,
+        "cost": 62.174541,
+        "is_frontier": true
+      }
+    ],
+    "error_taxonomy": {
+      "total_failures": 0,
+      "categories": [
+        {
+          "category": "SCHEMA_DRIFT",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "ALLOY_SYNTAX",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "ALLOY_VACUOUS",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "UNSAT_CONTRADICTION",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "ROUTING_AMBIGUITY",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "PBT_COUNTEREXAMPLE",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "QUOTA_FALLBACK",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        }
+      ]
+    },
+    "sqlite_session_telemetry": {
+      "quota_ledger": {
+        "path": ".reqhq_sessions_v6/quota_ledger.db",
+        "sha256": "b8662b5c17de0bf6132864197ef00ae06a65a14d95b01e69b65349a98dab67af",
+        "bytes": 24576,
+        "total_live_http_events": 49,
+        "total_prompt_tokens": 63432,
+        "total_completion_tokens": 37119,
+        "total_tokens": 100551,
+        "provider_cooldowns_count": 0,
+        "by_provider": {
+          "gemini": {
+            "live_http_requests": 45,
+            "prompt_tokens": 56386,
+            "completion_tokens": 31591,
+            "total_tokens": 87977
+          },
+          "groq": {
+            "live_http_requests": 4,
+            "prompt_tokens": 7046,
+            "completion_tokens": 5528,
+            "total_tokens": 12574
+          }
+        },
+        "note": "49 uncached live cloud HTTP calls were logged in quota_ledger.db (45 Gemini + 4 Groq, 100,551 tokens, 0 cooldowns); Layer 3 attributed 69 cloud trial completions (63 Gemini + 6 Groq) because deterministic r2 replicates hit PromptCache (20 cloud cache hits: 18 Gemini + 2 Groq)."
+      },
+      "prompt_cache": {
+        "path": ".reqhq_sessions_v6/prompt_cache.db",
+        "sha256": "6e91a952eecac5c05967a0eae8ebb00fbbfb90c260d966db08cf9fcc1c715e81",
+        "bytes": 3219456,
+        "hits": 36,
+        "misses": 443,
+        "entries_by_model": {
+          "gemini-3.1-flash-lite": {
+            "cached_entries": 18,
+            "total_hits": 18
+          },
+          "openai/gpt-oss-20b": {
+            "cached_entries": 2,
+            "total_hits": 2
+          },
+          "qwen3:4b": {
+            "cached_entries": 423,
+            "total_hits": 16
+          }
+        }
+      }
+    }
+  },
+  "v2_canonical_pilot_verified_live_v2": {
+    "run_id": "eval-live-s42-2c6d69c92e53",
+    "run_mode": "live",
+    "verdict_status": "VERIFIED_LIVE",
+    "quarantined": false,
+    "created_at": "2026-11-27T06:11:31Z",
+    "bundle_created_at": "2026-11-27T06:11:38.682167+00:00",
+    "seed": 42,
+    "replicates": 2,
+    "total_records": 58,
+    "record_counts": {
+      "layer1": 3,
+      "layer2": 16,
+      "layer3": 36,
+      "layer4_telemetry": 3
+    },
+    "provenance": {
+      "run_dir": "eval_live_v2/",
+      "bundle_manifest": {
+        "path": "release_bundle_live_v2/artifacts_manifest.json",
+        "sha256": "355b6815c25e46bc5a4a3046a9b942a5600c1b6866c36764376ec4449f7195ac",
+        "bytes": 3868
+      },
+      "layer3_results_csv": {
+        "path": "eval_live_v2/layer3_harness/results.csv",
+        "sha256": "0749f1663199d6db637e6bcd6e1df9fbd2232b442709114dbf9fcc4d58623d52",
+        "bytes": 9370
+      },
+      "bundle_artifacts": [
+        {
+          "rel_path": "analysis/analysis_summary.json",
+          "sha256": "5973719832a8c0c5b0420930ea5bf100d1e3436ec0e4e11fe41364353a795aae",
+          "bytes": 8745,
+          "category": "analysis_summary"
+        },
+        {
+          "rel_path": "analysis/cond_abc_comparison.svg",
+          "sha256": "6cabf67469799ded78f8b82ea60aa0d2ca73be2e2442ba2efa2d802e4bdd80ca",
+          "bytes": 4868,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "analysis/error_taxonomy_bar.svg",
+          "sha256": "6e6325676703c39bfa059ee067dad25d41c509745651ff75dbe54fc046cba250",
+          "bytes": 4183,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "analysis/pareto_quality_vs_cloud_cost.svg",
+          "sha256": "dc5122d528dcdae967d1757162b9dc6b98fcbd1d272ce42a84e55d162f174767",
+          "bytes": 4507,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "analysis/pareto_quality_vs_latency.svg",
+          "sha256": "c4423b64677a0d3f36d07b45c8623d69a4b956a4b4a3f4d9412241b03c7afbd1",
+          "bytes": 4322,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "eval_manifest.json",
+          "sha256": "443fe9dcf093b6b8f23f727f616914d1e8c66bb0970e5ba3407877de4a7b09d0",
+          "bytes": 1083,
+          "category": "eval_manifest"
+        },
+        {
+          "rel_path": "layer1.jsonl",
+          "sha256": "a797ed3aaedede175ae8c20df657ccdae6e1409a61ffbbc9bef82bb6e22f88b8",
+          "bytes": 1435,
+          "category": "layer_log"
+        },
+        {
+          "rel_path": "layer2.jsonl",
+          "sha256": "69094d84d38f3a2a757a9ffc7a86c15a569f248b911fca3b14a50203258ea3d3",
+          "bytes": 6494,
+          "category": "layer_log"
+        },
+        {
+          "rel_path": "layer3.jsonl",
+          "sha256": "e3c7e8e6df0a8b4fae964d022eb667fe9dc4bc7b0927fa9d66de319c9198baf6",
+          "bytes": 15842,
+          "category": "layer_log"
+        },
+        {
+          "rel_path": "layer4_telemetry.jsonl",
+          "sha256": "7d2c77c2b1660f82266413774bdd69375d59ae0028d0d54b2f50e9ecc3ebe09c",
+          "bytes": 1446,
+          "category": "layer_log"
+        },
+        {
+          "rel_path": "report/FINAL_REPORT.md",
+          "sha256": "be9c5cd7066a62f758e623dbf39f4f3d4b8683e30e42bd8033750f78ed28a0a3",
+          "bytes": 12952,
+          "category": "report_markdown"
+        },
+        {
+          "rel_path": "report/cond_abc_comparison.svg",
+          "sha256": "6cabf67469799ded78f8b82ea60aa0d2ca73be2e2442ba2efa2d802e4bdd80ca",
+          "bytes": 4868,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "report/error_taxonomy_bar.svg",
+          "sha256": "6e6325676703c39bfa059ee067dad25d41c509745651ff75dbe54fc046cba250",
+          "bytes": 4183,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "report/pareto_quality_vs_cloud_cost.svg",
+          "sha256": "dc5122d528dcdae967d1757162b9dc6b98fcbd1d272ce42a84e55d162f174767",
+          "bytes": 4507,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "report/pareto_quality_vs_latency.svg",
+          "sha256": "c4423b64677a0d3f36d07b45c8623d69a4b956a4b4a3f4d9412241b03c7afbd1",
+          "bytes": 4322,
+          "category": "figure_svg"
+        },
+        {
+          "rel_path": "report/tables_latex.tex",
+          "sha256": "3b7b3a65ce919f2409c1675ad1b481832266d42fc932ebca198b1678cdbe9335",
+          "bytes": 4121,
+          "category": "report_latex"
+        }
+      ],
+      "frozen_dataset_hashes": {
+        "pure/FREEZE.json": "44c8e018a73b3fe93be5c77f8dfbd936d73edb5c8540fa02e0b8d220b4001a43",
+        "promise_nfr/FREEZE.json": "0f774dc8452817f2e73226afa0bb589930e55cc258238d29d685f8f564f2bff4"
+      }
+    },
+    "layer1": {
+      "n_items": 3,
+      "mean_iterative_recall": 0.758333,
+      "mean_single_pass_recall": 0.116667,
+      "mean_iterative_precision": 0.209533,
+      "mean_iterative_f1": 0.258367,
+      "mean_all_cloud_f1": 0.258367,
+      "mean_questions_asked": 9.0,
+      "mean_exhaustive_baseline_questions": 29.333333,
+      "question_reduction_pct": 69.32,
+      "mean_redundant_question_rate": 0.066667,
+      "total_cloud_requests": 3,
+      "total_all_cloud_requests": 54,
+      "total_cloud_tokens": 2374,
+      "total_all_cloud_tokens": 33480,
+      "total_wall_clock_sec": 0.0311,
+      "per_item": [
+        {
+          "item_id": "pure-0000_-_cctns",
+          "single_pass_recall": 0.125,
+          "iterative_recall": 0.875,
+          "iterative_precision": 0.1,
+          "iterative_f1": 0.1795,
+          "all_cloud_f1": 0.1795,
+          "questions_asked": 10,
+          "exhaustive_baseline_questions": 28,
+          "redundant_question_rate": 0.1,
+          "cloud_requests": 1,
+          "all_cloud_requests": 20,
+          "cloud_tokens": 795,
+          "all_cloud_tokens": 12400,
+          "wall_clock_sec": 0.0108
+        },
+        {
+          "item_id": "pure-0000_-_gamma_j",
+          "single_pass_recall": 0.125,
+          "iterative_recall": 1.0,
+          "iterative_precision": 0.1,
+          "iterative_f1": 0.1818,
+          "all_cloud_f1": 0.1818,
+          "questions_asked": 10,
+          "exhaustive_baseline_questions": 25,
+          "redundant_question_rate": 0.1,
+          "cloud_requests": 1,
+          "all_cloud_requests": 20,
+          "cloud_tokens": 807,
+          "all_cloud_tokens": 12400,
+          "wall_clock_sec": 0.0104
+        },
+        {
+          "item_id": "pure-1999_-_dii",
+          "single_pass_recall": 0.1,
+          "iterative_recall": 0.4,
+          "iterative_precision": 0.4286,
+          "iterative_f1": 0.4138,
+          "all_cloud_f1": 0.4138,
+          "questions_asked": 7,
+          "exhaustive_baseline_questions": 35,
+          "redundant_question_rate": 0.0,
+          "cloud_requests": 1,
+          "all_cloud_requests": 14,
+          "cloud_tokens": 772,
+          "all_cloud_tokens": 8680,
+          "wall_clock_sec": 0.0099
+        }
+      ]
+    },
+    "layer2": {
+      "n_cases": 16,
+      "n_domains": 4,
+      "route_accuracy_mean": 1.0,
+      "cohens_kappa_mean": 1.0,
+      "alloy_contradictions_caught": 16,
+      "llm_only_contradictions_caught": 8,
+      "routing_adr_rubric_mean": 1.0,
+      "software_only_rubric_mean": 0.25,
+      "total_error_events": 0,
+      "total_wall_clock_sec": 31.7767,
+      "by_input_kind": {
+        "multi_paragraph": {
+          "n": 8,
+          "alloy_caught": 8,
+          "llm_only_caught": 8
+        },
+        "one_liner": {
+          "n": 8,
+          "alloy_caught": 8,
+          "llm_only_caught": 0
+        }
+      },
+      "by_domain": {
+        "enterprise_it_hr": {
+          "n_cases": 4,
+          "case_ids": [
+            "ENT-01",
+            "ENT-02",
+            "ENT-03",
+            "ENT-04"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 4,
+          "llm_only_caught": 2,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 7.744
+        },
+        "fintech_settlements": {
+          "n_cases": 4,
+          "case_ids": [
+            "FIN-01",
+            "FIN-02",
+            "FIN-03",
+            "FIN-04"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 4,
+          "llm_only_caught": 2,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 8.1897
+        },
+        "healthcare_operations": {
+          "n_cases": 4,
+          "case_ids": [
+            "HLT-01",
+            "HLT-02",
+            "HLT-03",
+            "HLT-04"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 4,
+          "llm_only_caught": 2,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 8.0497
+        },
+        "inventory_logistics": {
+          "n_cases": 4,
+          "case_ids": [
+            "INV-01",
+            "INV-02",
+            "INV-03",
+            "INV-04"
+          ],
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_caught": 4,
+          "llm_only_caught": 2,
+          "routing_adr_rubric": 1.0,
+          "software_only_rubric": 0.25,
+          "wall_clock_sec": 7.7933
+        }
+      }
+    },
+    "layer3": {
+      "n_trials": 36,
+      "n_pairs_per_comparison": 12,
+      "conditions": {
+        "raw_prd": {
+          "n_trials": 12,
+          "hidden_pass_count": 0,
+          "hidden_pass_at_1": 0.0,
+          "pbt_pass_rate_mean": 1.0,
+          "mutation_score_mean": 0.710575,
+          "total_stalls": 6,
+          "stalled_trials": 6,
+          "mean_stalls_per_trial": 0.5,
+          "stall_count_distribution": {
+            "0": 6,
+            "1": 6
+          },
+          "cloud_requests_sum": 14,
+          "cloud_requests_mean": 1.166667,
+          "cloud_tokens_sum": 12113,
+          "alloy_non_vacuous_count": 0,
+          "lock_verified_count": 0,
+          "wall_clock_sec_sum": 503.091,
+          "wall_clock_sec_mean": 41.9243,
+          "r1_r2_identical_score_tasks": 5,
+          "n_tasks": 6,
+          "per_task": {
+            "refund_sla_engine": {
+              "domain": "fintech_settlements",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 1354,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 21.2577
+            },
+            "triage_escalation_queue": {
+              "domain": "healthcare_operations",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.73215,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2789,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 32.1277
+            },
+            "cold_chain_inventory": {
+              "domain": "inventory_logistics",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5789,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 1600,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 55.6654
+            },
+            "access_approval_workflow": {
+              "domain": "enterprise_it_hr",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.7857,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 4,
+              "cloud_tokens_sum": 3082,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 67.5022
+            },
+            "loan_disbursement_gate": {
+              "domain": "fintech_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.6667,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 1596,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 44.3387
+            },
+            "incident_shift_handover": {
+              "domain": "operations_sre",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 1.0,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 1692,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 30.6539
+            }
+          }
+        },
+        "single_pass_nl_spec": {
+          "n_trials": 12,
+          "hidden_pass_count": 3,
+          "hidden_pass_at_1": 0.25,
+          "pbt_pass_rate_mean": 0.25,
+          "mutation_score_mean": 0.161775,
+          "total_stalls": 27,
+          "stalled_trials": 10,
+          "mean_stalls_per_trial": 2.25,
+          "stall_count_distribution": {
+            "0": 2,
+            "1": 1,
+            "2": 1,
+            "3": 8
+          },
+          "cloud_requests_sum": 26,
+          "cloud_requests_mean": 2.166667,
+          "cloud_tokens_sum": 28399,
+          "alloy_non_vacuous_count": 0,
+          "lock_verified_count": 0,
+          "wall_clock_sec_sum": 454.5126,
+          "wall_clock_sec_mean": 37.8761,
+          "r1_r2_identical_score_tasks": 5,
+          "n_tasks": 6,
+          "per_task": {
+            "refund_sla_engine": {
+              "domain": "fintech_settlements",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 0.0,
+              "mutation_score_mean": 0.0,
+              "total_stalls": 6,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 6,
+              "cloud_tokens_sum": 6445,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 9.1521
+            },
+            "triage_escalation_queue": {
+              "domain": "healthcare_operations",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 0.0,
+              "mutation_score_mean": 0.0,
+              "total_stalls": 6,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 6,
+              "cloud_tokens_sum": 6078,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 5.403
+            },
+            "cold_chain_inventory": {
+              "domain": "inventory_logistics",
+              "n_trials": 2,
+              "hidden_pass_count": 1,
+              "pbt_pass_rate_mean": 0.5,
+              "mutation_score_mean": 0.32355,
+              "total_stalls": 3,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 1,
+              "cloud_tokens_sum": 1174,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 86.1981
+            },
+            "access_approval_workflow": {
+              "domain": "enterprise_it_hr",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 0.0,
+              "mutation_score_mean": 0.0,
+              "total_stalls": 6,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 5,
+              "cloud_tokens_sum": 6062,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 68.0749
+            },
+            "loan_disbursement_gate": {
+              "domain": "fintech_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.6471,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 2274,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 47.9004
+            },
+            "incident_shift_handover": {
+              "domain": "operations_sre",
+              "n_trials": 2,
+              "hidden_pass_count": 0,
+              "pbt_pass_rate_mean": 0.0,
+              "mutation_score_mean": 0.0,
+              "total_stalls": 6,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 6,
+              "cloud_tokens_sum": 6366,
+              "alloy_non_vacuous_count": 0,
+              "lock_verified_count": 0,
+              "wall_clock_sec_mean": 10.5279
+            }
+          }
+        },
+        "reqhq_full_bundle": {
+          "n_trials": 12,
+          "hidden_pass_count": 12,
+          "hidden_pass_at_1": 1.0,
+          "pbt_pass_rate_mean": 1.0,
+          "mutation_score_mean": 0.721233,
+          "total_stalls": 6,
+          "stalled_trials": 4,
+          "mean_stalls_per_trial": 0.5,
+          "stall_count_distribution": {
+            "0": 8,
+            "1": 2,
+            "2": 2
+          },
+          "cloud_requests_sum": 18,
+          "cloud_requests_mean": 1.5,
+          "cloud_tokens_sum": 65360,
+          "alloy_non_vacuous_count": 12,
+          "lock_verified_count": 12,
+          "wall_clock_sec_sum": 687.7482,
+          "wall_clock_sec_mean": 57.3123,
+          "r1_r2_identical_score_tasks": 6,
+          "n_tasks": 6,
+          "per_task": {
+            "refund_sla_engine": {
+              "domain": "fintech_settlements",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.3333,
+              "total_stalls": 2,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 4,
+              "cloud_tokens_sum": 14518,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 49.7541
+            },
+            "triage_escalation_queue": {
+              "domain": "healthcare_operations",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.9,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7444,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 67.7224
+            },
+            "cold_chain_inventory": {
+              "domain": "inventory_logistics",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.7059,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7416,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 53.0225
+            },
+            "access_approval_workflow": {
+              "domain": "enterprise_it_hr",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.8,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7314,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 66.3732
+            },
+            "loan_disbursement_gate": {
+              "domain": "fintech_compliance",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 0.5882,
+              "total_stalls": 0,
+              "stalled_trials": 0,
+              "cloud_requests_sum": 2,
+              "cloud_tokens_sum": 7262,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 59.3199
+            },
+            "incident_shift_handover": {
+              "domain": "operations_sre",
+              "n_trials": 2,
+              "hidden_pass_count": 2,
+              "pbt_pass_rate_mean": 1.0,
+              "mutation_score_mean": 1.0,
+              "total_stalls": 4,
+              "stalled_trials": 2,
+              "cloud_requests_sum": 6,
+              "cloud_tokens_sum": 21406,
+              "alloy_non_vacuous_count": 2,
+              "lock_verified_count": 2,
+              "wall_clock_sec_mean": 47.6821
+            }
+          }
+        }
+      },
+      "provider_completions_from_trial_logs": {
+        "total_completions": 64,
+        "by_provider_model": {
+          "gemini(gemini-3.1-flash-lite)": 58,
+          "ollama(qwen3:4b)": 6
+        },
+        "by_condition": {
+          "raw_prd": {
+            "gemini(gemini-3.1-flash-lite)": 14,
+            "ollama(qwen3:4b)": 4
+          },
+          "reqhq_full_bundle": {
+            "gemini(gemini-3.1-flash-lite)": 18
+          },
+          "single_pass_nl_spec": {
+            "gemini(gemini-3.1-flash-lite)": 26,
+            "ollama(qwen3:4b)": 2
+          }
+        }
+      }
+    },
+    "layer4_telemetry": {
+      "n_stages": 3,
+      "stages": [
+        {
+          "all_cloud_baseline_requests": 54,
+          "all_cloud_baseline_tokens": 33480,
+          "cloud_reduction_pct": 94.4444,
+          "cloud_requests": 3,
+          "cloud_tokens": 2374,
+          "error_events": [],
+          "gpu_name": "AMD Radeon(TM) 660M",
+          "hardware_tier": 0,
+          "local_only_pct": 88.8889,
+          "local_only_steps": 24,
+          "peak_ram_mb": 72.141,
+          "peak_vram_mb": 1331.2,
+          "ram_gb": 13.35,
+          "run_mode": "live",
+          "stage": "layer1_elicitation",
+          "total_steps": 27,
+          "vram_gb": 2.0,
+          "wall_clock_sec": 0.031116
+        },
+        {
+          "all_cloud_baseline_requests": 32,
+          "all_cloud_baseline_tokens": 22400,
+          "cloud_reduction_pct": 87.5,
+          "cloud_requests": 4,
+          "cloud_tokens": 2800,
+          "error_events": [],
+          "gpu_name": "AMD Radeon(TM) 660M",
+          "hardware_tier": 0,
+          "local_only_pct": 87.5,
+          "local_only_steps": 28,
+          "peak_ram_mb": 72.141,
+          "peak_vram_mb": 1331.2,
+          "ram_gb": 13.35,
+          "run_mode": "live",
+          "stage": "layer2_cross_domain",
+          "total_steps": 32,
+          "vram_gb": 2.0,
+          "wall_clock_sec": 31.77667
+        },
+        {
+          "all_cloud_baseline_requests": 324,
+          "all_cloud_baseline_tokens": 423488,
+          "cloud_reduction_pct": 82.0988,
+          "cloud_requests": 58,
+          "cloud_tokens": 105872,
+          "error_events": [
+            "PBT_COUNTEREXAMPLE",
+            "PBT_COUNTEREXAMPLE",
+            "PBT_COUNTEREXAMPLE",
+            "PBT_COUNTEREXAMPLE",
+            "PBT_COUNTEREXAMPLE",
+            "PBT_COUNTEREXAMPLE",
+            "PBT_COUNTEREXAMPLE",
+            "PBT_COUNTEREXAMPLE",
+            "PBT_COUNTEREXAMPLE"
+          ],
+          "gpu_name": "AMD Radeon(TM) 660M",
+          "hardware_tier": 0,
+          "local_only_pct": 66.6667,
+          "local_only_steps": 72,
+          "peak_ram_mb": 72.141,
+          "peak_vram_mb": 1331.2,
+          "ram_gb": 13.35,
+          "run_mode": "live",
+          "stage": "layer3_coding_guardrails",
+          "total_steps": 108,
+          "vram_gb": 2.0,
+          "wall_clock_sec": 1645.351884
+        }
+      ],
+      "aggregate": {
+        "total_steps": 167,
+        "local_only_steps": 124,
+        "local_only_pct": 74.2515,
+        "cloud_requests": 65,
+        "all_cloud_baseline_requests": 410,
+        "cloud_request_reduction_pct": 84.1463,
+        "cloud_tokens": 111046,
+        "all_cloud_baseline_tokens": 479368,
+        "cloud_token_reduction_pct": 76.8349,
+        "total_wall_clock_sec": 1677.1597,
+        "peak_ram_mb": 72.141,
+        "peak_vram_mb": 1331.2
+      }
+    },
+    "hypotheses": [
+      {
+        "hypothesis_id": "H1",
+        "title": "Iterative Gap Elicitation & Question Efficiency",
+        "status": "SUPPORTED",
+        "metrics": {
+          "n_items": 3,
+          "mean_iterative_recall": 0.758333,
+          "mean_single_pass_recall": 0.116667,
+          "mean_questions_asked": 9.0,
+          "mean_exhaustive_baseline_questions": 29.333333
+        },
+        "p_values": {
+          "recall_wilcoxon_p": 0.25,
+          "questions_wilcoxon_p": 0.25
+        },
+        "bootstrap_cis": {
+          "recall_diff": {
+            "mean_diff": 0.6416666666666667,
+            "ci_low": 0.30000000000000004,
+            "ci_high": 0.875,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 42
+          },
+          "questions_diff": {
+            "mean_diff": -20.333333333333332,
+            "ci_low": -28.0,
+            "ci_high": -15.0,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 43
+          }
+        },
+        "rationale": "Iterative recall (0.758) significantly exceeds single-pass (0.117, p=0.2500) with fewer questions (9.00 < 29.33, p=0.2500)."
+      },
+      {
+        "hypothesis_id": "H2",
+        "title": "Local-First Quality Parity & >=80% Cloud Reduction",
+        "status": "REFUTED",
+        "metrics": {
+          "mean_local_first_f1": 0.258367,
+          "mean_all_cloud_f1": 0.258367,
+          "f1_diff": 0.0,
+          "cloud_request_reduction_pct": 84.1463,
+          "cloud_token_reduction_pct": 76.8349
+        },
+        "p_values": {
+          "f1_wilcoxon_p": 1.0
+        },
+        "bootstrap_cis": {
+          "f1_diff": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 44
+          }
+        },
+        "rationale": "Threshold missed: local_f1=0.258 vs cloud_f1-0.05=0.208; req_reduction=84.1%, tok_reduction=76.8% (target >= 80.0%)."
+      },
+      {
+        "hypothesis_id": "H3",
+        "title": "Alloy Formal Verification & Socio-Technical Routing Quality",
+        "status": "SUPPORTED",
+        "metrics": {
+          "n_cases": 16,
+          "alloy_contradictions_caught": 16,
+          "llm_only_contradictions_caught": 8,
+          "mcnemar_b_wins": 8,
+          "mcnemar_c_wins": 0,
+          "mean_routing_adr_rubric_score": 1.0,
+          "mean_software_only_rubric_score": 0.25
+        },
+        "p_values": {
+          "contradictions_mcnemar_p": 0.0078125,
+          "rubric_wilcoxon_p": 7.169539734783351e-05
+        },
+        "bootstrap_cis": {
+          "rubric_diff": {
+            "mean_diff": 0.75,
+            "ci_low": 0.75,
+            "ci_high": 0.75,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 45
+          }
+        },
+        "rationale": "Alloy catches significantly more contradictions (16 > 8, McNemar p=0.0078) and socio-technical routing improves ADR rubric (1.000 > 0.250, p=0.0001)."
+      },
+      {
+        "hypothesis_id": "H4",
+        "title": "Downstream Code-Gen: Cond C > Cond A and Cond C > Cond B",
+        "status": "REFUTED",
+        "metrics": {
+          "n_pairs_c_vs_a": 12,
+          "n_pairs_c_vs_b": 12,
+          "cond_a_pass_at_1": 0.0,
+          "cond_b_pass_at_1": 0.25,
+          "cond_c_pass_at_1": 1.0,
+          "cond_a_pbt_pass_rate": 1.0,
+          "cond_b_pbt_pass_rate": 0.25,
+          "cond_c_pbt_pass_rate": 1.0,
+          "cond_a_mutation_score": 0.710575,
+          "cond_b_mutation_score": 0.161775,
+          "cond_c_mutation_score": 0.721233
+        },
+        "p_values": {
+          "pass_at_1_c_vs_a_mcnemar_p": 0.00048828125,
+          "pass_at_1_c_vs_b_mcnemar_p": 0.00390625,
+          "pbt_c_vs_a_wilcoxon_p": 1.0,
+          "pbt_c_vs_b_wilcoxon_p": 0.00390625,
+          "mutation_c_vs_a_wilcoxon_p": 0.759765625,
+          "mutation_c_vs_b_wilcoxon_p": 0.00439453125
+        },
+        "bootstrap_cis": {
+          "pbt_c_vs_a": {
+            "mean_diff": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 52
+          },
+          "pbt_c_vs_b": {
+            "mean_diff": 0.75,
+            "ci_low": 0.5,
+            "ci_high": 1.0,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 62
+          },
+          "mutation_c_vs_a": {
+            "mean_diff": 0.010658333333333344,
+            "ci_low": -0.057466875,
+            "ci_high": 0.07487854166666659,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 53
+          },
+          "mutation_c_vs_b": {
+            "mean_diff": 0.5594583333333333,
+            "ci_low": 0.34407104166666663,
+            "ci_high": 0.7789166666666666,
+            "n_resamples": 2000,
+            "alpha": 0.05,
+            "seed": 63
+          }
+        },
+        "rationale": "Cond C did not beat both Cond A and Cond B on all 3 metrics (Pass@1 C=1.00, A=0.00, B=0.25)."
+      }
+    ],
+    "pareto_cost_points": [
+      {
+        "label": "Cond A (Raw PRD)",
+        "quality": 0.570192,
+        "cost": 1.166667,
+        "is_frontier": true
+      },
+      {
+        "label": "Cond B (Single-Pass NL)",
+        "quality": 0.220592,
+        "cost": 2.166667,
+        "is_frontier": false
+      },
+      {
+        "label": "Cond C (reqhq Full Bundle)",
+        "quality": 0.907078,
+        "cost": 1.5,
+        "is_frontier": true
+      },
+      {
+        "label": "Layer1 Local-First",
+        "quality": 0.258367,
+        "cost": 1.0,
+        "is_frontier": true
+      },
+      {
+        "label": "Layer1 All-Cloud",
+        "quality": 0.258367,
+        "cost": 18.0,
+        "is_frontier": false
+      }
+    ],
+    "pareto_latency_points": [
+      {
+        "label": "Cond A (Raw PRD)",
+        "quality": 0.570192,
+        "cost": 41.924254,
+        "is_frontier": true
+      },
+      {
+        "label": "Cond B (Single-Pass NL)",
+        "quality": 0.220592,
+        "cost": 37.876054,
+        "is_frontier": false
+      },
+      {
+        "label": "Cond C (reqhq Full Bundle)",
+        "quality": 0.907078,
+        "cost": 57.31235,
+        "is_frontier": true
+      },
+      {
+        "label": "Layer1 Local-First",
+        "quality": 0.258367,
+        "cost": 0.010372,
+        "is_frontier": true
+      }
+    ],
+    "error_taxonomy": {
+      "total_failures": 18,
+      "categories": [
+        {
+          "category": "SCHEMA_DRIFT",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "ALLOY_SYNTAX",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "ALLOY_VACUOUS",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "UNSAT_CONTRADICTION",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "ROUTING_AMBIGUITY",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        },
+        {
+          "category": "PBT_COUNTEREXAMPLE",
+          "count": 18,
+          "share_pct": 100.0,
+          "sample_ids": [
+            "L3:refund_sla_engine:single_pass_nl_spec:r1",
+            "L3:refund_sla_engine:single_pass_nl_spec:r2",
+            "L3:triage_escalation_queue:single_pass_nl_spec:r1",
+            "L3:triage_escalation_queue:single_pass_nl_spec:r2",
+            "L3:cold_chain_inventory:single_pass_nl_spec:r1"
+          ]
+        },
+        {
+          "category": "QUOTA_FALLBACK",
+          "count": 0,
+          "share_pct": 0.0,
+          "sample_ids": []
+        }
+      ]
+    }
+  },
+  "v2_b3_and_critic_ablations_v6": {
+    "run_mode": "live",
+    "split": "dev",
+    "include_promise": true,
+    "seed": 42,
+    "total_records": 98,
+    "n_docs": 14,
+    "n_arms": 7,
+    "local_only_pct": 100.0,
+    "cloud_requests_total": 0,
+    "cloud_tokens_total": 0,
+    "docs_with_100pct_recall_in_full_5_critics": 11,
+    "provenance": {
+      "ablation_summary": {
+        "path": "eval_live_v6_ablate/ablation_summary.json",
+        "sha256": "b4000f4874f8d34881ad19fcaa786b93a23e7a77eb8a9a4bcf64309517ce3232",
+        "bytes": 2549
+      },
+      "ablation_records": {
+        "path": "eval_live_v6_ablate/ablation_records.jsonl",
+        "sha256": "c93b909934af7e52d902bb214857173298c47a0b613c250f91d49e37f9fd78df",
+        "bytes": 29220
+      }
+    },
+    "arms": [
+      {
+        "arm": "full_5_critics",
+        "delta_findings_vs_full": 0.0,
+        "delta_recall_vs_full": 0.0,
+        "mean_blocker_major": 98.6429,
+        "mean_f1": 0.0806,
+        "mean_findings": 117.4286,
+        "mean_gap_recall": 0.9429,
+        "mean_questions_asked": 117.4286,
+        "n_items": 14,
+        "total_wall_clock_sec": 26505.9327
+      },
+      {
+        "arm": "b3_no_human",
+        "delta_findings_vs_full": 0.0,
+        "delta_recall_vs_full": -0.9429,
+        "mean_blocker_major": 98.6429,
+        "mean_f1": 0.0,
+        "mean_findings": 117.4286,
+        "mean_gap_recall": 0.0,
+        "mean_questions_asked": 0.0,
+        "n_items": 14,
+        "total_wall_clock_sec": 26505.3955
+      },
+      {
+        "arm": "minus_functional",
+        "delta_findings_vs_full": -24.0,
+        "delta_recall_vs_full": -0.0119,
+        "mean_blocker_major": 82.2857,
+        "mean_f1": 0.1042,
+        "mean_findings": 93.4286,
+        "mean_gap_recall": 0.931,
+        "mean_questions_asked": 93.4286,
+        "n_items": 14,
+        "total_wall_clock_sec": 20999.1088
+      },
+      {
+        "arm": "minus_nfr",
+        "delta_findings_vs_full": -23.0714,
+        "delta_recall_vs_full": 0.0,
+        "mean_blocker_major": 80.1429,
+        "mean_f1": 0.0993,
+        "mean_findings": 94.3571,
+        "mean_gap_recall": 0.9429,
+        "mean_questions_asked": 94.3571,
+        "n_items": 14,
+        "total_wall_clock_sec": 21758.3599
+      },
+      {
+        "arm": "minus_logical",
+        "delta_findings_vs_full": -20.2143,
+        "delta_recall_vs_full": -0.0274,
+        "mean_blocker_major": 84.1429,
+        "mean_f1": 0.0908,
+        "mean_findings": 97.2143,
+        "mean_gap_recall": 0.9155,
+        "mean_questions_asked": 97.2143,
+        "n_items": 14,
+        "total_wall_clock_sec": 20733.9679
+      },
+      {
+        "arm": "minus_process",
+        "delta_findings_vs_full": -25.0,
+        "delta_recall_vs_full": -0.0119,
+        "mean_blocker_major": 73.9286,
+        "mean_f1": 0.0984,
+        "mean_findings": 92.4286,
+        "mean_gap_recall": 0.931,
+        "mean_questions_asked": 92.4286,
+        "n_items": 14,
+        "total_wall_clock_sec": 21529.3282
+      },
+      {
+        "arm": "minus_training",
+        "delta_findings_vs_full": -25.1429,
+        "delta_recall_vs_full": 0.0,
+        "mean_blocker_major": 74.0714,
+        "mean_f1": 0.1009,
+        "mean_findings": 92.2857,
+        "mean_gap_recall": 0.9429,
+        "mean_questions_asked": 92.2857,
+        "n_items": 14,
+        "total_wall_clock_sec": 21002.6456
+      }
+    ],
+    "per_doc_highlights": [
+      {
+        "item_id": "promise-nfr-proj-02",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 116,
+        "full_5_critics_blocker_major": 84,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {
+          "minus_logical": -0.0833
+        }
+      },
+      {
+        "item_id": "promise-nfr-proj-05",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 237,
+        "full_5_critics_blocker_major": 201,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "promise-nfr-proj-06",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 229,
+        "full_5_critics_blocker_major": 172,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "promise-nfr-proj-08",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 289,
+        "full_5_critics_blocker_major": 247,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "promise-nfr-proj-09",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 73,
+        "full_5_critics_blocker_major": 66,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "promise-nfr-proj-10",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 162,
+        "full_5_critics_blocker_major": 138,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "promise-nfr-proj-11",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 41,
+        "full_5_critics_blocker_major": 38,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "promise-nfr-proj-12",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 68,
+        "full_5_critics_blocker_major": 64,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "promise-nfr-proj-13",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 64,
+        "full_5_critics_blocker_major": 55,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {
+          "minus_functional": -0.1667,
+          "minus_process": -0.1667
+        }
+      },
+      {
+        "item_id": "promise-nfr-proj-14",
+        "full_5_critics_recall": 0.8,
+        "full_5_critics_findings": 54,
+        "full_5_critics_blocker_major": 44,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {
+          "minus_logical": -0.2
+        }
+      },
+      {
+        "item_id": "promise-nfr-proj-15",
+        "full_5_critics_recall": 0.5,
+        "full_5_critics_findings": 38,
+        "full_5_critics_blocker_major": 34,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "pure-0000_-_cctns",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 87,
+        "full_5_critics_blocker_major": 81,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "pure-0000_-_gamma_j",
+        "full_5_critics_recall": 1.0,
+        "full_5_critics_findings": 75,
+        "full_5_critics_blocker_major": 67,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {}
+      },
+      {
+        "item_id": "pure-1999_-_dii",
+        "full_5_critics_recall": 0.9,
+        "full_5_critics_findings": 111,
+        "full_5_critics_blocker_major": 90,
+        "b3_no_human_recall": 0.0,
+        "leave_one_out_recall_drops": {
+          "minus_logical": -0.1
+        }
+      }
+    ]
+  },
+  "v2_smart_ingestion_trial": {
+    "n_docs": 15,
+    "split": "dev (size-stratified subset of data/frozen/pure/text/dev/)",
+    "provenance": {
+      "batch_summary": {
+        "path": "eval_cleaner_trial/batch_summary.json",
+        "sha256": "d1e79b03512eb736d1e206dbe68c4053fec04837f9f642198d76a6eafdfc6365",
+        "bytes": 1164
+      },
+      "review_ui_html": {
+        "path": "eval_cleaner_trial/review_ui.html",
+        "sha256": "9121c4b77734c96475596fd6fbcf5bd6fc979c4d99ae9198b2bad0ff4ca7c1eb",
+        "bytes": 3052396
+      }
+    },
+    "cleaner_v2_aggregates": {
+      "total_raw_chars": 1649072,
+      "total_cleaned_chars": 924219,
+      "total_chars_saved": 724853,
+      "overall_reduction_pct": 43.96,
+      "total_chunks_before_8k": 214,
+      "total_chunks_after_8k": 124,
+      "total_est_tokens_saved_cleaner_only": 181208,
+      "total_normative_lines_removed": 0,
+      "category_totals": {
+        "COPYRIGHT_AND_LEGAL": 4,
+        "COVER_FRONTMATTER": 61,
+        "DECORATIVE_RULE": 3,
+        "EXCESS_WHITESPACE": 3959,
+        "PAGE_NUMBER_STAMP": 180,
+        "PDF_REFLOW_NORMALIZATION": 7969,
+        "REPEATED_HEADER_FOOTER": 1933,
+        "REVISION_AND_DOC_HISTORY": 138,
+        "TABLE_RECONSTRUCTION": 1892,
+        "TOC_AND_LISTS": 762,
+        "WEB_PRINT_NAVIGATION": 3
+      }
+    },
+    "semantic_triage_and_chunking_aggregates": {
+      "total_heading_promoted_chars": 930524,
+      "total_llm_routed_chars": 824945,
+      "total_skipped_chars": 105287,
+      "post_clean_skipped_share_pct": 11.31,
+      "post_clean_net_char_reduction_pct": 10.74,
+      "combined_raw_to_llm_reduction_pct": 49.98,
+      "total_llm_routed_chunks_3400_budget": 355,
+      "total_skipped_chunks": 89,
+      "total_normative_lines_removed": 0,
+      "section_role_counts": {
+        "BACKGROUND_REFERENCE": 82,
+        "CONSTRAINTS_ASSUMPTIONS": 1233,
+        "GLOSSARY_ONLY": 32,
+        "REQUIREMENT_DENSE": 524
+      },
+      "section_role_chars": {
+        "BACKGROUND_REFERENCE": 51263,
+        "CONSTRAINTS_ASSUMPTIONS": 332538,
+        "GLOSSARY_ONLY": 53974,
+        "REQUIREMENT_DENSE": 489594
+      },
+      "peak_reduction_doc": "2003_-_pnnl.pdf",
+      "peak_reduction_pct": 64.41
+    },
+    "per_doc": [
+      {
+        "doc_id": "0000_-_cctns.pdf",
+        "raw_chars": 42036,
+        "cleaned_chars": 31764,
+        "cleaner_reduction_pct": 24.44,
+        "heading_promoted_chars": 31818,
+        "llm_routed_chars": 31331,
+        "combined_raw_to_llm_reduction_pct": 25.47,
+        "baseline_8k_chunks_after_clean": 4,
+        "llm_routed_chunks_3400_budget": 13,
+        "skipped_chunks": 1,
+        "skipped_chars": 461,
+        "normative_lines_removed": 0,
+        "audit_sha256": "2d57461455b8a94f92af887f1cea3d743309e13c82f4599bc26c67b33ec751dc",
+        "semantic_plan_sha256": "1a2b4f8ede72d8eade2ca59f9790269a6ccc2d94981ae458b1fb5bf1060e23b1"
+      },
+      {
+        "doc_id": "0000_-_gamma_j.pdf",
+        "raw_chars": 54980,
+        "cleaned_chars": 42262,
+        "cleaner_reduction_pct": 23.13,
+        "heading_promoted_chars": 42695,
+        "llm_routed_chars": 39932,
+        "combined_raw_to_llm_reduction_pct": 27.37,
+        "baseline_8k_chunks_after_clean": 6,
+        "llm_routed_chunks_3400_budget": 17,
+        "skipped_chunks": 3,
+        "skipped_chars": 2779,
+        "normative_lines_removed": 0,
+        "audit_sha256": "f61df322a3c27726a02bf058b41f3f521c63afabc3db41b01188b2fb6f781458",
+        "semantic_plan_sha256": "4982ded80f7234ccfb6da7e307beb9daf269b621d28208115b07c0f1e62cf8cc"
+      },
+      {
+        "doc_id": "1998_-_themas.pdf",
+        "raw_chars": 71863,
+        "cleaned_chars": 37444,
+        "cleaner_reduction_pct": 47.9,
+        "heading_promoted_chars": 38978,
+        "llm_routed_chars": 36166,
+        "combined_raw_to_llm_reduction_pct": 49.67,
+        "baseline_8k_chunks_after_clean": 5,
+        "llm_routed_chunks_3400_budget": 19,
+        "skipped_chunks": 11,
+        "skipped_chars": 2871,
+        "normative_lines_removed": 0,
+        "audit_sha256": "24030c202aee66aba5c3d70ecb2238687d35192fceed4c3f943331339ec456c8",
+        "semantic_plan_sha256": "1a14d3f63cc57bbd5cf7ff4cda0a0d2e4749964d699cbaa2645b9edc30105ffd"
+      },
+      {
+        "doc_id": "2001_-_space_fractions.pdf",
+        "raw_chars": 22492,
+        "cleaned_chars": 17499,
+        "cleaner_reduction_pct": 22.2,
+        "heading_promoted_chars": 17590,
+        "llm_routed_chars": 12033,
+        "combined_raw_to_llm_reduction_pct": 46.5,
+        "baseline_8k_chunks_after_clean": 3,
+        "llm_routed_chunks_3400_budget": 7,
+        "skipped_chunks": 4,
+        "skipped_chars": 5541,
+        "normative_lines_removed": 0,
+        "audit_sha256": "c713ae4ca039dced2077f0472abda82ea6171901bc847af9689e3245a04faa41",
+        "semantic_plan_sha256": "8a16e6972e945b751330b80908ffa2375eb398a0cf3e3ad8c5d04eceb64ca7e4"
+      },
+      {
+        "doc_id": "2003_-_pnnl.pdf",
+        "raw_chars": 456178,
+        "cleaned_chars": 200645,
+        "cleaner_reduction_pct": 56.02,
+        "heading_promoted_chars": 202250,
+        "llm_routed_chars": 162340,
+        "combined_raw_to_llm_reduction_pct": 64.41,
+        "baseline_8k_chunks_after_clean": 26,
+        "llm_routed_chunks_3400_budget": 65,
+        "skipped_chunks": 21,
+        "skipped_chars": 39906,
+        "normative_lines_removed": 0,
+        "audit_sha256": "8f0dd66c111cc132591ba920c95040ab2114f16a55b19a826d752cbd7345a700",
+        "semantic_plan_sha256": "28597b78569341b67d3c87a226a415bbc9e9c34ebd359493ae7b8891fca61885"
+      },
+      {
+        "doc_id": "2005_-_pontis.pdf",
+        "raw_chars": 187502,
+        "cleaned_chars": 115848,
+        "cleaner_reduction_pct": 38.22,
+        "heading_promoted_chars": 116157,
+        "llm_routed_chars": 113060,
+        "combined_raw_to_llm_reduction_pct": 39.7,
+        "baseline_8k_chunks_after_clean": 15,
+        "llm_routed_chunks_3400_budget": 46,
+        "skipped_chunks": 3,
+        "skipped_chars": 3008,
+        "normative_lines_removed": 0,
+        "audit_sha256": "b8cb0f438b4d7b1e0cbf35e72481d46fd44c141178cb7298362364824bd3c41f",
+        "semantic_plan_sha256": "ec3c5f69d4b09b533d4482a828ef1de3a59048a5e50d05a793c88589e5bfa691"
+      },
+      {
+        "doc_id": "2005_-_znix.pdf",
+        "raw_chars": 32933,
+        "cleaned_chars": 18204,
+        "cleaner_reduction_pct": 44.72,
+        "heading_promoted_chars": 18413,
+        "llm_routed_chars": 17220,
+        "combined_raw_to_llm_reduction_pct": 47.71,
+        "baseline_8k_chunks_after_clean": 3,
+        "llm_routed_chunks_3400_budget": 8,
+        "skipped_chunks": 4,
+        "skipped_chars": 1175,
+        "normative_lines_removed": 0,
+        "audit_sha256": "ecf61cdaf1422f4fc396c30f9395b589a9a7e109eb306c254cba4d44e4db4a0a",
+        "semantic_plan_sha256": "0eb09ba78a15f709d82c0a636983d37027a92bd0646755c09624e80942bd1511"
+      },
+      {
+        "doc_id": "2007_-_mdot.pdf",
+        "raw_chars": 192686,
+        "cleaned_chars": 96479,
+        "cleaner_reduction_pct": 49.93,
+        "heading_promoted_chars": 96606,
+        "llm_routed_chars": 90961,
+        "combined_raw_to_llm_reduction_pct": 52.79,
+        "baseline_8k_chunks_after_clean": 13,
+        "llm_routed_chunks_3400_budget": 41,
+        "skipped_chunks": 6,
+        "skipped_chars": 5558,
+        "normative_lines_removed": 0,
+        "audit_sha256": "ae875095b39511f047ee2b5b3d6f573a78eab0fe0ba757dfc0adcbf96757d9fa",
+        "semantic_plan_sha256": "ec64e5b13813b25dfb5dc6ad1b4680827ad6ba577dad09f2c998a0d96073b6c7"
+      },
+      {
+        "doc_id": "2007_-_nde.pdf",
+        "raw_chars": 285105,
+        "cleaned_chars": 144004,
+        "cleaner_reduction_pct": 49.49,
+        "heading_promoted_chars": 144694,
+        "llm_routed_chars": 128223,
+        "combined_raw_to_llm_reduction_pct": 55.03,
+        "baseline_8k_chunks_after_clean": 19,
+        "llm_routed_chunks_3400_budget": 55,
+        "skipped_chunks": 8,
+        "skipped_chars": 16412,
+        "normative_lines_removed": 0,
+        "audit_sha256": "97ff3517963df50b10c5110fb9e759ddae875d3ab42c5697ff3672731095eeaa",
+        "semantic_plan_sha256": "b7265cd13efd9b703079b031c02dbf67f7c11007c61e6d6551f21b23babee176"
+      },
+      {
+        "doc_id": "2007_-_puget_sound.pdf",
+        "raw_chars": 37182,
+        "cleaned_chars": 22224,
+        "cleaner_reduction_pct": 40.23,
+        "heading_promoted_chars": 22365,
+        "llm_routed_chars": 19592,
+        "combined_raw_to_llm_reduction_pct": 47.31,
+        "baseline_8k_chunks_after_clean": 3,
+        "llm_routed_chunks_3400_budget": 10,
+        "skipped_chunks": 6,
+        "skipped_chars": 2779,
+        "normative_lines_removed": 0,
+        "audit_sha256": "20745773734b50ad306195b9f5711ea1a199d022adf1243318b48bb671305d34",
+        "semantic_plan_sha256": "884c6cefda01d64fd2f1b7b24209bdc6de55b0b2f3efe037c45384b206be8a51"
+      },
+      {
+        "doc_id": "2007_-_water_use.pdf",
+        "raw_chars": 119392,
+        "cleaned_chars": 89056,
+        "cleaner_reduction_pct": 25.41,
+        "heading_promoted_chars": 89396,
+        "llm_routed_chars": 80257,
+        "combined_raw_to_llm_reduction_pct": 32.78,
+        "baseline_8k_chunks_after_clean": 12,
+        "llm_routed_chunks_3400_budget": 33,
+        "skipped_chunks": 6,
+        "skipped_chars": 9072,
+        "normative_lines_removed": 0,
+        "audit_sha256": "ba29557accac720d48c9bd4f0f42f88322e67140881789a8fd500eb7c8b043a8",
+        "semantic_plan_sha256": "481298f93820011b0f1699e5658cbd2bbbd61c8576fb51a2d216dd5177c778e6"
+      },
+      {
+        "doc_id": "2008_-_peering.pdf",
+        "raw_chars": 48343,
+        "cleaned_chars": 35594,
+        "cleaner_reduction_pct": 26.37,
+        "heading_promoted_chars": 35869,
+        "llm_routed_chars": 33129,
+        "combined_raw_to_llm_reduction_pct": 31.47,
+        "baseline_8k_chunks_after_clean": 5,
+        "llm_routed_chunks_3400_budget": 12,
+        "skipped_chunks": 3,
+        "skipped_chars": 2754,
+        "normative_lines_removed": 0,
+        "audit_sha256": "1d35f633d6b963e60f443307b5c92adc3f42f0013cd10a5111c532b12a2d1f60",
+        "semantic_plan_sha256": "72e9b51cbd2b0c22b1d5c0d4f920ed3188a4e600ee7e952eede0bd202fcdbde1"
+      },
+      {
+        "doc_id": "2009_-_peazip.pdf",
+        "raw_chars": 63131,
+        "cleaned_chars": 47393,
+        "cleaner_reduction_pct": 24.93,
+        "heading_promoted_chars": 47649,
+        "llm_routed_chars": 42095,
+        "combined_raw_to_llm_reduction_pct": 33.32,
+        "baseline_8k_chunks_after_clean": 6,
+        "llm_routed_chunks_3400_budget": 17,
+        "skipped_chunks": 3,
+        "skipped_chars": 5541,
+        "normative_lines_removed": 0,
+        "audit_sha256": "f1ad932face524a9944f7daddd7267bd30e66a7f7319027841fd3c3c299aa686",
+        "semantic_plan_sha256": "378eda7d6ac3d64338a58bbc2e9f8d96ec5a864b2318d458a37fad8975137ae8"
+      },
+      {
+        "doc_id": "2010_-_mashboot.pdf",
+        "raw_chars": 24574,
+        "cleaned_chars": 18829,
+        "cleaner_reduction_pct": 23.38,
+        "heading_promoted_chars": 18986,
+        "llm_routed_chars": 14282,
+        "combined_raw_to_llm_reduction_pct": 41.88,
+        "baseline_8k_chunks_after_clean": 3,
+        "llm_routed_chunks_3400_budget": 7,
+        "skipped_chunks": 5,
+        "skipped_chars": 4711,
+        "normative_lines_removed": 0,
+        "audit_sha256": "fb5f9d5af0e3756653b9c534dad459480341972a64bba7c22016c38ff36b0f56",
+        "semantic_plan_sha256": "9d84a2b4810e3f67ac465a52957d9b4306ebe2767b2e269dca40184ca5adf59a"
+      },
+      {
+        "doc_id": "2011_-_opensg_0.1.doc",
+        "raw_chars": 10675,
+        "cleaned_chars": 6974,
+        "cleaner_reduction_pct": 34.67,
+        "heading_promoted_chars": 7058,
+        "llm_routed_chars": 4324,
+        "combined_raw_to_llm_reduction_pct": 59.49,
+        "baseline_8k_chunks_after_clean": 1,
+        "llm_routed_chunks_3400_budget": 5,
+        "skipped_chunks": 5,
+        "skipped_chars": 2719,
+        "normative_lines_removed": 0,
+        "audit_sha256": "22fbb2973adbad159771dc4625e851b47929574c9cff074922cb1f85cc130005",
+        "semantic_plan_sha256": "ea1f045a278f932d6e40bd225a6c87f9ed82537def0df90bcd1ba8b2bea74e00"
+      }
+    ]
+  },
+  "debugging_before_after_provenance": {
+    "label": "PRE-FIX DEBUGGING BASELINE (NOT A PRIMARY CLAIM) — Phase 5 DEF-P5-001..004",
+    "before_provenance": {
+      "path": "eval_live_full/analysis/analysis_summary.json",
+      "sha256": "50e8555bbb21c09c19d420137a049343b828a46e34f221bc6244de75e4af94fc",
+      "bytes": 8741
+    },
+    "after_provenance": {
+      "path": "eval_live_v2/analysis/analysis_summary.json",
+      "sha256": "5973719832a8c0c5b0420930ea5bf100d1e3436ec0e4e11fe41364353a795aae",
+      "bytes": 8745
+    },
+    "comparison": {
+      "layer2_runtime_sec": {
+        "before": 93.0122,
+        "after": 31.7767,
+        "defect": "DEF-P5-001"
+      },
+      "layer3_runtime_sec": {
+        "before": 2872.7754,
+        "after": 1645.3519,
+        "defect": "DEF-P5-003"
+      },
+      "cond_c_pbt_pass_rate": {
+        "before": 0.0,
+        "after": 1.0,
+        "defect": "DEF-P5-002/003"
+      },
+      "cond_c_pareto_composite_quality": {
+        "before": 0.586572,
+        "after": 0.907078,
+        "defect": "DEF-P5-003"
+      },
+      "cond_c_mean_repair_stalls": {
+        "before": 2.9167,
+        "after": 0.5,
+        "defect": "DEF-P5-003"
+      },
+      "total_taxonomy_errors": {
+        "before": 72,
+        "after": 18,
+        "defect": "DEF-P5-003"
+      },
+      "cloud_request_reduction_pct": {
+        "before": 49.8807,
+        "after": 84.1463,
+        "defect": "DEF-P5-004"
+      },
+      "cloud_token_reduction_pct": {
+        "before": 45.7923,
+        "after": 76.8349,
+        "defect": "DEF-P5-004"
+      }
+    }
+  },
+  "existing_charts_inventory": {
+    "docs/final_report/live_release": [
+      {
+        "file": "cond_abc_comparison.svg",
+        "rel_path": "docs/final_report/live_release/cond_abc_comparison.svg",
+        "format": "svg",
+        "bytes": 4869,
+        "sha256": "37cdf46b746becbd0293af3917075e14d61690d1c62f8dc082fb73a43c7267ad"
+      },
+      {
+        "file": "error_taxonomy_bar.svg",
+        "rel_path": "docs/final_report/live_release/error_taxonomy_bar.svg",
+        "format": "svg",
+        "bytes": 4175,
+        "sha256": "5dd76fa0ef2a6afb96ae63a0e7e711ffd2cb693ae57f39c430785455f9d59eee"
+      },
+      {
+        "file": "fig_5_critics_delta_loop.png",
+        "rel_path": "docs/final_report/live_release/fig_5_critics_delta_loop.png",
+        "format": "png",
+        "bytes": 234298,
+        "sha256": "cc1a8f53cb3c6c089d20408e3f9841bb10a2073a01802c361c3444856a239cf1"
+      },
+      {
+        "file": "fig_cond_abc_experiment.png",
+        "rel_path": "docs/final_report/live_release/fig_cond_abc_experiment.png",
+        "format": "png",
+        "bytes": 201613,
+        "sha256": "5f5e83cc3e94513d67432cef7dc27f88f23529d6e68d857b0aab03c73dfb8a74"
+      },
+      {
+        "file": "fig_decomposition_flow.png",
+        "rel_path": "docs/final_report/live_release/fig_decomposition_flow.png",
+        "format": "png",
+        "bytes": 264715,
+        "sha256": "d0fd7059f10e39148c59ebf290e4cd237317e7a67eb5cba250b3a9fca1bed0d6"
+      },
+      {
+        "file": "pareto_quality_vs_cloud_cost.svg",
+        "rel_path": "docs/final_report/live_release/pareto_quality_vs_cloud_cost.svg",
+        "format": "svg",
+        "bytes": 4505,
+        "sha256": "957465221cda037366176a4dd686cc858057ef87ebac20042919891639eb6c8d"
+      },
+      {
+        "file": "pareto_quality_vs_latency.svg",
+        "rel_path": "docs/final_report/live_release/pareto_quality_vs_latency.svg",
+        "format": "svg",
+        "bytes": 4333,
+        "sha256": "46b0b302cccc7923aca4a634653189c5b8f75692f71d6e13ccb014e4c1263759"
+      }
+    ],
+    "eval_live_v6_full/analysis": [
+      {
+        "file": "cond_abc_comparison.svg",
+        "rel_path": "eval_live_v6_full/analysis/cond_abc_comparison.svg",
+        "format": "svg",
+        "bytes": 4869,
+        "sha256": "37cdf46b746becbd0293af3917075e14d61690d1c62f8dc082fb73a43c7267ad"
+      },
+      {
+        "file": "error_taxonomy_bar.svg",
+        "rel_path": "eval_live_v6_full/analysis/error_taxonomy_bar.svg",
+        "format": "svg",
+        "bytes": 4175,
+        "sha256": "5dd76fa0ef2a6afb96ae63a0e7e711ffd2cb693ae57f39c430785455f9d59eee"
+      },
+      {
+        "file": "pareto_quality_vs_cloud_cost.svg",
+        "rel_path": "eval_live_v6_full/analysis/pareto_quality_vs_cloud_cost.svg",
+        "format": "svg",
+        "bytes": 4505,
+        "sha256": "957465221cda037366176a4dd686cc858057ef87ebac20042919891639eb6c8d"
+      },
+      {
+        "file": "pareto_quality_vs_latency.svg",
+        "rel_path": "eval_live_v6_full/analysis/pareto_quality_vs_latency.svg",
+        "format": "svg",
+        "bytes": 4333,
+        "sha256": "46b0b302cccc7923aca4a634653189c5b8f75692f71d6e13ccb014e4c1263759"
+      }
+    ],
+    "eval_live_v6_full/report": [
+      {
+        "file": "cond_abc_comparison.svg",
+        "rel_path": "eval_live_v6_full/report/cond_abc_comparison.svg",
+        "format": "svg",
+        "bytes": 4869,
+        "sha256": "37cdf46b746becbd0293af3917075e14d61690d1c62f8dc082fb73a43c7267ad"
+      },
+      {
+        "file": "error_taxonomy_bar.svg",
+        "rel_path": "eval_live_v6_full/report/error_taxonomy_bar.svg",
+        "format": "svg",
+        "bytes": 4175,
+        "sha256": "5dd76fa0ef2a6afb96ae63a0e7e711ffd2cb693ae57f39c430785455f9d59eee"
+      },
+      {
+        "file": "pareto_quality_vs_cloud_cost.svg",
+        "rel_path": "eval_live_v6_full/report/pareto_quality_vs_cloud_cost.svg",
+        "format": "svg",
+        "bytes": 4505,
+        "sha256": "957465221cda037366176a4dd686cc858057ef87ebac20042919891639eb6c8d"
+      },
+      {
+        "file": "pareto_quality_vs_latency.svg",
+        "rel_path": "eval_live_v6_full/report/pareto_quality_vs_latency.svg",
+        "format": "svg",
+        "bytes": 4333,
+        "sha256": "46b0b302cccc7923aca4a634653189c5b8f75692f71d6e13ccb014e4c1263759"
+      }
+    ],
+    "eval_live_v2/analysis": [
+      {
+        "file": "cond_abc_comparison.svg",
+        "rel_path": "eval_live_v2/analysis/cond_abc_comparison.svg",
+        "format": "svg",
+        "bytes": 4868,
+        "sha256": "6cabf67469799ded78f8b82ea60aa0d2ca73be2e2442ba2efa2d802e4bdd80ca"
+      },
+      {
+        "file": "error_taxonomy_bar.svg",
+        "rel_path": "eval_live_v2/analysis/error_taxonomy_bar.svg",
+        "format": "svg",
+        "bytes": 4183,
+        "sha256": "6e6325676703c39bfa059ee067dad25d41c509745651ff75dbe54fc046cba250"
+      },
+      {
+        "file": "pareto_quality_vs_cloud_cost.svg",
+        "rel_path": "eval_live_v2/analysis/pareto_quality_vs_cloud_cost.svg",
+        "format": "svg",
+        "bytes": 4507,
+        "sha256": "dc5122d528dcdae967d1757162b9dc6b98fcbd1d272ce42a84e55d162f174767"
+      },
+      {
+        "file": "pareto_quality_vs_latency.svg",
+        "rel_path": "eval_live_v2/analysis/pareto_quality_vs_latency.svg",
+        "format": "svg",
+        "bytes": 4322,
+        "sha256": "c4423b64677a0d3f36d07b45c8623d69a4b956a4b4a3f4d9412241b03c7afbd1"
+      }
+    ]
+  },
+  "hypothesis_verdict_matrix": {
+    "v1_registered_report_hypotheses": [
+      {
+        "v1_id": "v1_H1",
+        "verbatim_statement": "The full pipeline (without human input) has higher NFR recall than a single LLM given the same PRD, with precision dropping by no more than 0.03.",
+        "v1_pilot_outcome": "NEGATIVE PILOT (DEV-bounded-20261107T083218Z, n=3, audited=false): B3 mean R=0.1857 / P=0.1690 vs B1 mean R=0.4886 / P=0.6884. Confirmed that zero-human critic output alone causes severe precision/recall degradation without human-in-the-loop delta convergence.",
+        "v2_evolution": "Split into v2 H1 (iterative delta elicitation WITH human oracle vs single-pass & exhaustive) and standalone live Proposal B3 ablation (`b3_no_human` in eval_live_v6_ablate).",
+        "v2_live_status": "v2 H1 SUPPORTED (0.6706 vs 0.1268 recall, p=0.0012); standalone B3 ablation directly confirmed the v1 negative insight: zero-human `b3_no_human` drops gap recall from 94.29% to 0.00% (-94.29 pp)."
+      },
+      {
+        "v1_id": "v1_H2",
+        "verbatim_statement": "SLM critics come within 0.05 NFR F1 of LLM critics in the same roles, at much lower token cost and latency.",
+        "v1_pilot_outcome": "Stage 3 training pilot showed DistilBERT feasibility (0.826 acc / 0.782 macro-F1 best unpreserved sweep; 0.6489 preserved unseeded checkpoint), but parallel fine-tuned models thrashed 2 GB VRAM.",
+        "v2_evolution": "Strengthened into v2 H2: 5 sequential critics on local TIER_0 Ollama (`qwen3:4b`) within <= 0.05 F1 of all-cloud baseline AND achieving >= 80% cloud request and token reduction.",
+        "v2_live_status": "v2 H2 SUPPORTED in eval_live_v6_full (0.0000 F1 drop, 93.19% cloud request reduction, 83.01% cloud token reduction; vs REFUTED in canonical v2 pilot where token reduction was 76.83%)."
+      },
+      {
+        "v1_id": "v1_H3",
+        "verbatim_statement": "Targeted questioning reaches at least 95% of the completeness of asking the human to review everything, using at least 50% fewer questions.",
+        "v1_pilot_outcome": "Not scored in v1 due to 500 RPD quota exhaustion and 3/61 frozen gold docs.",
+        "v2_evolution": "Integrated into v2 H1 (targeted question efficiency vs exhaustive baseline B4) and expanded with v2 H3 (formal Alloy 6.2 verification + socio-technical routing) and v2 H4 (downstream coding agent verification).",
+        "v2_live_status": "Question reduction gate EXCEEDED in v6: 15.93 vs 37.50 questions (-57.52% fewer questions, Wilcoxon p=0.0042; canonical v2 pilot: 9.00 vs 29.33 = -69.32% fewer questions). Note: recall vs exhaustive completeness is 67.06% in converged Layer 1 (and 94.29% upper bound on full 5-critic panel before ranking)."
+      }
+    ],
+    "v2_verified_live_hypotheses": [
+      {
+        "v2_id": "v2_H1",
+        "title": "Iterative Gap Elicitation & Question Efficiency",
+        "v6_primary_verdict": "SUPPORTED",
+        "v2_canonical_pilot_verdict": "SUPPORTED",
+        "v6_metrics": {
+          "n_items": 14,
+          "mean_iterative_recall": 0.670586,
+          "mean_single_pass_recall": 0.126786,
+          "recall_gain_pp": 54.38,
+          "mean_questions_asked": 15.928571,
+          "mean_exhaustive_baseline_questions": 37.5,
+          "question_reduction_pct": 57.52,
+          "layer1_cloud_requests": 0
+        },
+        "v6_stats": {
+          "recall_wilcoxon_p": 0.001220703125,
+          "recall_diff_95ci": [
+            0.350812,
+            0.720285
+          ],
+          "questions_wilcoxon_p": 0.004150390625,
+          "questions_diff_95ci": [
+            -35.714286,
+            -9.498214
+          ]
+        },
+        "v2_pilot_comparison": "n=3 PURE dev docs: iterative recall 0.7583 vs 0.1167 (+64.17 pp), questions 9.00 vs 29.33 (-69.32%), Wilcoxon p=0.25 (small-n floor resolved by n=14 in v6).",
+        "caveats": [
+          "FrozenOracleSimulator is a cooperative extractive upper bound answering strictly from stripped gold clauses.",
+          "Two PROMISE projects (proj-05, proj-14) scored 0.0000 iterative recall in converged Layer 1, whereas raw full_5_critics ablation recovered 1.0000 and 0.8000 respectively — showing ranking/convergence budget trade-off."
+        ]
+      },
+      {
+        "v2_id": "v2_H2",
+        "title": "Local-First Quality Parity (<=0.05 F1 drop) & >=80% Cloud Reduction",
+        "v6_primary_verdict": "SUPPORTED",
+        "v2_canonical_pilot_verdict": "REFUTED",
+        "v6_metrics": {
+          "mean_local_first_f1": 0.219621,
+          "mean_all_cloud_f1": 0.219621,
+          "f1_diff": 0.0,
+          "cloud_requests": 81,
+          "all_cloud_baseline_requests": 1190,
+          "cloud_request_reduction_pct": 93.1933,
+          "cloud_tokens": 164522,
+          "all_cloud_baseline_tokens": 968208,
+          "cloud_token_reduction_pct": 83.0076,
+          "local_only_steps": 451,
+          "total_steps": 535,
+          "local_only_pct": 84.2991,
+          "peak_ram_mb": 75.645,
+          "peak_vram_mb": 1331.2
+        },
+        "v6_stats": {
+          "f1_wilcoxon_p": 1.0,
+          "f1_diff_95ci": [
+            0.0,
+            0.0
+          ]
+        },
+        "v2_pilot_comparison": "REFUTED on token threshold only: F1 parity 0.2584 vs 0.2584 (0.0 diff), cloud request reduction 84.15% (passed), cloud token reduction 76.83% (missed >=80% gate by 3.17 pp).",
+        "caveats": [
+          "Layer 1 local-first vs all-cloud F1 parity compares identical structured elicitation outputs with local SLM execution vs estimated all-cloud baseline cost.",
+          "In v6 Layer 3, 20 of 69 attributed cloud calls were PromptCache hits on identical deterministic r2 prompts (49 live uncached HTTP calls in quota_ledger.db)."
+        ]
+      },
+      {
+        "v2_id": "v2_H3",
+        "title": "Alloy 6.2 Formal Verification & Socio-Technical Routing Quality",
+        "v6_primary_verdict": "SUPPORTED",
+        "v2_canonical_pilot_verdict": "SUPPORTED",
+        "v6_metrics": {
+          "n_cases": 48,
+          "n_domains": 8,
+          "route_accuracy": 1.0,
+          "cohens_kappa": 1.0,
+          "alloy_contradictions_caught": 48,
+          "llm_only_contradictions_caught": 24,
+          "mcnemar_b_wins": 24,
+          "mcnemar_c_wins": 0,
+          "mean_routing_adr_rubric_score": 1.0,
+          "mean_software_only_rubric_score": 0.25,
+          "alloy_errors": 0
+        },
+        "v6_stats": {
+          "contradictions_mcnemar_p": 1.1920928955078125e-07,
+          "rubric_wilcoxon_p": 4.443315828557546e-12,
+          "rubric_diff_95ci": [
+            0.75,
+            0.75
+          ]
+        },
+        "v2_pilot_comparison": "Canonical n=16 (4 domains): Alloy caught 16/16 vs LLM-only 8/16 (McNemar p=0.0078125), ADR rubric 1.000 vs 0.250 (Wilcoxon p=7.17e-5), route accuracy 100%, kappa=1.00.",
+        "caveats": [
+          "LLM-only review caught all 24/24 contradictions in verbose multi-paragraph PRDs but 0/24 in concise one-liner prompts, whereas live Alloy 6.2 caught 48/48 (24/24 one-liners + 24/24 multi-paragraph) with 0 syntax/vacuity errors.",
+          "Cross-domain benchmark cases are synthetic curated scenarios designed to avoid LLM pretraining leakage; broader industrial brownfield validation remains future work."
+        ]
+      },
+      {
+        "v2_id": "v2_H4",
+        "title": "Downstream Code-Gen: Cond C > Cond A and Cond C > Cond B",
+        "v6_primary_verdict": "REFUTED",
+        "v2_canonical_pilot_verdict": "REFUTED",
+        "v6_metrics": {
+          "n_tasks": 12,
+          "n_trials_total": 72,
+          "n_pairs_c_vs_a": 24,
+          "n_pairs_c_vs_b": 24,
+          "cond_a_pass_at_1": 0.0,
+          "cond_b_pass_at_1": 1.0,
+          "cond_c_pass_at_1": 1.0,
+          "cond_a_pbt_pass_rate": 1.0,
+          "cond_b_pbt_pass_rate": 1.0,
+          "cond_c_pbt_pass_rate": 1.0,
+          "cond_a_mutation_score": 0.757158,
+          "cond_b_mutation_score": 0.629513,
+          "cond_c_mutation_score": 0.675067,
+          "cond_a_stalls_total": 21,
+          "cond_a_stalled_trials": 20,
+          "cond_b_stalls_total": 8,
+          "cond_b_stalled_trials": 8,
+          "cond_c_stalls_total": 0,
+          "cond_c_stalled_trials": 0,
+          "cond_c_alloy_non_vacuous": "24/24",
+          "cond_c_lock_verified": "24/24",
+          "pareto_composite_quality": {
+            "cond_a": 0.585719,
+            "cond_b": 0.876504,
+            "cond_c": 0.891689
+          }
+        },
+        "v6_stats": {
+          "pass_at_1_c_vs_a_mcnemar_p": 1.1920928955078125e-07,
+          "pass_at_1_c_vs_b_mcnemar_p": 1.0,
+          "pbt_c_vs_a_wilcoxon_p": 1.0,
+          "pbt_c_vs_b_wilcoxon_p": 1.0,
+          "mutation_c_vs_a_wilcoxon_p": 0.0760508020992698,
+          "mutation_c_vs_a_95ci": [
+            -0.156601,
+            -0.010785
+          ],
+          "mutation_c_vs_b_wilcoxon_p": 0.1935431809155103,
+          "mutation_c_vs_b_95ci": [
+            -0.000899,
+            0.09989
+          ]
+        },
+        "v2_pilot_comparison": "CRITICAL CANONICAL PILOT CONTRAST (eval_live_v2, 6 tasks, 12 pairs): Cond C beat BOTH Cond A (12/12 = 100% vs 0/12 = 0%, McNemar p=0.000488) AND Cond B (12/12 = 100% vs 3/12 = 25%, McNemar p=0.003906), beat Cond B on PBT pass rate (1.00 vs 0.25, p=0.003906) and AST mutation score (0.7212 vs 0.1618, p=0.004395), and cut repair stalls from 27 (Cond B) to 6 (Cond C). Automated H4 was still formally REFUTED in v2 solely because Cond A tied 1.00 on self-written tests and scored 0.7106 self-mutation on 0%-passing code (p=0.7598 vs Cond C).",
+        "caveats": [
+          "Formal automated verdict is REFUTED (requires Cond C strictly beating BOTH Cond A and Cond B on ALL 3 metrics: Pass@1, PBT pass rate, and mutation score).",
+          "Cond B Ceiling Saturation in v6: Under improved multi-line prompting + Gemini/Groq failover, Cond B rose from 25% (v2) to 100% (v6) Pass@1 on the 12 greenfield tasks, tying Cond C on Pass@1 (p=1.0), though Cond C still eliminated all repair stalls (0/24 vs 8/24), beat Cond B by +4.56 pp on mutation score (0.6751 vs 0.6295), verified 24/24 Alloy non-vacuity & pbt_lock.sha256, and ranked #1 on Pareto composite quality (0.8917 vs 0.8765).",
+          "Self-Test Illusion of Correctness (Cond A): Cond A failed 24/24 (0.0%) hidden acceptance tests yet scored 1.00 on its own self-written unit tests and 0.7572 self-mutation score because ASTMutantEngine ran each condition against its own test suite (shared cross-condition mutation oracle is planned follow-up).",
+          "PromptCache Deterministic Replay: At temperature=0.0, PromptCache replayed cached r1 completions on identical r2 prompts (12/12 Cond C tasks, 11/12 Cond B tasks, 7/12 Cond A tasks produced identical r1/r2 scores), so paired replicate counts reflect deterministic repeatability rather than independent stochastic sampling."
+        ]
+      }
+    ]
+  },
+  "do_not_claim": [
+    {
+      "artifact": "eval_live_full/",
+      "status": "PRE_FIX_DEBUGGING_BASELINE",
+      "reason": "Pre-fix Phase 5 run suffering DEF-P5-001..004 (relative-path doubling caused 0.00 PBT pass rate and 72 false PBT_COUNTEREXAMPLE errors; cross-layer ledger triple-counting depressed cloud savings to 49.9%/45.8%). Cite ONLY as before/after debugging provenance, NEVER as primary claim."
+    },
+    {
+      "artifact": "eval_live_v3_full/",
+      "status": "SUPERSEDED_PRE_ADR0027",
+      "reason": "Pre-ADR-0027 scaling run (108 L3 trials, 104 taxonomy errors, H1/H4 INCONCLUSIVE, H2 REFUTED) prior to plain-text think=False fix, Groq model update, and multi-line codegen prompt hardening."
+    },
+    {
+      "artifact": "eval_live_v4_full/",
+      "status": "SUPERSEDED_PROVIDER_COLLAPSE",
+      "reason": "Superseded run with 222 taxonomy errors and 0.00 Pass@1 across Cond A/B/C due to retired Groq model (HTTP 404) / single-line syntax collapse prior to ADR-0027."
+    },
+    {
+      "artifact": "eval_live_v5_full/",
+      "status": "QUARANTINED_DRY_RUN_UNSCORED",
+      "reason": "Fail-closed quarantined as DRY_RUN_UNSCORED (incomplete 36/72 L3 trials, 30 errors, all H1-H4 QUARANTINED_MOCK_OR_INCOMPLETE). Also source of stale 69.7 MB RAM figure — do NOT cite 69.7 MB for v6 (v6 peak RAM is 75.645 MB)."
+    },
+    {
+      "artifact": "eval_live_v4_ablate/",
+      "status": "PARTIAL_1_OF_98",
+      "reason": "Interrupted pre-memoization ablation run with only 1/98 record; superseded by complete 98/98 eval_live_v6_ablate/."
+    },
+    {
+      "artifact": "eval_live_corpus_pure61/ and eval_live_v4_corpus_pure61/",
+      "status": "PARTIAL_6_OF_61_AND_EMPTY",
+      "reason": "eval_live_corpus_pure61/ contains only 6/61 PURE dev documents (partial scalability sweep) and eval_live_v4_corpus_pure61/ is empty (0 records). Do NOT claim a completed 61-doc PURE live corpus benchmark."
+    },
+    {
+      "artifact": "eval_live_stageA_l1_promise/",
+      "status": "INTERMEDIATE_STAGE_A_ONLY",
+      "reason": "Intermediate Layer 1+4 only scaling check (14 projects, prior to ADR-0027 think=False hardening, 57.6% recall); superseded by full 4-layer eval_live_v6_full/ (67.06% recall)."
+    },
+    {
+      "artifact": "--mock / MockCodingAgent / DRY_RUN_UNSCORED runs",
+      "status": "MOCK_QUARANTINED",
+      "reason": "Offline deterministic plumbing checks only; strictly rejected fail-closed by MockRunQuarantineError and never valid empirical evidence."
+    },
+    {
+      "artifact": "data/frozen/pure/test/ and data/frozen/promise_nfr/test/",
+      "status": "HELD_OUT_UNTOUCHED",
+      "reason": "18 PURE test docs and 4 PROMISE NFR test projects (185 rows) remain strictly frozen and untouched under the DEV-SPLIT-ONLY rule; no test-split scores are claimed."
+    },
+    {
+      "artifact": "Classmate human user study",
+      "status": "NOT_CONDUCTED_FUTURE_WORK",
+      "reason": "Mentioned as optional 'if time permits' in Project_Proposal_ReqHQ.pdf; not conducted. Layer 1 human answers were simulated by FrozenOracleSimulator."
+    },
+    {
+      "artifact": "Hosted Render demo (agentic-specification-refinement.onrender.com)",
+      "status": "V1_DETERMINISTIC_DEMO_MODE_ONLY",
+      "reason": "Runs legacy v1 src/specpipe/ Streamlit UI in offline deterministic mock mode for UX walkthrough only, not live model inference."
+    }
+  ]
+}
