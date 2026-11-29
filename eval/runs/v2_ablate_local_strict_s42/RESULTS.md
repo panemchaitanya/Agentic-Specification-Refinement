@@ -103,3 +103,23 @@ All 7 docs:
 | minus_training | 0.790 | 0.121 | 122.1 | 10/216 |
 
 - Run resumed on 29 Nov 2026 at 09:22; still running.
+
+## Update: + promise-nfr-proj-09 (8 docs, 56 records), run paused
+
+- proj-09: every arm reached recall 1.000, so it does not separate the arms.
+- proj-10 finished but was taken out: the laptop was running on battery, the CPU
+  slowed down and Ollama hit its 120 s timeout on most calls (28/40 batches fell back to
+  the heuristic). Those numbers measure the fallback, not qwen3:4b. The records were
+  removed so a resumed run redoes proj-10 on mains power.
+
+All 8 docs:
+
+| Arm | Recall | F1 | Questions | Fallback batches |
+| --- | ---: | ---: | ---: | ---: |
+| full_5_critics | 0.836 | 0.097 | 143.0 | 17/290 |
+| b3_no_human | 0.909 | 0.130 | 0.0 | 17/290 |
+| minus_functional | 0.836 | 0.143 | 111.6 | 16/232 |
+| minus_nfr | 0.831 | 0.119 | 113.6 | 17/232 |
+| minus_logical | 0.798 | 0.102 | 122.5 | 8/232 |
+| minus_process | 0.824 | 0.120 | 111.5 | 15/232 |
+| minus_training | 0.816 | 0.116 | 112.8 | 12/232 |
