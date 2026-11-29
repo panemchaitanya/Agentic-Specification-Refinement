@@ -60,3 +60,29 @@ The browser tests use a separate Python environment with `playwright` and Edge
 `streamlit run app.py --server.port 8599` (no `GEMINI_API_KEY`), then drive it with
 Playwright. The in-repo regression tests for the fixed bugs are in
 `tests/reqhq/test_streamlit_app_state.py` and run without a browser.
+
+## Real Gemini run (30 Nov 2026)
+
+`app.py` with `GEMINI_API_KEY` from the encrypted vault (`gemini-3.1-flash-lite`), shopping
+sample, product name "ShopEasy", Q1 answered. Two Analyze attempts, a few requests each.
+
+- First attempt: one Gemini call took over 90 s and the page crashed with a raw
+  `requests.exceptions.ReadTimeout` traceback. `GeminiLLM` wraps HTTP errors in `LLMError`
+  but not network timeouts. Fixed in `0f2219d`: `app.py` also catches
+  `requests.exceptions.RequestException` and shows the "model call failed" message.
+- Second attempt: worked end to end, no exceptions. Analyze took 127 s. 8 draft
+  requirements, 9 critic findings, 5 questions; final spec 17 lines (8 PRD, 8 critic,
+  1 from the answer, 0 untraced). Unlike demo mode it kept "Admins can refund orders".
+  Screenshots: [gemini_01_questions.png](gemini_01_questions.png),
+  [gemini_02_spec.png](gemini_02_spec.png).
+
+Issues seen with the real model (not changed):
+
+7. Questions end in a double period ("...specifications.. What should the requirement
+   be?"). The text is built in `src/specpipe/gapcheck.py:109` from an issue that already
+   ends with a period. Legacy v1 code, so left alone.
+8. Two critic lines contradict each other: NFR-4 "within 2 seconds ... 100 concurrent
+   users" and NFR-5 "... 500 concurrent users". The v1 pipeline does not merge or flag
+   them.
+9. Analyze takes about 2 minutes with only a spinner. A progress note ("drafting",
+   "critic 1/3"...) would help in a live demo.
