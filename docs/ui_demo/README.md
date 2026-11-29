@@ -17,8 +17,8 @@ Render demo runs the older `app.py` from `Chaitanya`, which has no file-upload b
 | Final specification, requirements with trace badges | [07_spec_requirements.png](07_spec_requirements.png) |
 | Start over | [08_start_over.png](08_start_over.png) |
 
-A 2.5 min narrated video of the same journey was recorded too. It is not committed (5 MB);
-ask Anjali for the file.
+Narrated video of the same journey (2 min 24 s, Windows TTS voice): [ReqHQ_UI_demo.mp4](ReqHQ_UI_demo.mp4).
+Voice-over text: [voiceover_script.txt](voiceover_script.txt), to re-record with a real voice.
 
 ## Browser checks: 19/20 passed, 1 fixed
 
