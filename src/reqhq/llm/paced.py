@@ -27,6 +27,11 @@ def _is_daily_quota(exc: RateLimitError) -> bool:
     return any(marker in text for marker in _DAILY_QUOTA_MARKERS)
 
 
+def _is_transient(exc: ProviderError) -> bool:
+    """Network failure (no HTTP status) or a server-side 5xx."""
+    return exc.status_code is None or exc.status_code >= 500
+
+
 @dataclass
 class PacingStats:
     """Call counters so a run can report how many requests really reached the model."""
@@ -54,6 +59,11 @@ class PacedProvider:
     in ``stats.failed``. With ``abort_on_failure=True`` the failure is raised as
     :class:`CloudRunAbortedError` instead, and a daily-quota 429 (or a retry-after
     longer than ``max_wait_seconds``) aborts right away instead of retrying.
+
+    ``max_transient_retries`` retries network errors and HTTP 5xx (a read timeout,
+    a dropped connection, a 503) after ``transient_backoff_seconds`` before giving
+    up. Client errors such as 400/401 are never retried. The default 0 keeps the
+    old fail-fast behaviour.
     """
 
     def __init__(
@@ -64,6 +74,8 @@ class PacedProvider:
         max_rate_limit_retries: int = 5,
         default_retry_after_seconds: float = 30.0,
         max_wait_seconds: float = 300.0,
+        max_transient_retries: int = 0,
+        transient_backoff_seconds: float = 20.0,
         abort_on_failure: bool = False,
         sleep: Callable[[float], None] = time.sleep,
         clock: Callable[[], float] = time.monotonic,
@@ -76,7 +88,10 @@ class PacedProvider:
         self.max_rate_limit_retries = max(0, max_rate_limit_retries)
         self.default_retry_after_seconds = max(0.0, default_retry_after_seconds)
         self.max_wait_seconds = max(0.0, max_wait_seconds)
+        self.max_transient_retries = max(0, max_transient_retries)
+        self.transient_backoff_seconds = max(0.0, transient_backoff_seconds)
         self.abort_on_failure = bool(abort_on_failure)
+        self.transient_retries = 0
         self._sleep = sleep
         self._clock = clock
         self._last_call: float | None = None
@@ -100,6 +115,7 @@ class PacedProvider:
     def generate(self, request: LLMRequest) -> LLMResponse:
         self.stats.calls += 1
         attempt = 0
+        transient_attempt = 0
         while True:
             self._wait_for_slot()
             try:
@@ -117,6 +133,11 @@ class PacedProvider:
                 self._sleep(max(0.0, wait))
                 continue
             except ProviderError as exc:
+                if _is_transient(exc) and transient_attempt < self.max_transient_retries:
+                    transient_attempt += 1
+                    self.transient_retries += 1
+                    self._sleep(self.transient_backoff_seconds)
+                    continue
                 self._fail(exc, "provider error")
             self.stats.succeeded += 1
             return response

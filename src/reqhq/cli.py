@@ -2070,6 +2070,9 @@ def _build_cloud_only_router(*, sessions_dir: Path, min_interval_seconds: float)
             default_model=cfg.gemini_model,
         ),
         min_interval_seconds=min_interval_seconds,
+        # One slow Gemini answer (read timeout) must not end a multi-hour run.
+        max_transient_retries=3,
+        transient_backoff_seconds=20.0,
         abort_on_failure=True,
     )
     router = ProviderRouter(local_provider=paced, cloud_providers=[], enable_cache=False)
@@ -2085,6 +2088,7 @@ def _write_cloud_only_meta(out: Path, paced: Any, *, min_interval_seconds: float
         "model": paced.default_model,
         "min_interval_seconds": min_interval_seconds,
         "stats": paced.stats.as_dict(),
+        "transient_retries": getattr(paced, "transient_retries", 0),
         "aborted": getattr(paced, "abort_reason", None),
     }
     path = Path(out).resolve() / "cloud_only_run_meta.json"

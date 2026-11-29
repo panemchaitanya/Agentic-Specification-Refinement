@@ -185,3 +185,65 @@ def test_short_rate_limit_still_retried_in_abort_mode() -> None:
     assert p.generate(_req()).text == "ok"
     assert p.abort_reason is None
     assert 20.0 in fc.sleeps
+
+
+def test_transient_errors_are_retried_then_succeed() -> None:
+    # A Gemini read timeout arrives as ProviderError without an HTTP status.
+    fc = _FakeClock()
+    script = [
+        ProviderError("The read operation timed out", provider="fake"),
+        ProviderError("503 UNAVAILABLE", provider="fake", status_code=503),
+        "ok",
+    ]
+    p = _paced(script, fc, min_interval_seconds=0.0, max_transient_retries=3,
+               transient_backoff_seconds=20.0, abort_on_failure=True)
+    assert p.generate(_req()).text == "ok"
+    assert p.transient_retries == 2
+    assert fc.sleeps == [20.0, 20.0]
+    assert p.stats.as_dict() == {"calls": 1, "succeeded": 1, "rate_limited": 0, "failed": 0}
+    assert p.abort_reason is None
+
+
+def test_transient_retries_run_out_then_abort() -> None:
+    fc = _FakeClock()
+    script = [ProviderError("timed out", provider="fake")] * 3
+    p = _paced(script, fc, min_interval_seconds=0.0, max_transient_retries=2, abort_on_failure=True)
+    with pytest.raises(CloudRunAbortedError, match="provider error"):
+        p.generate(_req())
+    assert p.transient_retries == 2
+    assert p.stats.failed == 1
+
+
+@pytest.mark.parametrize("status", [400, 401, 403, 404])
+def test_client_errors_are_never_retried(status: int) -> None:
+    fc = _FakeClock()
+    p = _paced([ProviderError("bad", provider="fake", status_code=status), "ok"], fc,
+               min_interval_seconds=0.0, max_transient_retries=3, abort_on_failure=True)
+    with pytest.raises(CloudRunAbortedError):
+        p.generate(_req())
+    assert p.transient_retries == 0
+
+
+def test_default_keeps_fail_fast_on_transient_errors() -> None:
+    fc = _FakeClock()
+    p = _paced([ProviderError("timed out", provider="fake"), "ok"], fc, abort_on_failure=True)
+    with pytest.raises(CloudRunAbortedError):
+        p.generate(_req())
+    assert p.transient_retries == 0
+
+
+@settings(derandomize=True, max_examples=50, deadline=None)
+@given(n_fail=st.integers(min_value=0, max_value=6), budget=st.integers(min_value=0, max_value=6))
+def test_pbt_transient_retry_budget(n_fail: int, budget: int) -> None:
+    fc = _FakeClock()
+    script: list[Any] = [ProviderError("timed out", provider="fake")] * n_fail + ["ok"]
+    p = _paced(script, fc, min_interval_seconds=0.0, max_transient_retries=budget,
+               transient_backoff_seconds=5.0, abort_on_failure=True)
+    if n_fail <= budget:
+        assert p.generate(_req()).text == "ok"
+        assert p.transient_retries == n_fail
+    else:
+        with pytest.raises(CloudRunAbortedError):
+            p.generate(_req())
+        assert p.transient_retries == budget
+    assert fc.sleeps == [5.0] * p.transient_retries
