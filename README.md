@@ -39,7 +39,15 @@ pytest tests                                     # legacy v1 + v2 suites
 Two tests skip by design: the live Ollama test (needs a local server with `qwen3:4b`)
 and the Windows DPAPI round-trip (needs win32). The live Alloy test needs Java 21 and the
 Alloy 6.2 jar; set `REQHQ_ALLOY_JAR_PATH` to the jar. With both in place, a Linux run
-on 28 Nov 2026 gave 496 passed, 2 skipped.
+on 28 Nov 2026 gave 496 passed, 2 skipped. On Windows 11 (Python 3.14, Java 21, Alloy 6.2
+jar, Ollama with `qwen3:4b` running) the full suite gave 549 passed, 0 skipped on
+29 Nov 2026 (about 11 min):
+
+```bash
+REQHQ_ALLOY_JAR_PATH="C:/tools/alloy/org.alloytools.alloy.dist.jar" \
+  .venv/Scripts/python.exe -m pytest tests -q \
+  -W error::hypothesis.errors.HypothesisWarning -W error::pytest.PytestUnknownMarkWarning
+```
 
 ### Offline evaluation dry run (mock mode, no keys or network)
 
