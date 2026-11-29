@@ -317,8 +317,9 @@ def screen_input(mode):
             st.session_state.llm_runs += 1
         # New analysis means new questions: drop answers to the old ones.
         clear_answers()
-        st.session_state.update(title=st.session_state.title_input,
-                                prd=prd, **result)
+        # A blank name would give a spec titled " - Specification".
+        title = st.session_state.title_input.strip() or "Untitled product"
+        st.session_state.update(title=title, prd=prd, **result)
         go("questions")
 
 

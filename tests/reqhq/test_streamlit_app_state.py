@@ -100,6 +100,19 @@ def test_start_over_and_new_analysis_forget_old_answers() -> None:
     assert at.text_input(key=qid).value == ""
 
 
+@pytest.mark.parametrize("name", ["", "   "])
+def test_blank_product_name_falls_back_to_untitled(name: str) -> None:
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.run()
+    at.text_area(key="prd_text").set_value(PRD)
+    at.text_input(key="title_input").set_value(name)
+    at.run()
+    _button(at, "Analyze").click().run()
+    assert at.session_state.title == "Untitled product"
+    _button(at, "Generate specification").click().run()
+    assert at.session_state.spec.title == "Untitled product"
+
+
 def test_model_error_on_analyze_shows_message_not_traceback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
