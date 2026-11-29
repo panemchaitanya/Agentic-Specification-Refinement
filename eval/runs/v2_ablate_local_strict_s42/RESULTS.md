@@ -9,7 +9,7 @@ Command (Windows 11, TIER_0 laptop: Iris Xe 2 GB, 32 GB RAM, CPU inference):
 - Model: Ollama `qwen3:4b`, no cloud calls (`--strict-local`).
 - Code: branch `Anjali` at `cd337e1` (B3 autofill scoring, generic-keyword filter,
   fallback counts). Oracle still uses the 2-shared-word rule, see `docs/eval_validity_notes.md`.
-- About 25-36 min per PURE document. The run continues on the PROMISE projects;
+- About 25-36 min per PURE document, about 40 min per PROMISE project. The run continues on the PROMISE projects;
   `ablation_records.jsonl` grows as each document finishes and the run can be resumed.
 
 ## Interim: 3 frozen PURE dev docs (cctns, gamma_j, dii), 21 records
@@ -32,3 +32,34 @@ Notes:
   matcher null control is 0.10-0.125, so this is not mostly matcher leakage: the critics'
   `recommended_default` texts already cover most stripped gaps.
 - n = 3 documents, one seed. Not a hypothesis verdict.
+
+## Update: + promise-nfr-proj-02 (4 docs, 28 records)
+
+promise-nfr-proj-02 alone:
+
+| Arm | Recall | F1 | Questions | Fallback batches |
+| --- | ---: | ---: | ---: | ---: |
+| full_5_critics | 0.667 | 0.111 | 116.0 | 0/30 |
+| b3_no_human | 0.917 | 0.128 | 0.0 | 0/30 |
+| minus_functional | 0.667 | 0.152 | 93.0 | 0/24 |
+| minus_nfr | 0.667 | 0.133 | 95.0 | 0/24 |
+| minus_logical | 0.583 | 0.114 | 95.0 | 0/24 |
+| minus_process | 0.667 | 0.141 | 89.0 | 0/24 |
+| minus_training | 0.667 | 0.137 | 92.0 | 0/24 |
+
+All 4 docs:
+
+| Arm | Recall | F1 | Questions | Fallback batches |
+| --- | ---: | ---: | ---: | ---: |
+| full_5_critics | 0.704 | 0.102 | 92.8 | 5/95 |
+| b3_no_human | 0.829 | 0.126 | 0.0 | 5/95 |
+| minus_functional | 0.704 | 0.148 | 72.2 | 4/76 |
+| minus_nfr | 0.704 | 0.125 | 74.8 | 5/76 |
+| minus_logical | 0.627 | 0.100 | 79.8 | 2/76 |
+| minus_process | 0.679 | 0.122 | 72.8 | 4/76 |
+| minus_training | 0.673 | 0.122 | 71.5 | 5/76 |
+
+- No fallbacks on proj-02 (short PROMISE requirements fit the batch budget).
+- Careful with the PROMISE numbers: the matcher null control on PROMISE docs is
+  0.25-1.0, so part of the B3 jump there can be word overlap, not real coverage.
+- Dropping the logical critic is the only leave-one-out that costs recall on every doc so far.
