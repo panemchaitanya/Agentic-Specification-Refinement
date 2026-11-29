@@ -83,3 +83,23 @@ All 5 docs:
 
 - The run was paused at 35/98 records on 29 Nov 2026 to free the CPU for the test suite.
   Re-running the same command resumes from the next document.
+
+## Update: + promise-nfr-proj-06 and proj-08 (7 docs, 49 records)
+
+- proj-06 (about 13 min): full 0.909, B3 0.955, minus_nfr 0.864 (only drop).
+- proj-08 (about 99 min, 261 findings): full 0.964, B3 1.000, minus_training 0.929 (only drop).
+  6/65 batches fell back on the full arm, the highest so far.
+
+All 7 docs:
+
+| Arm | Recall | F1 | Questions | Fallback batches |
+| --- | ---: | ---: | ---: | ---: |
+| full_5_critics | 0.813 | 0.100 | 155.6 | 13/270 |
+| b3_no_human | 0.896 | 0.120 | 0.0 | 13/270 |
+| minus_functional | 0.813 | 0.145 | 121.4 | 12/216 |
+| minus_nfr | 0.806 | 0.122 | 124.3 | 13/216 |
+| minus_logical | 0.769 | 0.106 | 132.6 | 6/216 |
+| minus_process | 0.799 | 0.123 | 121.9 | 11/216 |
+| minus_training | 0.790 | 0.121 | 122.1 | 10/216 |
+
+- Run resumed on 29 Nov 2026 at 09:22; still running.
