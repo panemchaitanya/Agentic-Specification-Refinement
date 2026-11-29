@@ -11,6 +11,7 @@ import re
 import sys
 from pathlib import Path
 
+import requests
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
@@ -308,7 +309,9 @@ def screen_input(mode):
             with st.spinner("Drafting requirements and running the three "
                             "critics..."):
                 result = analyze(prd, get_llm()[0])
-        except LLMError as exc:
+        # GeminiLLM wraps HTTP errors in LLMError, but a read timeout or a dropped
+        # connection comes through as a raw requests exception.
+        except (LLMError, requests.exceptions.RequestException) as exc:
             st.error("The model call failed, so nothing was analysed. This "
                      "is usually the free API quota or a network problem; "
                      f"try again later. Details: {exc}")

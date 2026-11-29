@@ -13,6 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+import requests
 from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from streamlit.testing.v1 import AppTest
@@ -129,6 +130,24 @@ def test_model_error_on_analyze_shows_message_not_traceback(
     assert at.session_state.stage == "input"
     messages = [e.value for e in at.error]
     assert any("model call failed" in m and "429" in m for m in messages)
+
+
+def test_network_timeout_on_analyze_shows_message_not_traceback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Found with a real Gemini key: a 90 s read timeout is not wrapped in LLMError.
+    def _timeout(*_args, **_kwargs):
+        raise requests.exceptions.ReadTimeout("Read timed out. (read timeout=90)")
+
+    monkeypatch.setattr(pipeline, "analyze", _timeout)
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.run()
+    at.text_area(key="prd_text").set_value(PRD)
+    at.run()
+    _button(at, "Analyze").click().run()
+    assert not at.exception
+    assert at.session_state.stage == "input"
+    assert any("model call failed" in e.value and "timed out" in e.value for e in at.error)
 
 
 @settings(derandomize=True, max_examples=15, deadline=None)
