@@ -63,3 +63,23 @@ All 4 docs:
 - Careful with the PROMISE numbers: the matcher null control on PROMISE docs is
   0.25-1.0, so part of the B3 jump there can be word overlap, not real coverage.
 - Dropping the logical critic is the only leave-one-out that costs recall on every doc so far.
+
+## Update: + promise-nfr-proj-05 (5 docs, 35 records), run paused
+
+proj-05 is a large project (233 findings, about 79 min). Every arm reached recall 1.000
+there, so it does not separate the arms. At most 1 batch per arm fell back.
+
+All 5 docs:
+
+| Arm | Recall | F1 | Questions | Fallback batches |
+| --- | ---: | ---: | ---: | ---: |
+| full_5_critics | 0.763 | 0.100 | 120.8 | 6/150 |
+| b3_no_human | 0.863 | 0.120 | 0.0 | 6/150 |
+| minus_functional | 0.763 | 0.148 | 94.8 | 5/120 |
+| minus_nfr | 0.763 | 0.122 | 96.8 | 6/120 |
+| minus_logical | 0.702 | 0.101 | 103.4 | 2/120 |
+| minus_process | 0.743 | 0.121 | 94.6 | 5/120 |
+| minus_training | 0.738 | 0.121 | 93.6 | 6/120 |
+
+- The run was paused at 35/98 records on 29 Nov 2026 to free the CPU for the test suite.
+  Re-running the same command resumes from the next document.
