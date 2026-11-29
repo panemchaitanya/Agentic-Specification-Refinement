@@ -123,3 +123,12 @@ All 8 docs:
 | minus_logical | 0.798 | 0.102 | 122.5 | 8/232 |
 | minus_process | 0.824 | 0.120 | 111.5 | 15/232 |
 | minus_training | 0.816 | 0.116 | 112.8 | 12/232 |
+
+## Update: + promise-nfr-proj-10 redo (9 docs, 63 records)
+
+- proj-10 rerun on mains power: every arm at recall 1.000, 5/40 batches fell back on the
+  full arm (was 28/40 on battery). 135 findings on the full arm.
+- proj-11 also finished but 7/10 batches fell back: by afternoon the CPU was held at its
+  1.6 GHz base clock and RAM was short (other apps open), so most Ollama calls hit the
+  120 s timeout. Its records were set aside. The rest of the run (proj-11 to proj-15) uses
+  `REQHQ_OLLAMA_TIMEOUT=300` so slow answers still count instead of falling back.
