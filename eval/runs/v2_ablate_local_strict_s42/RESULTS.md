@@ -132,3 +132,9 @@ All 8 docs:
   1.6 GHz base clock and RAM was short (other apps open), so most Ollama calls hit the
   120 s timeout. Its records were set aside. The rest of the run (proj-11 to proj-15) uses
   `REQHQ_OLLAMA_TIMEOUT=300` so slow answers still count instead of falling back.
+
+## Update: + proj-11 redo and proj-12 (11 docs, 77 records)
+
+- proj-11 redo with the 300 s timeout: 0/10 batches fell back (was 7/10), 41 findings
+  (was 24), every arm at recall 1.000. The earlier B3 0.500 came from the fallback.
+- proj-12: 0/15 fallbacks, every arm at recall 1.000 (about 29 min).
