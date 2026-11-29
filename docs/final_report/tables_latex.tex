@@ -1,0 +1,154 @@
+% ==============================================================================
+% ReqHQ v2 Final Research Report -- Publication-Ready LaTeX Tables
+% Team ReqHQ (req-hq): Panem Chaitanya Pavan Kumar (2025204023),
+%                      Anjali Yadav (2025204015),
+%                      Anshul Agrawal (2025901015)
+% Course: CS6.403 Autonomous Software Engineering, IIIT Hyderabad (Monsoon 2026)
+% Source of Truth: docs/final_report/EVIDENCE_LEDGER.json (STRICT DEV-SPLIT ONLY)
+% Audited Live Study: eval_live_v6_full (137 records) + eval_live_v6_ablate (98)
+%                     + eval_cleaner_trial (15 PURE dev SRS docs)
+%
+% Preamble requirements:
+%   \usepackage{booktabs}
+%   \usepackage{array}
+% ==============================================================================
+
+% ------------------------------------------------------------------------------
+% Table 1: Master Hypothesis Verdict Matrix (v1 Registered Report & v2 Live v6)
+% ------------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{Master Hypothesis Verdict Matrix spanning Registered Report v1 (H1--H3) and the audited \texttt{reqhq} v2 \texttt{VERIFIED\_LIVE} study (\texttt{eval\_live\_v6\_full}, 137 records, 0 errors; \texttt{eval\_live\_v6\_ablate}, 98 records). All runs strictly obey the dev-split-only protocol (\texttt{data/frozen/*/test/} untouched).}
+\label{tab:master-hypotheses}
+\small
+\begin{tabular}{@{}p{2.3cm}p{4.6cm}p{2.7cm}p{5.8cm}@{}}
+\toprule
+\textbf{Hypothesis} & \textbf{Plain-English Claim / Scope} & \textbf{Final Verdict (\texttt{VERIFIED\_LIVE})} & \textbf{Key Statistics \& Honest Caveats} \\
+\midrule
+\textbf{v1 H1} \newline \textit{(Registered)} & Pipeline without human (\texttt{B3}) beats single LLM (\texttt{B1}) on NFR recall ($\Delta P \ge -0.03$) & \textbf{REFUTED / NEGATIVE} & v1 bounded pilot ($n=3$, \texttt{audited=false}): \texttt{B3} $R=0.1857, P=0.1690$ vs.\ \texttt{B1} $R=0.4886, P=0.6884$. Confirmed in v2 \texttt{b3\_no\_human} ($0.00\%$ vs.\ $94.29\%$ recall, $-94.29$\,pp). \\
+\addlinespace[4pt]
+\textbf{v1 H2} \newline \textit{(Registered)} & Local SLM critics match cloud LLM critics within $0.05$ F1 at lower cost \& latency & \textbf{EVOLVED $\rightarrow$ v2 H2} & Stage 3 DistilBERT GPU sweep peaked at $0.782$ macro-F1 (unseeded variance $0.6489$--$0.782$); parallel SLMs thrashed 2\,GB VRAM; redesigned to sequential \texttt{qwen3:4b}. \\
+\addlinespace[4pt]
+\textbf{v1 H3} \newline \textit{(Registered)} & Targeted Q\&A hits $\ge 95\%$ completeness of ask-everything (\texttt{B4}) with $\ge 50\%$ fewer questions & \textbf{EVOLVED $\rightarrow$ v2 H1} & Unscored in v1 (500 RPD quota halt at 43/61 docs). In v2, question reduction exceeded target ($-57.52\%$, $p=0.00415$); unranked 5-critic ceiling reached $94.29\%$, converged recall $67.06\%$. \\
+\midrule
+\textbf{v2 H1} \newline \textit{(L1 Elicitation)} & Iterative delta Q\&A beats single-pass recall with fewer questions than exhaustive \texttt{B4} & \textbf{SUPPORTED} \newline ($n=14$, 0 cloud) & Recall $67.06\%$ vs.\ $12.68\%$ ($+54.38$\,pp, Wilcoxon $p=0.00122$, CI $[0.351, 0.720]$); Qs $15.93$ vs.\ $37.50$ ($-57.52\%$, $p=0.00415$, CI $[-35.71, -9.50]$). Cooperative simulated oracle caveat. \\
+\addlinespace[4pt]
+\textbf{v2 H2} \newline \textit{(L4 Local-First)} & Local-first F1 within $0.05$ of all-cloud AND $\ge 80\%$ cloud request \& token reduction & \textbf{SUPPORTED} \newline (75.6\,MB RAM) & F1 $0.2196$ vs.\ $0.2196$ ($\Delta=0.0000$, $p=1.0$); cloud reqs $81/1{,}190$ ($-93.19\%$); tokens $164{,}522/968{,}208$ ($-83.01\%$); $84.30\%$ local steps. 49 uncached HTTP calls logged; 20 L3 hits replayed \texttt{PromptCache}. \\
+\addlinespace[4pt]
+\textbf{v2 H3} \newline \textit{(L2 Alloy + Triage)} & Alloy 6.2 catches more contradictions than LLM-only; socio-tech routing beats software-only ADR rubric & \textbf{SUPPORTED} \newline ($n=48$, 8 domains) & Route acc $100\%$ ($\kappa=1.00$); Alloy $48/48$ vs.\ LLM-only $24/48$ ($0/24$ one-liners, McNemar $p=1.19\times 10^{-7}$); ADR rubric $1.000$ vs.\ $0.250$ ($p=4.44\times 10^{-12}$); 0 Alloy errors. \\
+\addlinespace[4pt]
+\textbf{v2 H4} \newline \textit{(L3 Code-Gen)} & Cond C strictly beats BOTH Cond A and Cond B on Pass@1, PBT pass rate, and mutation score & \textbf{REFUTED} \newline ($n=72$, 24 pairs) & Cond C Pass@1 $24/24$ vs.\ A $0/24$ ($p=1.19\times 10^{-7}$) \& B $24/24$ ($p=1.0$, ceiling); C $0/24$ stalls vs.\ B $8/24$ \& A $21$; mut $0.6751$ vs.\ B $0.6295$; Pareto \#1 ($0.8917$). Refuted by B ceiling + A self-test inflation ($0.7572$). \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ------------------------------------------------------------------------------
+% Table 2: End-to-End Layers 1-4 Summary & Resource Telemetry (eval_live_v6_full)
+% ------------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{End-to-end Layers 1--4 execution and hardware telemetry for \texttt{eval\_live\_v6\_full} (\texttt{VERIFIED\_LIVE}, run ID \texttt{eval-live-s42-2c6d69c92e53}, seed 42, 137 records, 0 taxonomy errors) on \texttt{TIER\_0} Windows 11 hardware (AMD Radeon 660M 2.0\,GB VRAM, 13.35\,GB RAM, 12 cores). Peak RAM is 75.6\,MB (75.645\,MB); peak VRAM is 1.33\,GB (1,331.2\,MB).}
+\label{tab:layers-telemetry}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Pipeline Stage} & \textbf{Records} & \textbf{Total Steps} & \textbf{Local-Only (\%)} & \textbf{Cloud Reqs / Base (\% Red.)} & \textbf{Cloud Tokens / Base (\% Red.)} & \textbf{Wall Clock (s)} & \textbf{Errors} \\
+\midrule
+\texttt{layer1\_elicitation} & 14 & 223 & 223 (100.0\%) & 0 / 446 (100.00\%) & 0 / 276,520 (100.00\%) & 870.44 & 0 \\
+\texttt{layer2\_cross\_domain} & 48 & 96 & 84 (87.5\%) & 12 / 96 (87.50\%) & 8,400 / 67,200 (87.50\%) & 2,780.08 & 0 \\
+\texttt{layer3\_coding\_guardrails} & 72 & 216 & 144 (66.7\%) & 69 / 648 (89.35\%) & 156,122 / 624,488 (75.00\%) & 8,235.78 & 0 \\
+\midrule
+\textbf{Aggregate (Layers 1--4)} & \textbf{137}\textsuperscript{*} & \textbf{535} & \textbf{451 (84.30\%)} & \textbf{81 / 1,190 (93.19\%)} & \textbf{164,522 / 968,208 (83.01\%)} & \textbf{11,886.30} & \textbf{0} \\
+\bottomrule
+\multicolumn{8}{@{}p{15.8cm}@{}}{\footnotesize \textsuperscript{*}Total includes 3 Layer 4 stage telemetry rows ($14 + 48 + 72 + 3 = 137$). Uncached SQLite \texttt{quota\_ledger.db} recorded 49 live cloud HTTP calls (45 Gemini \texttt{gemini-3.1-flash-lite} + 4 Groq \texttt{openai/gpt-oss-20b}, 100,551 tokens, 0 cooldowns); 20 of 69 attributed Layer 3 cloud completions replayed deterministic \texttt{r2} hits from \texttt{PromptCache}.}
+\end{tabular}
+\end{table*}
+
+% ------------------------------------------------------------------------------
+% Table 3: Layer 3 Coding Conditions A / B / C Breakdown (eval_live_v6_full)
+% ------------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{Layer 3 downstream greenfield coding performance across Conditions A (\texttt{raw\_prd}), B (\texttt{single\_pass\_nl\_spec}), and C (\texttt{reqhq\_full\_bundle}) in \texttt{eval\_live\_v6\_full} (12 coding tasks $\times$ 3 conditions $\times$ 2 replicates = 72 trials, 24 paired comparisons per pair).}
+\label{tab:layer3-cond-abc}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Condition} & \textbf{Hidden Pass@1} & \textbf{PBT Pass} & \textbf{AST Mut.} & \textbf{Stalls (Trials)} & \textbf{Alloy \& Lock} & \textbf{Mean Latency} & \textbf{Pareto Quality} \\
+\midrule
+Cond A (\texttt{raw\_prd}) & 0/24 (0.0\%) & 1.000\textsuperscript{\dag} & 0.7572\textsuperscript{\dag} & 21 (20/24) & 0/24 & 90.96\,s & 0.5857 (dom.) \\
+Cond B (\texttt{single\_pass\_nl\_spec}) & 24/24 (100.0\%) & 1.000 & 0.6295 & 8 (8/24) & 0/24 & 125.62\,s & 0.8765 (front.) \\
+\textbf{Cond C (\texttt{reqhq\_full\_bundle})} & \textbf{24/24 (100.0\%)} & \textbf{1.000}\textsuperscript{\ddag} & \textbf{0.6751} & \textbf{0 (0/24)} & \textbf{24/24} & 126.58\,s & \textbf{0.8917 (\#1)} \\
+\bottomrule
+\multicolumn{8}{@{}p{15.8cm}@{}}{\footnotesize \textsuperscript{\dag}Cond A PBT pass rate and AST mutation score are measured against agent self-written unit tests despite 0\% hidden acceptance Pass@1 (``Self-Test Illusion of Correctness''). \textsuperscript{\ddag}Cond C executes tamper-locked Hypothesis PBT suites verified via \texttt{pbt\_lock.sha256} plus non-vacuous Alloy 6.2 specifications.}
+\end{tabular}
+\end{table*}
+
+% ------------------------------------------------------------------------------
+% Table 4: Live Proposal B3 & Leave-One-Critic-Out Ablation Study
+% ------------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{Live Proposal \texttt{B3} (no-human) and leave-one-critic-out ablation study (\texttt{eval\_live\_v6\_ablate}, 98/98 live records across 14 dev projects $\times$ 7 arms, 100\% local Ollama \texttt{qwen3:4b}, 0 cloud requests, 0 cloud tokens, seed 42).}
+\label{tab:b3-ablations}
+\small
+\begin{tabular}{@{}lcrrrrrp{4.3cm}@{}}
+\toprule
+\textbf{Ablation Arm} & \textbf{Critics} & \textbf{Mean Findings (Blk/Maj)} & \textbf{Mean Qs} & \textbf{Gap Recall} & \textbf{$\Delta$ Recall} & \textbf{Raw F1} & \textbf{Unique Recall Drops Observed} \\
+\midrule
+\textbf{\texttt{full\_5\_critics}} & 5 & 117.43 (98.64) & 117.43 & \textbf{94.29\%} & 0.00\,pp & 0.0806 & 11/14 projects hit 100\% recall \\
+\textbf{\texttt{b3\_no\_human}} (Prop.\ B3) & 5 & 117.43 (98.64) & \textbf{0.00} & \textbf{0.00\%} & \textbf{$-94.29$\,pp} & 0.0000 & Zero gap recovery on all 14/14 docs \\
+\texttt{minus\_logical} & 4 & 97.21 (84.14) & 97.21 & 91.55\% & \textbf{$-2.74$\,pp} & 0.0908 & \texttt{proj-02} ($-8.33$), \texttt{proj-14} ($-20.0$), \texttt{dii} ($-10.0$) \\
+\texttt{minus\_functional} & 4 & 93.43 (82.29) & 93.43 & 93.10\% & \textbf{$-1.19$\,pp} & 0.1042 & \texttt{proj-13} ($-16.67$\,pp) \\
+\texttt{minus\_process} & 4 & 92.43 (73.93) & 92.43 & 93.10\% & \textbf{$-1.19$\,pp} & 0.0984 & \texttt{proj-13} ($-16.67$\,pp) \\
+\texttt{minus\_nfr} & 4 & 94.36 (80.14) & 94.36 & 94.29\% & 0.00\,pp & 0.0993 & Trims $-23.07$ findings/doc; raises F1 \\
+\texttt{minus\_training} & 4 & 92.29 (74.07) & 92.29 & 94.29\% & 0.00\,pp & 0.1009 & Trims $-25.14$ findings/doc; raises F1 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ------------------------------------------------------------------------------
+% Table 5: Pre-LLM Deterministic Cleaner v2 & Semantic Chunking Trial
+% ------------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{Pre-LLM Deterministic Cleaner v2 and TF-IDF Semantic Chunking trial (\texttt{eval\_cleaner\_trial}, $n=15$ size-stratified PURE \texttt{dev} SRS documents spanning 10.7\,KB to 456.9\,KB; \texttt{protect\_normative\_lines=True}).}
+\label{tab:smart-ingestion}
+\small
+\begin{tabular}{@{}lrrrp{4.6cm}@{}}
+\toprule
+\textbf{Metric ($n=15$ PURE Dev SRS Docs)} & \textbf{Raw Input} & \textbf{After Cleaner v2} & \textbf{After Semantic Triage} & \textbf{Net Engineering Impact} \\
+\midrule
+Characters sent to LLM & 1,649,072 & 924,219 ($-43.96\%$) & \textbf{824,945} & \textbf{$-49.98\%$ combined} (peak \texttt{2003\_-\_pnnl.pdf}: $-64.41\%$) \\
+Skipped zero-LLM chunks / chars & 0 / 0 & 0 / 0 & \textbf{89 / 105,287} & 11.31\% of 930,524 heading-promoted chars (\texttt{GLOSSARY\_ONLY} + \texttt{BACKGROUND\_REFERENCE}) \\
+Prompt-fit chunks & 214 (8K, clipped) & 124 (8K) & \textbf{355 ($\le 3.4$K, 0\% clipped)} & 181,208 est.\ tokens saved by Cleaner v2 alone \\
+Normative lines removed & --- & \textbf{0} & \textbf{0} & \textbf{100.0\% normative preservation} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% ------------------------------------------------------------------------------
+% Table 6: Cross-Domain Layer 2 Verification Across 8 Domains (eval_live_v6_full)
+% ------------------------------------------------------------------------------
+\begin{table*}[t]
+\centering
+\caption{Layer 2 formal Alloy 6.2 verification and socio-technical routing results across all 8 domains in \texttt{eval\_live\_v6\_full} ($n=48$ cases: 24 one-liners + 24 multi-paragraph PRDs). Live Alloy 6.2 caught 48/48 contradictions vs.\ 24/48 for LLM-only review (0/24 on one-liners, 24/24 on multi-paragraph; exact McNemar $p=1.19\times 10^{-7}$).}
+\label{tab:layer2-domains}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Domain (6 Cases Each)} & \textbf{Route Acc.} & \textbf{Cohen's $\kappa$} & \textbf{Alloy Caught} & \textbf{LLM-Only Caught} & \textbf{ADR Rubric} & \textbf{SW-Only Rubric} & \textbf{Wall Clock (s)} \\
+\midrule
+\texttt{aviation\_safety} & 100.0\% & 1.00 & 6/6 & 3/6 & 1.000 & 0.250 & 314.98 \\
+\texttt{cloud\_iam\_security} & 100.0\% & 1.00 & 6/6 & 3/6 & 1.000 & 0.250 & 434.02 \\
+\texttt{ecommerce\_payments} & 100.0\% & 1.00 & 6/6 & 3/6 & 1.000 & 0.250 & 327.84 \\
+\texttt{enterprise\_it\_hr} & 100.0\% & 1.00 & 6/6 & 3/6 & 1.000 & 0.250 & 310.56 \\
+\texttt{fintech\_settlements} & 100.0\% & 1.00 & 6/6 & 3/6 & 1.000 & 0.250 & 360.09 \\
+\texttt{healthcare\_operations} & 100.0\% & 1.00 & 6/6 & 3/6 & 1.000 & 0.250 & 343.01 \\
+\texttt{inventory\_logistics} & 100.0\% & 1.00 & 6/6 & 3/6 & 1.000 & 0.250 & 339.25 \\
+\texttt{telecom\_sla\_ops} & 100.0\% & 1.00 & 6/6 & 3/6 & 1.000 & 0.250 & 350.32 \\
+\midrule
+\textbf{Total / Mean ($n=48$)} & \textbf{100.0\%} & \textbf{1.00} & \textbf{48/48} & \textbf{24/48} & \textbf{1.000} & \textbf{0.250} & \textbf{2,780.08} \\
+\bottomrule
+\end{tabular}
+\end{table*}

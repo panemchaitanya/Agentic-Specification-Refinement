@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Specification Refinement (reqhq) — Team ReqHQ | IIIT Hyderabad</title>
+<style>
+  :root {
+    --navy: #0F172A;
+    --navy-2: #1E293B;
+    --navy-3: #334155;
+    --teal: #0F766E;
+    --teal-bright: #14B8A6;
+    --teal-light: #CCFBF1;
+    --teal-bg: #F0FDFA;
+    --amber: #D97706;
+    --amber-bg: #FFFBEB;
+    --amber-border: #FCD34D;
+    --coral: #DC2626;
+    --coral-bg: #FEF2F2;
+    --coral-border: #FCA5A5;
+    --slate: #475569;
+    --slate-light: #94A3B8;
+    --border: #E2E8F0;
+    --surface: #F8FAFC;
+    --white: #FFFFFF;
+    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #020617;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    color: var(--navy);
+  }
+
+  #deck-viewport {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #slide-stage {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    transform-origin: center center;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface);
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 720px;
+    padding: 40px 56px 46px 56px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateX(24px);
+    transition: opacity 0.28s ease, transform 0.28s ease, visibility 0.28s;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+    z-index: 2;
+  }
+
+  .slide.dark {
+    background: linear-gradient(145deg, #0F172A 0%, #111C35 65%, #0B2532 100%);
+    color: var(--white);
+  }
+
+  .slide.light {
+    background: var(--surface);
+    color: var(--navy);
+  }
+
+  /* Slide Header */
+  .slide-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+  }
+
+  .slide.dark .slide-header {
+    border-bottom-color: rgba(148, 163, 184, 0.22);
+  }
+
+  .slide-title {
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: var(--navy);
+  }
+
+  .slide.dark .slide-title {
+    color: var(--white);
+  }
+
+  .slide-tag {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--teal-bg);
+    border: 1px solid #99F6E4;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+  }
+
+  .slide.dark .slide-tag {
+    color: #5EEAD4;
+    background: rgba(20, 184, 166, 0.14);
+    border-color: rgba(94, 234, 212, 0.35);
+  }
+
+  /* Slide 1 Specific */
+  .title-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 0.85fr;
+    gap: 40px;
+    align-items: center;
+    height: 100%;
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: #5EEAD4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+
+  .hero-h1 {
+    font-size: 56px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: var(--white);
+    margin-bottom: 20px;
+  }
+
+  .hero-h1 span {
+    color: #2DD4BF;
+    font-family: var(--font-mono);
+    font-weight: 700;
+  }
+
+  .hero-sub {
+    font-size: 23px;
+    line-height: 1.4;
+    color: #CBD5E1;
+    margin-bottom: 42px;
+    max-width: 680px;
+  }
+
+  .team-box {
+    border-top: 1px solid rgba(148, 163, 184, 0.28);
+    padding-top: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .team-label {
+    font-size: 18px;
+    font-weight: 700;
+    color: #94A3B8;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .team-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 26px;
+    font-size: 19px;
+    color: #F8FAFC;
+    font-weight: 600;
+  }
+
+  .team-members code {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    color: #5EEAD4;
+    background: rgba(20, 184, 166, 0.14);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-left: 6px;
+  }
+
+  /* Visual Card Containers */
+  .viz-panel {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .bullet-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  .bullet-chip {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-left: 5px solid var(--teal);
+    border-radius: 10px;
+    padding: 14px 18px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+
+  .bullet-chip.amber { border-left-color: var(--amber); }
+  .bullet-chip.navy { border-left-color: var(--navy); }
+  .bullet-chip.coral { border-left-color: var(--coral); }
+
+  /* Slide 4 Four-Pillar Grid */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 20px;
+    flex: 1;
+  }
+
+  .pillar-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .pillar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .pillar-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--navy);
+  }
+
+  .pillar-items {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--slate);
+    line-height: 1.45;
+  }
+
+  .pillar-items strong {
+    color: var(--navy);
+  }
+
+  /* Hero KPI Strip (Slide 5) */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-top: 4px solid var(--teal);
+    border-radius: 12px;
+    padding: 12px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .kpi-card.navy { border-top-color: var(--navy); }
+  .kpi-card.amber { border-top-color: var(--amber); }
+
+  .kpi-val {
+    font-family: var(--font-mono);
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.1;
+  }
+
+  .kpi-val.teal { color: var(--teal); }
+
+  .kpi-lbl {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--slate);
+  }
+
+  .charts-2col {
+    display: grid;
+    grid-template-columns: 1.12fr 0.98fr;
+    gap: 18px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Slide 6 Layout */
+  .slide6-grid {
+    display: grid;
+    grid-template-columns: 1.65fr 0.85fr;
+    gap: 20px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .callout-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    justify-content: space-between;
+  }
+
+  .compact-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 18px;
+    background: var(--white);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+  }
+
+  .compact-table th {
+    background: var(--navy);
+    color: var(--white);
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .compact-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+
+  .compact-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .mono { font-family: var(--font-mono); }
+
+  /* Slide 7 Verdict Scoreboard */
+  .verdict-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .verdict-table th {
+    background: var(--navy);
+    color: var(--white);
+    padding: 13px 18px;
+    text-align: left;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .verdict-table td {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border);
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--navy);
+    vertical-align: middle;
+  }
+
+  .verdict-table tr:last-child td { border-bottom: none; }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 800;
+    padding: 5px 14px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+  }
+
+  .pill-pass {
+    background: var(--teal-light);
+    color: var(--teal);
+    border: 1px solid #5EEAD4;
+  }
+
+  .pill-refuted {
+    background: var(--coral-bg);
+    color: var(--coral);
+    border: 1px solid var(--coral-border);
+  }
+
+  .limits-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .limit-card {
+    background: var(--amber-bg);
+    border: 1.5px solid var(--amber-border);
+    border-radius: 10px;
+    padding: 13px 16px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #92400E;
+    text-align: center;
+  }
+
+  /* Slide 8 Closing Dark */
+  .takeaway-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin: 18px 0 26px 0;
+    flex: 1;
+    align-items: stretch;
+  }
+
+  .takeaway-card {
+    background: rgba(30, 41, 59, 0.85);
+    border: 1.5px solid rgba(94, 234, 212, 0.25);
+    border-radius: 16px;
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .takeaway-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #5EEAD4;
+    margin: 14px 0 8px 0;
+  }
+
+  .takeaway-metric {
+    font-size: 21px;
+    font-weight: 600;
+    color: #F8FAFC;
+    line-height: 1.4;
+  }
+
+  .closing-bar {
+    background: rgba(15, 118, 110, 0.18);
+    border: 1.5px solid rgba(94, 234, 212, 0.35);
+    border-radius: 14px;
+    padding: 20px 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .repo-block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .repo-url {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: #5EEAD4;
+    font-weight: 700;
+  }
+
+  .bundle-sha {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    color: #CBD5E1;
+  }
+
+  .qa-cta {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--white);
+    background: var(--teal);
+    padding: 12px 26px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+
+  /* Navigation HUD */
+  #hud {
+    position: fixed;
+    bottom: 18px;
+    right: 22px;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    border-radius: 999px;
+    padding: 6px 12px;
+    color: #F8FAFC;
+    font-family: var(--font-mono);
+    font-size: 14px;
+  }
+
+  #hud button {
+    background: transparent;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    color: #F8FAFC;
+    border-radius: 999px;
+    padding: 4px 10px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  #hud button:hover {
+    background: var(--teal);
+    border-color: var(--teal-bright);
+  }
+
+  #slide-counter {
+    min-width: 48px;
+    text-align: center;
+    font-weight: 700;
+    color: #5EEAD4;
+  }
+
+  #progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background: var(--teal-bright);
+    transition: width 0.28s ease;
+    z-index: 20;
+  }
+
+  svg { display: block; width: 100%; height: auto; }
+
+  /* Print / 1-Click PDF Export */
+  @page {
+    size: 1280px 720px;
+    margin: 0;
+  }
+
+  @media print {
+    html, body {
+      width: 1280px;
+      height: auto;
+      overflow: visible !important;
+      background: #FFFFFF !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    #deck-viewport {
+      display: block !important;
+      width: 1280px !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
+    #slide-stage {
+      width: 1280px !important;
+      height: auto !important;
+      transform: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      overflow: visible !important;
+    }
+
+    .slide {
+      position: relative !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      transform: none !important;
+      page-break-after: always;
+      break-after: page;
+      width: 1280px !important;
+      height: 720px !important;
+    }
+
+    .slide:last-of-type {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    #hud, #progress-bar {
+      display: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="deck-viewport">
+  <main id="slide-stage" aria-label="Team ReqHQ Final Presentation">
+
+    <!-- ==================== SLIDE 1: TITLE (15s, DARK) ==================== -->
+    <section class="slide dark active" id="slide-1" data-slide="1">
+      <div class="title-grid">
+        <div>
+          <div class="eyebrow">CS6.403 Autonomous Software Engineering &bull; IIIT Hyderabad</div>
+          <h1 class="hero-h1">Agentic Specification Refinement <span>(reqhq)</span></h1>
+          <p class="hero-sub">Local-first requirements refinement with Alloy 6.2 formal verification &amp; locked PBT guardrails.</p>
+          <div class="team-box">
+            <div class="team-label">Team ReqHQ &bull; Monsoon 2026</div>
+            <div class="team-members">
+              <span>Panem Chaitanya Pavan Kumar<code>2025204023</code></span>
+              <span>Anjali Yadav<code>2025204015</code></span>
+              <span>Anshul Agrawal<code>2025901015</code></span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 440" role="img" aria-label="ReqHQ verified pillars overview">
+            <defs>
+              <linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#14B8A6"/>
+                <stop offset="100%" stop-color="#0F766E"/>
+              </linearGradient>
+            </defs>
+            <rect x="10" y="14" width="360" height="412" rx="20" fill="#1E293B" fill-opacity="0.72" stroke="#334155" stroke-width="2"/>
+            <text x="190" y="54" text-anchor="middle" fill="#94A3B8" font-size="14" font-weight="700" font-family="monospace" letter-spacing="2">VERIFIED LIVE PIPELINE</text>
+
+            <rect x="34" y="76" width="312" height="74" rx="12" fill="#0F172A" stroke="#14B8A6" stroke-width="2"/>
+            <circle cx="72" cy="113" r="20" fill="url(#g-teal)"/>
+            <text x="72" y="119" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="monospace">01</text>
+            <text x="108" y="106" fill="#5EEAD4" font-size="18" font-weight="800">Local-First Elicitation</text>
+            <text x="108" y="132" fill="#CBD5E1" font-size="15" font-family="monospace">-93.2% Cloud Reqs | 75.6 MB RAM</text>
+
+            <line x1="190" y1="150" x2="190" y2="176" stroke="#5EEAD4" stroke-width="2.5" stroke-dasharray="4 3"/>
+
+            <rect x="34" y="176" width="312" height="74" rx="12" fill="#0F172A" stroke="#14B8A6" stroke-width="2"/>
+            <circle cx="72" cy="213" r="20" fill="url(#g-teal)"/>
+            <text x="72" y="219" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="monospace">02</text>
+            <text x="108" y="206" fill="#5EEAD4" font-size="18" font-weight="800">Alloy 6.2 + Routing</text>
+            <text x="108" y="232" fill="#CBD5E1" font-size="15" font-family="monospace">48/48 Bugs | 100% Route Acc</text>
+
+            <line x1="190" y1="250" x2="190" y2="276" stroke="#5EEAD4" stroke-width="2.5" stroke-dasharray="4 3"/>
+
+            <rect x="34" y="276" width="312" height="74" rx="12" fill="#0F172A" stroke="#14B8A6" stroke-width="2"/>
+            <circle cx="72" cy="313" r="20" fill="url(#g-teal)"/>
+            <text x="72" y="319" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800" font-family="monospace">03</text>
+            <text x="108" y="306" fill="#5EEAD4" font-size="18" font-weight="800">Locked PBT Guardrails</text>
+            <text x="108" y="332" fill="#CBD5E1" font-size="15" font-family="monospace">24/24 Pass@1 | 0/24 Stalls</text>
+
+            <rect x="58" y="370" width="264" height="36" rx="18" fill="#0F766E"/>
+            <text x="190" y="393" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800" font-family="monospace">137 LIVE RECORDS | 0 ERRORS</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 2: PROBLEM & PIVOT (35s, LIGHT) ==================== -->
+    <section class="slide light" id="slide-2" data-slide="2">
+      <div class="slide-header">
+        <h2 class="slide-title">The Problem &amp; Pivot: v1 &rarr; reqhq v2</h2>
+        <span class="slide-tag">MOTIVATION</span>
+      </div>
+
+      <div class="viz-panel" style="flex: 1;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 390" role="img" aria-label="Why single-pass LLMs and v1 failed">
+          <!-- Panel 1: Single-Pass Blind Spots -->
+          <rect x="0" y="10" width="348" height="370" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="0" y="10" width="348" height="44" rx="14" fill="#0F172A"/>
+          <rect x="0" y="40" width="348" height="14" fill="#0F172A"/>
+          <text x="174" y="38" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="800">1. Single-Pass LLM Blind Spots</text>
+
+          <rect x="54" y="76" width="240" height="46" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5"/>
+          <text x="174" y="105" text-anchor="middle" fill="#0F172A" font-size="17" font-weight="700">Ambiguous Raw PRD</text>
+
+          <line x1="174" y1="122" x2="174" y2="152" stroke="#475569" stroke-width="2.5"/>
+          <polygon points="168,148 180,148 174,158" fill="#475569"/>
+
+          <rect x="54" y="158" width="240" height="48" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+          <text x="174" y="188" text-anchor="middle" fill="#92400E" font-size="17" font-weight="800">One-Shot LLM Spec</text>
+
+          <line x1="115" y1="206" x2="115" y2="236" stroke="#DC2626" stroke-width="2.5"/>
+          <polygon points="109,232 121,232 115,242" fill="#DC2626"/>
+          <line x1="233" y1="206" x2="233" y2="236" stroke="#DC2626" stroke-width="2.5"/>
+          <polygon points="227,232 239,232 233,242" fill="#DC2626"/>
+
+          <rect x="20" y="244" width="308" height="52" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+          <text x="174" y="267" text-anchor="middle" fill="#DC2626" font-size="16" font-weight="800">Silent Guesses &amp; Missed Gaps</text>
+          <text x="174" y="287" text-anchor="middle" fill="#7F1D1D" font-size="14" font-family="monospace">12.7% L1 recall | 0% Cond A Pass@1</text>
+
+          <rect x="20" y="308" width="308" height="52" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+          <text x="174" y="331" text-anchor="middle" fill="#DC2626" font-size="16" font-weight="800">Software-Only Bias</text>
+          <text x="174" y="351" text-anchor="middle" fill="#7F1D1D" font-size="14" font-family="monospace">No Process/Training triage (0.25 ADR)</text>
+
+          <!-- Panel 2: v1 Quota & Truncation Walls -->
+          <rect x="386" y="10" width="348" height="370" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="386" y="10" width="348" height="44" rx="14" fill="#D97706"/>
+          <rect x="386" y="40" width="348" height="14" fill="#D97706"/>
+          <text x="560" y="38" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="800">2. v1 Cloud &amp; Context Walls</text>
+
+          <text x="410" y="92" fill="#0F172A" font-size="16" font-weight="800">500 RPD Free-Tier Quota Wall</text>
+          <rect x="410" y="104" width="300" height="40" rx="8" fill="#E2E8F0"/>
+          <rect x="410" y="104" width="211" height="40" rx="8" fill="#0F766E"/>
+          <rect x="621" y="104" width="89" height="40" rx="8" fill="#DC2626"/>
+          <text x="515" y="130" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800" font-family="monospace">43/61 Done</text>
+          <text x="665" y="130" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800" font-family="monospace">18 Halted</text>
+          <text x="410" y="168" fill="#475569" font-size="15" font-weight="600">Cloud-only v1 paused mid-corpus</text>
+
+          <line x1="410" y1="196" x2="710" y2="196" stroke="#CBD5E1" stroke-width="1.5"/>
+
+          <text x="410" y="232" fill="#0F172A" font-size="16" font-weight="800">120K-Char Prefix Truncation</text>
+          <rect x="410" y="244" width="300" height="40" rx="8" fill="#E2E8F0"/>
+          <rect x="410" y="244" width="211" height="40" rx="8" fill="#475569"/>
+          <rect x="621" y="244" width="89" height="40" rx="8" fill="#D97706"/>
+          <text x="515" y="270" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800" font-family="monospace">43/61 Fit</text>
+          <text x="665" y="270" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800" font-family="monospace">18 Clipped</text>
+          <text x="410" y="308" fill="#475569" font-size="15" font-weight="600">29.5% of PURE dev docs tail-clipped</text>
+
+          <rect x="410" y="328" width="300" height="34" rx="8" fill="#F0FDFA" stroke="#5EEAD4"/>
+          <text x="560" y="350" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800">v2 Cleaner + Chunker &#8594; 0% Truncation</text>
+
+          <!-- Panel 3: v1 Zero-Human Critic Noise -->
+          <rect x="772" y="10" width="348" height="370" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <rect x="772" y="10" width="348" height="44" rx="14" fill="#DC2626"/>
+          <rect x="772" y="40" width="348" height="14" fill="#DC2626"/>
+          <text x="946" y="38" text-anchor="middle" fill="#FFFFFF" font-size="17" font-weight="800">3. v1 Zero-Human Pilot (n=3)</text>
+
+          <line x1="818" y1="286" x2="1086" y2="286" stroke="#94A3B8" stroke-width="2"/>
+          <line x1="818" y1="206" x2="1086" y2="206" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+          <line x1="818" y1="126" x2="1086" y2="126" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+
+          <!-- B1 bar: 0.567 -> height 142 (scale 250px = 1.0) -->
+          <rect x="850" y="144" width="76" height="142" rx="6" fill="#475569"/>
+          <text x="888" y="135" text-anchor="middle" fill="#0F172A" font-size="17" font-weight="800" font-family="monospace">0.567</text>
+          <text x="888" y="308" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">B1 Single</text>
+
+          <!-- B3 bar: 0.171 -> height 43 -->
+          <rect x="976" y="243" width="76" height="43" rx="6" fill="#DC2626"/>
+          <text x="1014" y="234" text-anchor="middle" fill="#DC2626" font-size="17" font-weight="800" font-family="monospace">0.171</text>
+          <text x="1014" y="308" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="700">B3 No-Human</text>
+
+          <rect x="802" y="328" width="288" height="34" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
+          <text x="946" y="350" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="800">Mean F1 Drop: Noise Without Delta Q&amp;A</text>
+        </svg>
+      </div>
+
+      <div class="bullet-strip">
+        <div class="bullet-chip">Local-first routing breaks 500 RPD wall</div>
+        <div class="bullet-chip amber">Smart chunking ends 120K truncation</div>
+        <div class="bullet-chip navy">Human Q&amp;A + Alloy 6.2 + locked PBT</div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: ARCHITECTURE (40s, LIGHT) ==================== -->
+    <section class="slide light" id="slide-3" data-slide="3">
+      <div class="slide-header">
+        <h2 class="slide-title">How reqhq v2 Works: 5-Stage Architecture</h2>
+        <span class="slide-tag">SYSTEM DESIGN</span>
+      </div>
+
+      <div class="viz-panel" style="flex: 1; padding: 14px 18px;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1130 480" role="img" aria-label="Five-stage reqhq v2 local-first architecture">
+          <!-- Stage 1 -->
+          <rect x="0" y="14" width="202" height="278" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+          <rect x="0" y="14" width="202" height="52" rx="14" fill="#0F172A"/>
+          <rect x="0" y="48" width="202" height="18" fill="#0F172A"/>
+          <text x="101" y="46" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">1. Ingest &amp; Clean</text>
+          <rect x="16" y="84" width="170" height="36" rx="8" fill="#F1F5F9"/>
+          <text x="101" y="107" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">PDF Cleaner v2</text>
+          <rect x="16" y="130" width="170" height="36" rx="8" fill="#F1F5F9"/>
+          <text x="101" y="153" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">IEEE-830 Headings</text>
+          <rect x="16" y="176" width="170" height="36" rx="8" fill="#F1F5F9"/>
+          <text x="101" y="199" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Semantic Chunker</text>
+          <rect x="16" y="232" width="170" height="44" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="101" y="252" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800" font-family="monospace">-50% Chars</text>
+          <text x="101" y="269" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">0 Normative Loss</text>
+
+          <!-- Arrow 1->2 -->
+          <line x1="204" y1="152" x2="226" y2="152" stroke="#0F766E" stroke-width="3"/>
+          <polygon points="222,145 232,152 222,159" fill="#0F766E"/>
+
+          <!-- Stage 2 -->
+          <rect x="232" y="14" width="202" height="278" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+          <rect x="232" y="14" width="202" height="52" rx="14" fill="#0F766E"/>
+          <rect x="232" y="48" width="202" height="18" fill="#0F766E"/>
+          <text x="333" y="46" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">2. Critics + Delta</text>
+          <rect x="248" y="84" width="170" height="36" rx="8" fill="#F0FDFA"/>
+          <text x="333" y="107" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">5 Sequential Critics</text>
+          <rect x="248" y="130" width="170" height="36" rx="8" fill="#F0FDFA"/>
+          <text x="333" y="153" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Targeted Delta Q&amp;A</text>
+          <rect x="248" y="176" width="170" height="36" rx="8" fill="#F0FDFA"/>
+          <text x="333" y="199" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Local qwen3:4b</text>
+          <rect x="248" y="232" width="170" height="44" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="333" y="252" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800" font-family="monospace">0 Cloud Calls</text>
+          <text x="333" y="269" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">-57.5% Questions</text>
+
+          <!-- Arrow 2->3 -->
+          <line x1="436" y1="152" x2="458" y2="152" stroke="#0F766E" stroke-width="3"/>
+          <polygon points="454,145 464,152 454,159" fill="#0F766E"/>
+
+          <!-- Stage 3 -->
+          <rect x="464" y="14" width="202" height="278" rx="14" fill="#FFFFFF" stroke="#0F766E" stroke-width="2"/>
+          <rect x="464" y="14" width="202" height="52" rx="14" fill="#0F766E"/>
+          <rect x="464" y="48" width="202" height="18" fill="#0F766E"/>
+          <text x="565" y="46" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">3. Socio-Tech ADRs</text>
+          <rect x="480" y="84" width="170" height="36" rx="8" fill="#F0FDFA"/>
+          <text x="565" y="107" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Software / Process</text>
+          <rect x="480" y="130" width="170" height="36" rx="8" fill="#F0FDFA"/>
+          <text x="565" y="153" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Training / Hybrid</text>
+          <rect x="480" y="176" width="170" height="36" rx="8" fill="#F0FDFA"/>
+          <text x="565" y="199" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Nygard ADR Emit</text>
+          <rect x="480" y="232" width="170" height="44" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="565" y="252" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800" font-family="monospace">100% Route Acc</text>
+          <text x="565" y="269" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">kappa = 1.00</text>
+
+          <!-- Arrow 3->4 -->
+          <line x1="668" y1="152" x2="690" y2="152" stroke="#D97706" stroke-width="3"/>
+          <polygon points="686,145 696,152 686,159" fill="#D97706"/>
+
+          <!-- Stage 4 -->
+          <rect x="696" y="14" width="202" height="278" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="2"/>
+          <rect x="696" y="14" width="202" height="52" rx="14" fill="#D97706"/>
+          <rect x="696" y="48" width="202" height="18" fill="#D97706"/>
+          <text x="797" y="46" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">4. Alloy 6.2 Gate</text>
+          <rect x="712" y="84" width="170" height="36" rx="8" fill="#FFFBEB"/>
+          <text x="797" y="107" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Formal SAT/UNSAT</text>
+          <rect x="712" y="130" width="170" height="36" rx="8" fill="#FFFBEB"/>
+          <text x="797" y="153" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Vacuity Witness</text>
+          <rect x="712" y="176" width="170" height="36" rx="8" fill="#FFFBEB"/>
+          <text x="797" y="199" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Bounded Repair</text>
+          <rect x="712" y="232" width="170" height="44" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+          <text x="797" y="252" text-anchor="middle" fill="#92400E" font-size="15" font-weight="800" font-family="monospace">48/48 Caught</text>
+          <text x="797" y="269" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">0 Alloy Errors</text>
+
+          <!-- Arrow 4->5 -->
+          <line x1="900" y1="152" x2="922" y2="152" stroke="#0F172A" stroke-width="3"/>
+          <polygon points="918,145 928,152 918,159" fill="#0F172A"/>
+
+          <!-- Stage 5 -->
+          <rect x="928" y="14" width="202" height="278" rx="14" fill="#FFFFFF" stroke="#0F172A" stroke-width="2"/>
+          <rect x="928" y="14" width="202" height="52" rx="14" fill="#0F172A"/>
+          <rect x="928" y="48" width="202" height="18" fill="#0F172A"/>
+          <text x="1029" y="46" text-anchor="middle" fill="#FFFFFF" font-size="16" font-weight="800">5. Locked PBT</text>
+          <rect x="944" y="84" width="170" height="36" rx="8" fill="#F1F5F9"/>
+          <text x="1029" y="107" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Pydantic Strict</text>
+          <rect x="944" y="130" width="170" height="36" rx="8" fill="#F1F5F9"/>
+          <text x="1029" y="153" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">Hypothesis Suite</text>
+          <rect x="944" y="176" width="170" height="36" rx="8" fill="#F1F5F9"/>
+          <text x="1029" y="199" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="700">SHA-256 Tamper Lock</text>
+          <rect x="944" y="232" width="170" height="44" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+          <text x="1029" y="252" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800" font-family="monospace">0/24 Stalls</text>
+          <text x="1029" y="269" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">24/24 Verified</text>
+
+          <!-- Compute Bus Underneath -->
+          <rect x="0" y="330" width="694" height="134" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+          <text x="24" y="362" fill="#0F766E" font-size="17" font-weight="800">LOCAL-FIRST COMPUTE PLANE (TIER_0 DEFAULT)</text>
+          <text x="24" y="394" fill="#0F172A" font-size="16" font-weight="700">Ollama qwen3:4b (Q4_K_M, think=False) + phi4-mini fallback</text>
+          <text x="24" y="424" fill="#475569" font-size="15" font-family="monospace">84.3% local-only steps | 75.6 MB Python RAM | 1.33 GB VRAM</text>
+          <text x="24" y="448" fill="#0F766E" font-size="14" font-weight="700">Sequential model execution prevents 2 GB VRAM thrashing</text>
+
+          <!-- Escalation Connector -->
+          <line x1="696" y1="397" x2="778" y2="397" stroke="#D97706" stroke-width="3" stroke-dasharray="6 4"/>
+          <polygon points="774,390 786,397 774,404" fill="#D97706"/>
+          <text x="740" y="382" text-anchor="middle" fill="#92400E" font-size="13" font-weight="800">Escalate</text>
+          <text x="740" y="422" text-anchor="middle" fill="#92400E" font-size="13" font-weight="700">on Audit</text>
+
+          <!-- Cloud Plane -->
+          <rect x="786" y="330" width="344" height="134" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+          <text x="808" y="362" fill="#92400E" font-size="17" font-weight="800">AUDITED CLOUD ESCALATION</text>
+          <text x="808" y="394" fill="#0F172A" font-size="16" font-weight="700">Gemini 3.1 Flash-Lite &#8594; Groq</text>
+          <text x="808" y="424" fill="#475569" font-size="15" font-family="monospace">PromptCache + QuotaLedger</text>
+          <text x="808" y="448" fill="#92400E" font-size="14" font-weight="700">49 Live HTTP Calls | 0 Cooldowns</text>
+        </svg>
+      </div>
+
+      <div style="text-align: center; font-size: 18px; font-weight: 700; color: var(--slate); margin-top: 10px;">
+        Local-first by default &bull; Formal-verified before codegen
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: EXPERIMENTAL SETUP (30s, LIGHT) ==================== -->
+    <section class="slide light" id="slide-4" data-slide="4">
+      <div class="slide-header">
+        <h2 class="slide-title">Experimental Setup</h2>
+        <span class="slide-tag">DEV-ONLY</span>
+      </div>
+
+      <div class="pillar-grid">
+        <!-- Pillar 1: Datasets -->
+        <div class="pillar-card">
+          <div>
+            <div class="pillar-head">
+              <div class="pillar-title">1. Datasets</div>
+            </div>
+            <div class="pillar-items"><strong>14</strong> dev docs, <strong>48</strong> cross-domain, <strong>12</strong> coding</div>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112" role="img" aria-label="Dataset dev versus untouched test split bars">
+            <text x="0" y="18" fill="#0F172A" font-size="14" font-weight="700">PURE (79 docs)</text>
+            <rect x="0" y="25" width="380" height="24" rx="5" fill="#0F766E"/>
+            <rect x="384" y="25" width="136" height="24" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+            <text x="190" y="42" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="monospace">61 Dev (3 Gold)</text>
+            <text x="452" y="42" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="800" font-family="monospace">18 Test UNTOUCHED</text>
+
+            <text x="0" y="74" fill="#0F172A" font-size="14" font-weight="700">PROMISE NFR (15 projects)</text>
+            <rect x="0" y="81" width="366" height="24" rx="5" fill="#0F766E"/>
+            <rect x="370" y="81" width="150" height="24" rx="5" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
+            <text x="183" y="98" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="monospace">11 Dev (437 rows)</text>
+            <text x="445" y="98" text-anchor="middle" fill="#DC2626" font-size="13" font-weight="800" font-family="monospace">4 Test UNTOUCHED</text>
+          </svg>
+        </div>
+
+        <!-- Pillar 2: Arms -->
+        <div class="pillar-card">
+          <div>
+            <div class="pillar-head">
+              <div class="pillar-title">2. Arms</div>
+            </div>
+            <div class="pillar-items"><strong>B1&ndash;B4</strong> ablations (98), <strong>Cond A/B/C</strong> (72)</div>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112" role="img" aria-label="Experimental conditions A, B, and C">
+            <rect x="0" y="10" width="164" height="92" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5"/>
+            <text x="82" y="38" text-anchor="middle" fill="#DC2626" font-size="16" font-weight="800">Cond A</text>
+            <text x="82" y="62" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="700">raw_prd</text>
+            <text x="82" y="86" text-anchor="middle" fill="#7F1D1D" font-size="13" font-family="monospace">Self-tests only</text>
+
+            <rect x="178" y="10" width="164" height="92" rx="10" fill="#FFFBEB" stroke="#FCD34D" stroke-width="1.5"/>
+            <text x="260" y="38" text-anchor="middle" fill="#D97706" font-size="16" font-weight="800">Cond B</text>
+            <text x="260" y="62" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="700">1-Pass NL Spec</text>
+            <text x="260" y="86" text-anchor="middle" fill="#92400E" font-size="13" font-family="monospace">No Alloy / Lock</text>
+
+            <rect x="356" y="10" width="164" height="92" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2"/>
+            <text x="438" y="38" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="800">Cond C</text>
+            <text x="438" y="62" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="700">reqhq Bundle</text>
+            <text x="438" y="86" text-anchor="middle" fill="#0F766E" font-size="13" font-family="monospace">Alloy + Lock PBT</text>
+          </svg>
+        </div>
+
+        <!-- Pillar 3: Oracles -->
+        <div class="pillar-card">
+          <div>
+            <div class="pillar-head">
+              <div class="pillar-title">3. Oracles</div>
+            </div>
+            <div class="pillar-items"><strong>Alloy 6.2</strong>, <strong>Hypothesis</strong>, <strong>AST Mutation</strong>, <strong>Quarantine</strong></div>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112" role="img" aria-label="Four deterministic verification oracles">
+            <rect x="0" y="14" width="122" height="84" rx="10" fill="#0F172A"/>
+            <text x="61" y="48" text-anchor="middle" fill="#5EEAD4" font-size="15" font-weight="800">Alloy 6.2</text>
+            <text x="61" y="74" text-anchor="middle" fill="#CBD5E1" font-size="13" font-family="monospace">Live JAR</text>
+
+            <rect x="132" y="14" width="122" height="84" rx="10" fill="#0F172A"/>
+            <text x="193" y="48" text-anchor="middle" fill="#5EEAD4" font-size="15" font-weight="800">Hypothesis</text>
+            <text x="193" y="74" text-anchor="middle" fill="#CBD5E1" font-size="13" font-family="monospace">SHA-256 Lock</text>
+
+            <rect x="264" y="14" width="122" height="84" rx="10" fill="#0F172A"/>
+            <text x="325" y="48" text-anchor="middle" fill="#5EEAD4" font-size="15" font-weight="800">AST Mutant</text>
+            <text x="325" y="74" text-anchor="middle" fill="#CBD5E1" font-size="13" font-family="monospace">Win Native</text>
+
+            <rect x="396" y="14" width="124" height="84" rx="10" fill="#0F766E"/>
+            <text x="458" y="48" text-anchor="middle" fill="#FFFFFF" font-size="15" font-weight="800">Quarantine</text>
+            <text x="458" y="74" text-anchor="middle" fill="#CCFBF1" font-size="13" font-family="monospace">Fail-Closed</text>
+          </svg>
+        </div>
+
+        <!-- Pillar 4: Hardware -->
+        <div class="pillar-card">
+          <div>
+            <div class="pillar-head">
+              <div class="pillar-title">4. Hardware (TIER_0)</div>
+            </div>
+            <div class="pillar-items"><strong>Win 11</strong>, <strong>AMD 660M 2GB</strong>, <strong>13.35GB RAM</strong>, <strong>qwen3:4b + Gemini/Groq</strong></div>
+          </div>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112" role="img" aria-label="Hardware resource utilization bars">
+            <text x="0" y="20" fill="#0F172A" font-size="14" font-weight="700">GPU VRAM Budget (AMD 660M: 2.0 GB)</text>
+            <rect x="0" y="28" width="520" height="22" rx="5" fill="#E2E8F0"/>
+            <rect x="0" y="28" width="346" height="22" rx="5" fill="#0F766E"/>
+            <text x="173" y="44" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="800" font-family="monospace">1.33 GB Peak (66.5%)</text>
+
+            <text x="0" y="76" fill="#0F172A" font-size="14" font-weight="700">Python RSS vs Host RAM (13.35 GB, 12 Cores)</text>
+            <rect x="0" y="84" width="520" height="22" rx="5" fill="#E2E8F0"/>
+            <rect x="0" y="84" width="24" height="22" rx="5" fill="#14B8A6"/>
+            <text x="38" y="100" fill="#0F766E" font-size="14" font-weight="800" font-family="monospace">75.6 MB Peak RSS (0.57% RAM)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: DATA 1 — L1/L2/L4 (50s, LIGHT) ==================== -->
+    <section class="slide light" id="slide-5" data-slide="5">
+      <div class="slide-header">
+        <h2 class="slide-title">Elicitation, Routing &amp; Local-First Efficiency</h2>
+        <span class="slide-tag">LAYERS 1, 2 &amp; 4</span>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-val teal">p = 0.0012</div>
+          <div class="kpi-lbl">L1 Recall (+54.4 pp)</div>
+        </div>
+        <div class="kpi-card navy">
+          <div class="kpi-val">0</div>
+          <div class="kpi-lbl">L1 Cloud Calls</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val teal">100%</div>
+          <div class="kpi-lbl">Route Acc (&kappa;=1.0)</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-val">75.6 MB</div>
+          <div class="kpi-lbl">Peak Python RAM</div>
+        </div>
+      </div>
+
+      <div class="charts-2col">
+        <!-- Left Chart: L1 + B3 + L2 -->
+        <div class="viz-panel">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 415" role="img" aria-label="Grouped bar chart for L1 recall, B3 ablation, and L2 Alloy detection">
+            <text x="12" y="24" fill="#0F172A" font-size="18" font-weight="800">Gap Recall &amp; Contradiction Detection (%)</text>
+
+            <!-- Gridlines: y=335 (0%) to y=75 (100%), height=260px -->
+            <line x1="56" y1="335" x2="584" y2="335" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="56" y1="270" x2="584" y2="270" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="56" y1="205" x2="584" y2="205" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="56" y1="140" x2="584" y2="140" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="56" y1="75" x2="584" y2="75" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+
+            <text x="48" y="340" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">0%</text>
+            <text x="48" y="275" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">25%</text>
+            <text x="48" y="210" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">50%</text>
+            <text x="48" y="145" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">75%</text>
+            <text x="48" y="80" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">100%</text>
+
+            <!-- Group 1: L1 Recall (n=14) -->
+            <rect x="82" y="302" width="58" height="33" rx="5" fill="#94A3B8"/>
+            <text x="111" y="294" text-anchor="middle" fill="#475569" font-size="15" font-weight="800" font-family="monospace">12.7%</text>
+
+            <rect x="148" y="161" width="58" height="174" rx="5" fill="#0F766E"/>
+            <text x="177" y="152" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="800" font-family="monospace">67.1%</text>
+            <rect x="92" y="96" width="108" height="24" rx="6" fill="#F0FDFA" stroke="#5EEAD4"/>
+            <text x="146" y="113" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="800">-57.5% Qs</text>
+
+            <text x="144" y="358" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="800">L1 Recall (n=14)</text>
+            <text x="144" y="376" text-anchor="middle" fill="#475569" font-size="13">1-Pass vs Delta</text>
+
+            <!-- Group 2: B3 Ablation (n=14) -->
+            <rect x="262" y="331" width="58" height="4" rx="2" fill="#DC2626"/>
+            <text x="291" y="322" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="800" font-family="monospace">0.0%</text>
+
+            <rect x="328" y="90" width="58" height="245" rx="5" fill="#0F766E"/>
+            <text x="357" y="81" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="800" font-family="monospace">94.3%</text>
+
+            <text x="324" y="358" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="800">B3 Ablation (n=14)</text>
+            <text x="324" y="376" text-anchor="middle" fill="#475569" font-size="13">No-Human vs 5 Critics</text>
+
+            <!-- Group 3: L2 Alloy (n=48) -->
+            <rect x="442" y="205" width="58" height="130" rx="5" fill="#D97706"/>
+            <text x="471" y="196" text-anchor="middle" fill="#92400E" font-size="15" font-weight="800" font-family="monospace">24/48</text>
+
+            <rect x="508" y="75" width="58" height="260" rx="5" fill="#0F766E"/>
+            <text x="537" y="66" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="800" font-family="monospace">48/48</text>
+            <rect x="410" y="146" width="92" height="24" rx="6" fill="#F0FDFA" stroke="#5EEAD4"/>
+            <text x="456" y="162" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="800" font-family="monospace">p=1.19e-7</text>
+
+            <text x="504" y="358" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="800">L2 Alloy (n=48)</text>
+            <text x="504" y="376" text-anchor="middle" fill="#475569" font-size="13">LLM-Only vs Alloy 6.2</text>
+
+            <!-- Legend -->
+            <rect x="64" y="394" width="14" height="14" rx="3" fill="#0F766E"/>
+            <text x="84" y="406" fill="#0F172A" font-size="14" font-weight="700">reqhq v2</text>
+            <rect x="176" y="394" width="14" height="14" rx="3" fill="#94A3B8"/>
+            <text x="196" y="406" fill="#0F172A" font-size="14" font-weight="700">Single-Pass</text>
+            <rect x="308" y="394" width="14" height="14" rx="3" fill="#DC2626"/>
+            <text x="328" y="406" fill="#0F172A" font-size="14" font-weight="700">B3 No-Human</text>
+            <rect x="454" y="394" width="14" height="14" rx="3" fill="#D97706"/>
+            <text x="474" y="406" fill="#0F172A" font-size="14" font-weight="700">LLM-Only</text>
+          </svg>
+        </div>
+
+        <!-- Right Chart: L4 Cloud Reduction & Pareto -->
+        <div class="viz-panel">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 415" role="img" aria-label="Layer 4 local-first cloud request and token reduction bars">
+            <text x="12" y="24" fill="#0F172A" font-size="18" font-weight="800">Layer 4 Cloud Savings vs All-Cloud</text>
+
+            <!-- 80% H2 Gate line: bar starts x=16, width=410 -> 80% is x=16 + 328 = 344 -->
+            <line x1="344" y1="60" x2="344" y2="294" stroke="#D97706" stroke-width="2.5" stroke-dasharray="6 4"/>
+            <rect x="292" y="36" width="104" height="24" rx="6" fill="#FFFBEB" stroke="#FCD34D"/>
+            <text x="344" y="52" text-anchor="middle" fill="#92400E" font-size="13" font-weight="800">80% H2 Gate</text>
+
+            <!-- Bar 1: Cloud Request Reduction 93.2% -->
+            <text x="16" y="88" fill="#0F172A" font-size="16" font-weight="800">Cloud Request Reduction</text>
+            <text x="426" y="88" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">81 / 1,190 reqs</text>
+            <rect x="16" y="98" width="410" height="36" rx="8" fill="#E2E8F0"/>
+            <rect x="16" y="98" width="382" height="36" rx="8" fill="#0F766E"/>
+            <text x="438" y="123" fill="#0F766E" font-size="22" font-weight="800" font-family="monospace">93.2%</text>
+
+            <!-- Bar 2: Cloud Token Reduction 83.0% -->
+            <text x="16" y="168" fill="#0F172A" font-size="16" font-weight="800">Cloud Token Reduction</text>
+            <text x="426" y="168" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">164.5K / 968.2K tok</text>
+            <rect x="16" y="178" width="410" height="36" rx="8" fill="#E2E8F0"/>
+            <rect x="16" y="178" width="340" height="36" rx="8" fill="#14B8A6"/>
+            <text x="438" y="203" fill="#0F766E" font-size="22" font-weight="800" font-family="monospace">83.0%</text>
+
+            <!-- Bar 3: Local-Only Steps 84.3% -->
+            <text x="16" y="248" fill="#0F172A" font-size="16" font-weight="800">Local-Only Pipeline Steps</text>
+            <text x="426" y="248" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">451 / 535 steps</text>
+            <rect x="16" y="258" width="410" height="36" rx="8" fill="#E2E8F0"/>
+            <rect x="16" y="258" width="346" height="36" rx="8" fill="#0F172A"/>
+            <text x="438" y="283" fill="#0F172A" font-size="22" font-weight="800" font-family="monospace">84.3%</text>
+
+            <!-- Pareto & Quota Highlight Cards inside SVG -->
+            <rect x="16" y="318" width="242" height="84" rx="12" fill="#F0FDFA" stroke="#5EEAD4" stroke-width="1.5"/>
+            <text x="137" y="348" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="800">Pareto Frontier #1</text>
+            <text x="137" y="374" text-anchor="middle" fill="#0F172A" font-size="15" font-family="monospace">0.000 F1 Parity Drop</text>
+            <text x="137" y="394" text-anchor="middle" fill="#475569" font-size="13">Cond C Quality: 0.892</text>
+
+            <rect x="272" y="318" width="242" height="84" rx="12" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+            <text x="393" y="348" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">Live Quota Ledger</text>
+            <text x="393" y="374" text-anchor="middle" fill="#0F766E" font-size="15" font-family="monospace">49 Uncached HTTP</text>
+            <text x="393" y="394" text-anchor="middle" fill="#475569" font-size="13">45 Gemini + 4 Groq | 0 Err</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: DATA 2 — LAYER 3 CODEGEN (50s, LIGHT) ==================== -->
+    <section class="slide light" id="slide-6" data-slide="6">
+      <div class="slide-header">
+        <h2 class="slide-title">Alloy 6.2 &amp; Downstream Coding (Cond A vs B vs C)</h2>
+        <span class="slide-tag">LAYER 3 &bull; 72 LIVE TRIALS</span>
+      </div>
+
+      <div class="slide6-grid">
+        <!-- Main SVG Chart (~66% width) -->
+        <div class="viz-panel">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" role="img" aria-label="Grouped bar chart comparing Cond A, Cond B, and Cond C on v6 live coding trials">
+            <defs>
+              <pattern id="hatch-coral" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <rect width="8" height="8" fill="#FEE2E2"/>
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#DC2626" stroke-width="3"/>
+              </pattern>
+            </defs>
+
+            <!-- Legend at top -->
+            <rect x="64" y="14" width="16" height="16" rx="4" fill="#DC2626"/>
+            <text x="88" y="28" fill="#0F172A" font-size="16" font-weight="800">Cond A (raw_prd)</text>
+
+            <rect x="276" y="14" width="16" height="16" rx="4" fill="#D97706"/>
+            <text x="300" y="28" fill="#0F172A" font-size="16" font-weight="800">Cond B (1-pass NL)</text>
+
+            <rect x="498" y="14" width="16" height="16" rx="4" fill="#0F766E"/>
+            <text x="522" y="28" fill="#0F172A" font-size="16" font-weight="800">Cond C (reqhq bundle)</text>
+
+            <!-- Gridlines: y=390 (0%) to y=90 (100%), height=300px -->
+            <line x1="62" y1="390" x2="742" y2="390" stroke="#94A3B8" stroke-width="2"/>
+            <line x1="62" y1="315" x2="742" y2="315" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="62" y1="240" x2="742" y2="240" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="62" y1="165" x2="742" y2="165" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="62" y1="90" x2="742" y2="90" stroke="#E2E8F0" stroke-width="1" stroke-dasharray="4 4"/>
+
+            <text x="52" y="395" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">0%</text>
+            <text x="52" y="320" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">25%</text>
+            <text x="52" y="245" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">50%</text>
+            <text x="52" y="170" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">75%</text>
+            <text x="52" y="95" text-anchor="end" fill="#475569" font-size="14" font-family="monospace">100%</text>
+
+            <!-- Group 1: Hidden Pass@1 (0%, 100%, 100%) -->
+            <rect x="82" y="386" width="42" height="4" rx="2" fill="#DC2626"/>
+            <text x="103" y="378" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="800" font-family="monospace">0%</text>
+
+            <rect x="130" y="90" width="42" height="300" rx="5" fill="#D97706"/>
+            <text x="151" y="81" text-anchor="middle" fill="#92400E" font-size="15" font-weight="800" font-family="monospace">100%</text>
+
+            <rect x="178" y="90" width="42" height="300" rx="5" fill="#0F766E"/>
+            <text x="199" y="81" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800" font-family="monospace">100%</text>
+
+            <text x="151" y="416" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">Hidden Pass@1</text>
+            <text x="151" y="436" text-anchor="middle" fill="#475569" font-size="13">Higher better</text>
+
+            <!-- Group 2: Stalled Trials (83%, 33%, 0%) -->
+            <rect x="252" y="140" width="42" height="250" rx="5" fill="#DC2626"/>
+            <text x="273" y="131" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="800" font-family="monospace">83%</text>
+
+            <rect x="300" y="290" width="42" height="100" rx="5" fill="#D97706"/>
+            <text x="321" y="281" text-anchor="middle" fill="#92400E" font-size="15" font-weight="800" font-family="monospace">33%</text>
+
+            <rect x="348" y="386" width="42" height="4" rx="2" fill="#0F766E"/>
+            <text x="369" y="376" text-anchor="middle" fill="#0F766E" font-size="16" font-weight="800" font-family="monospace">0%</text>
+            <rect x="339" y="328" width="60" height="24" rx="6" fill="#CCFBF1" stroke="#0F766E"/>
+            <text x="369" y="344" text-anchor="middle" fill="#0F766E" font-size="12" font-weight="800">0 STALL</text>
+
+            <text x="321" y="416" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">Stalled Trials</text>
+            <text x="321" y="436" text-anchor="middle" fill="#0F766E" font-size="13" font-weight="700">Lower better</text>
+
+            <!-- Group 3: Alloy + Lock (0%, 0%, 100%) -->
+            <rect x="422" y="386" width="42" height="4" rx="2" fill="#DC2626"/>
+            <text x="443" y="378" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="800" font-family="monospace">0%</text>
+
+            <rect x="470" y="386" width="42" height="4" rx="2" fill="#D97706"/>
+            <text x="491" y="378" text-anchor="middle" fill="#92400E" font-size="15" font-weight="800" font-family="monospace">0%</text>
+
+            <rect x="518" y="90" width="42" height="300" rx="5" fill="#0F766E"/>
+            <text x="539" y="81" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800" font-family="monospace">100%</text>
+
+            <text x="491" y="416" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">Alloy + Lock</text>
+            <text x="491" y="436" text-anchor="middle" fill="#475569" font-size="13">Formal + SHA-256</text>
+
+            <!-- Group 4: AST Mutation (0.76*, 0.63, 0.68) -->
+            <rect x="592" y="163" width="42" height="227" rx="5" fill="url(#hatch-coral)" stroke="#DC2626" stroke-width="2"/>
+            <text x="613" y="154" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="800" font-family="monospace">0.76*</text>
+
+            <rect x="640" y="201" width="42" height="189" rx="5" fill="#D97706"/>
+            <text x="661" y="192" text-anchor="middle" fill="#92400E" font-size="15" font-weight="800" font-family="monospace">0.63</text>
+
+            <rect x="688" y="187" width="42" height="203" rx="5" fill="#0F766E"/>
+            <text x="709" y="178" text-anchor="middle" fill="#0F766E" font-size="15" font-weight="800" font-family="monospace">0.68</text>
+
+            <text x="661" y="416" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">AST Mutation</text>
+            <text x="661" y="436" text-anchor="middle" fill="#475569" font-size="13">+4.6 pp C vs B</text>
+
+            <!-- Footnote inside SVG -->
+            <text x="62" y="476" fill="#7F1D1D" font-size="14" font-weight="700">*Cond A mutation (0.76) ran on self-written tests despite 0/24 hidden Pass@1.</text>
+          </svg>
+        </div>
+
+        <!-- Right Callout Table -->
+        <div class="callout-stack">
+          <table class="compact-table">
+            <thead>
+              <tr>
+                <th>Live Run</th>
+                <th>Cond C Highlight</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>v6 Extended</strong><br><span class="mono" style="font-size:15px; color:var(--slate);">72 trials</span></td>
+                <td><span style="color:var(--teal); font-weight:800;">0/24 stalls</span><br>#1 Pareto <span class="mono">0.892</span><br>C&gt;A <span class="mono">p=1.19e-7</span></td>
+              </tr>
+              <tr>
+                <td><strong>v2 Pilot</strong><br><span class="mono" style="font-size:15px; color:var(--slate);">36 trials</span></td>
+                <td>Pass@1 <span class="mono" style="color:var(--teal); font-weight:800;">100% vs 25% vs 0%</span><br>C&gt;B <span class="mono">p=0.0039</span><br><span class="mono">72.1 MB</span> RAM</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="viz-panel" style="background: var(--teal-bg); border-color: #5EEAD4; padding: 16px 18px;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 132" role="img" aria-label="Pareto composite quality comparison">
+              <text x="0" y="20" fill="#0F766E" font-size="16" font-weight="800">v6 Pareto Composite Quality</text>
+              <text x="0" y="52" fill="#0F172A" font-size="15" font-weight="700">Cond C</text>
+              <rect x="74" y="36" width="214" height="22" rx="5" fill="#0F766E"/>
+              <text x="296" y="52" fill="#0F766E" font-size="15" font-weight="800" font-family="monospace">0.892</text>
+
+              <text x="0" y="86" fill="#0F172A" font-size="15" font-weight="700">Cond B</text>
+              <rect x="74" y="70" width="210" height="22" rx="5" fill="#D97706"/>
+              <text x="296" y="86" fill="#92400E" font-size="15" font-weight="800" font-family="monospace">0.877</text>
+
+              <text x="0" y="120" fill="#0F172A" font-size="15" font-weight="700">Cond A</text>
+              <rect x="74" y="104" width="141" height="22" rx="5" fill="#DC2626"/>
+              <text x="224" y="120" fill="#DC2626" font-size="15" font-weight="800" font-family="monospace">0.586</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: VERDICTS & LIMITS (45s, LIGHT) ==================== -->
+    <section class="slide light" id="slide-7" data-slide="7">
+      <div class="slide-header">
+        <h2 class="slide-title">Research Verdicts &amp; Limits</h2>
+        <span class="slide-tag">VERIFIED_LIVE</span>
+      </div>
+
+      <div>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1168 62" role="img" aria-label="Traffic light scoreboard summary: 3 supported, 1 refuted">
+          <rect x="0" y="4" width="1168" height="54" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+          <circle cx="38" cy="31" r="11" fill="#0F766E"/>
+          <text x="60" y="37" fill="#0F766E" font-size="17" font-weight="800">v2: 3/4 SUPPORTED (H1, H2, H3)</text>
+          <circle cx="436" cy="31" r="11" fill="#DC2626"/>
+          <text x="458" y="37" fill="#DC2626" font-size="17" font-weight="800">1/4 REFUTED (H4 Formal Gate)</text>
+          <circle cx="836" cy="31" r="11" fill="#D97706"/>
+          <text x="858" y="37" fill="#92400E" font-size="17" font-weight="800">v1 H1 Negative Pilot Confirmed</text>
+        </svg>
+      </div>
+
+      <table class="verdict-table">
+        <thead>
+          <tr>
+            <th style="width: 24%;">Hypothesis</th>
+            <th style="width: 17%;">Verdict</th>
+            <th style="width: 59%;">Evidence</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>H1</strong> (v1:H1+H3)</td>
+            <td><span class="pill pill-pass">SUPPORTED</span></td>
+            <td><span class="mono">67.1% vs 12.7%; -57.5% Qs; B3 0%</span></td>
+          </tr>
+          <tr>
+            <td><strong>H2</strong> (v1:H2)</td>
+            <td><span class="pill pill-pass">SUPPORTED</span></td>
+            <td><span class="mono">0.00 F1; -93.2% req, -83.0% tok</span></td>
+          </tr>
+          <tr>
+            <td><strong>H3</strong> (v2)</td>
+            <td><span class="pill pill-pass">SUPPORTED</span></td>
+            <td><span class="mono">48/48 Alloy; 100% route (&kappa;=1.0)</span></td>
+          </tr>
+          <tr>
+            <td><strong>H4</strong> (v2)</td>
+            <td><span class="pill pill-refuted">REFUTED</span></td>
+            <td>Cond B ceiling; Cond A self-test illusion</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="limits-row">
+        <div class="limit-card">Dev-split only</div>
+        <div class="limit-card">Simulated oracle</div>
+        <div class="limit-card">r1&rarr;r2 PromptCache replay</div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: TAKEAWAYS & REPRO (35s, DARK) ==================== -->
+    <section class="slide dark" id="slide-8" data-slide="8">
+      <div class="slide-header">
+        <h2 class="slide-title">Key Takeaways &amp; Reproducibility</h2>
+        <span class="slide-tag">RELEASE VERIFIED</span>
+      </div>
+
+      <div class="takeaway-grid">
+        <div class="takeaway-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90" role="img" aria-label="100 percent coverage badge">
+            <circle cx="44" cy="45" r="36" fill="none" stroke="#14B8A6" stroke-width="6"/>
+            <text x="44" y="52" text-anchor="middle" fill="#5EEAD4" font-size="20" font-weight="800" font-family="monospace">100%</text>
+            <text x="98" y="38" fill="#94A3B8" font-size="14" font-weight="700" font-family="monospace">ENGINEERING GATE</text>
+            <text x="98" y="64" fill="#FFFFFF" font-size="22" font-weight="800" font-family="monospace">14,334 stmts</text>
+          </svg>
+          <div>
+            <div class="takeaway-title">Audited &amp; Reproducible</div>
+            <div class="takeaway-metric">487 tests &bull; 27 ADRs &bull; 0 skipped</div>
+          </div>
+        </div>
+
+        <div class="takeaway-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90" role="img" aria-label="Zero live errors across 137 records">
+            <circle cx="44" cy="45" r="36" fill="none" stroke="#14B8A6" stroke-width="6"/>
+            <text x="44" y="52" text-anchor="middle" fill="#5EEAD4" font-size="22" font-weight="800" font-family="monospace">0</text>
+            <text x="98" y="38" fill="#94A3B8" font-size="14" font-weight="700" font-family="monospace">LIVE RELIABILITY</text>
+            <text x="98" y="64" fill="#FFFFFF" font-size="22" font-weight="800" font-family="monospace">137 records</text>
+          </svg>
+          <div>
+            <div class="takeaway-title">Local-First Scales</div>
+            <div class="takeaway-metric">-93.2% cloud &bull; 75.6 MB RAM</div>
+          </div>
+        </div>
+
+        <div class="takeaway-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90" role="img" aria-label="Formal Alloy and locked PBT wins">
+            <circle cx="44" cy="45" r="36" fill="none" stroke="#14B8A6" stroke-width="6"/>
+            <text x="44" y="52" text-anchor="middle" fill="#5EEAD4" font-size="18" font-weight="800" font-family="monospace">48/48</text>
+            <text x="98" y="38" fill="#94A3B8" font-size="14" font-weight="700" font-family="monospace">FORMAL GUARDRAILS</text>
+            <text x="98" y="64" fill="#FFFFFF" font-size="22" font-weight="800" font-family="monospace">0/24 stalls</text>
+          </svg>
+          <div>
+            <div class="takeaway-title">Formal Beats Prose</div>
+            <div class="takeaway-metric">Alloy 6.2 + SHA-256 locked PBT</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="closing-bar">
+        <div class="repo-block">
+          <div class="repo-url">github.com/panemchaitanya/Agentic-Specification-Refinement</div>
+          <div class="bundle-sha">SHA-256 release_bundle_live_v6_full (16/16 verified)</div>
+        </div>
+        <div class="qa-cta">Questions?</div>
+      </div>
+    </section>
+
+    <div id="progress-bar" style="width: 12.5%;"></div>
+  </main>
+</div>
+
+<nav id="hud" aria-label="Slide Navigation">
+  <button id="btn-prev" type="button" title="Previous slide (Left Arrow)">&larr;</button>
+  <span id="slide-counter">1 / 8</span>
+  <button id="btn-next" type="button" title="Next slide (Right Arrow)">&rarr;</button>
+  <button id="btn-fs" type="button" title="Toggle Fullscreen (F)">FS</button>
+</nav>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const stage = document.getElementById('slide-stage');
+  const counter = document.getElementById('slide-counter');
+  const progress = document.getElementById('progress-bar');
+  let current = 0;
+
+  function fitStage() {
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    stage.style.transform = 'scale(' + scale.toFixed(4) + ')';
+  }
+
+  function showSlide(index) {
+    const clamped = Math.max(0, Math.min(total - 1, index));
+    slides.forEach(function (el, i) {
+      el.classList.toggle('active', i === clamped);
+    });
+    current = clamped;
+    counter.textContent = (current + 1) + ' / ' + total;
+    progress.style.width = (((current + 1) / total) * 100).toFixed(2) + '%';
+    if (window.location.hash !== '#slide-' + (current + 1)) {
+      history.replaceState(null, '', '#slide-' + (current + 1));
+    }
+  }
+
+  function fromHash() {
+    const m = /^#slide-(\d+)$/.exec(window.location.hash);
+    if (m) {
+      const idx = parseInt(m[1], 10) - 1;
+      if (idx >= 0 && idx < total) {
+        showSlide(idx);
+        return;
+      }
+    }
+    showSlide(0);
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', function () { showSlide(current - 1); });
+  document.getElementById('btn-next').addEventListener('click', function () { showSlide(current + 1); });
+  document.getElementById('btn-fs').addEventListener('click', function () {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(function () {});
+    } else {
+      document.exitFullscreen().catch(function () {});
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+      e.preventDefault();
+      showSlide(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
+      e.preventDefault();
+      showSlide(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      showSlide(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      showSlide(total - 1);
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      document.getElementById('btn-fs').click();
+    }
+  });
+
+  window.addEventListener('resize', fitStage);
+  window.addEventListener('hashchange', fromHash);
+  fitStage();
+  fromHash();
+})();
+</script>
+</body>
+</html>
