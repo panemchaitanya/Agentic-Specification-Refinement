@@ -138,3 +138,35 @@ All 8 docs:
 - proj-11 redo with the 300 s timeout: 0/10 batches fell back (was 7/10), 41 findings
   (was 24), every arm at recall 1.000. The earlier B3 0.500 came from the fallback.
 - proj-12: 0/15 fallbacks, every arm at recall 1.000 (about 29 min).
+
+## Final: all 14 dev docs, 98 records (run complete 29 Nov 2026, 15:49)
+
+proj-13, proj-14 and proj-15 finished with 0 fallbacks. `ablation_summary.json` is the
+runner's own summary of the same records.
+
+| Arm | Recall | F1 | Questions/doc | Fallback batches | Docs below full | Docs above full |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| full_5_critics | 0.836 | 0.106 | 110.3 | 22/395 | - | - |
+| b3_no_human | 0.907 | 0.129 | 0.0 | 22/395 | 0 | 7 |
+| minus_functional | 0.824 | 0.141 | 86.4 | 21/316 | 1 | 0 |
+| minus_nfr | 0.833 | 0.131 | 87.2 | 22/316 | 1 | 0 |
+| minus_logical | 0.800 | 0.116 | 94.4 | 9/316 | 4 | 0 |
+| minus_process | 0.817 | 0.129 | 86.1 | 20/316 | 2 | 0 |
+| minus_training | 0.807 | 0.125 | 87.1 | 16/316 | 3 | 0 |
+
+By corpus (recall): PURE (3 docs) full 0.717, B3 0.800; PROMISE (11 docs) full 0.869, B3 0.937.
+
+What this says:
+
+- B3 (no questions, critics' defaults filled in) never scores below the full arm and is
+  higher on 7/14 docs. With this scorer, asking questions does not add recall over the
+  critics' own defaults. The final report's "B3 = 0%" came from B3 having no scoring path.
+- Every leave-one-out arm loses some recall; the logical critic matters most
+  (-3.6 pp, lower on 4 docs), then training (-2.9 pp) and process (-1.9 pp).
+- Dropping a critic raises F1 (fewer findings, same hits), so precision is the weak side.
+- 22/395 critic batches (5.6%) fell back to the heuristic on the full arm, mostly on the
+  PURE docs and proj-08/proj-09. proj-10 and proj-11 were rerun after timeouts.
+
+Limits: one seed, simulated oracle, the 2-shared-word matcher (PROMISE null control is
+0.25-1.0, so part of the PROMISE recall can be word overlap), and the Ollama timeout was
+raised from 120 s to 300 s for proj-11 to proj-15. Not a hypothesis verdict.
