@@ -123,6 +123,9 @@ class Layer1Record(BaseModel):
     all_cloud_tokens: int = Field(..., ge=1)
     wall_clock_sec: float = Field(..., ge=0.0, allow_inf_nan=False)
     error_events: list[str] = Field(default_factory=list)
+    # True when the live elicitation call failed and no question was asked, so the
+    # iterative scores are 0 by default rather than measured. H1 leaves these out.
+    elicitation_failed: bool = False
 
 
 class Layer2Record(BaseModel):

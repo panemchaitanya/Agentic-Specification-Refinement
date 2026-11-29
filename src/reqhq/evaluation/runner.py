@@ -541,6 +541,7 @@ class EvalOrchestrator:
             # Iterative elicitation against the frozen leak-proof oracle.
             iter_oracle = FrozenOracleSimulator(injected.manifest)
             error_events: list[str] = []
+            elicitation_failed = False
             cloud_requests = 0
             cloud_tokens = 0
 
@@ -570,6 +571,7 @@ class EvalOrchestrator:
                     cloud_tokens = resp.total_tokens if resp.cloud_verified else 0
                 except ProviderError as exc:
                     error_events.append(f"QUOTA_FALLBACK: {exc}")
+                    elicitation_failed = True
                     cloud_requests = 0
                     cloud_tokens = 0
             else:
@@ -611,6 +613,7 @@ class EvalOrchestrator:
                 all_cloud_tokens=all_cloud_toks,
                 wall_clock_sec=elapsed,
                 error_events=error_events,
+                elicitation_failed=elicitation_failed,
             )
             _append_jsonl(log_path, record)
             self._completed_units.add(unit_key)

@@ -86,6 +86,16 @@ critics are only exercised in `eval ablate` (`src/reqhq/evaluation/ablations.py`
 - `eval ablate --mode live` used to require Alloy even though ablations never call it
   (fixed in `f4161a1`).
 
+## 6. Failed Layer 1 calls counted as recall 0 (fixed)
+
+In a live run, if the elicitation call raised `ProviderError` (Ollama timeout, cloud
+quota), Layer 1 still wrote a record with `iterative_recall = 0` and only a
+`QUOTA_FALLBACK` error event. H1 averaged it in as if the system had asked and missed.
+Records now carry `elicitation_failed = true` in that case, and `_evaluate_h1` leaves them
+out and reports `n_excluded_elicitation_failures`. If every record failed, H1 is
+quarantined. Old records without the field read as `false`. Note that `eval resume` still
+does not retry these units; delete the record and rerun if you need the doc measured.
+
 ## Suggested order
 
 1. Agree on the matcher rule (section 2), then rerun Layer 1 and ablations.
