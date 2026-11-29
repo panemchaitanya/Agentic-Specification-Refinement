@@ -1,0 +1,62 @@
+# UI walkthrough and browser test (app.py, demo mode)
+
+Tested on 29 Nov 2026, Windows 11, Microsoft Edge driven by Playwright, `app.py` from the
+`Anjali` branch in demo mode (no `GEMINI_API_KEY`, deterministic `MockLLM`). The hosted
+Render demo runs the older `app.py` from `Chaitanya`, which has no file-upload box.
+
+## Journey (screenshots)
+
+| Step | Screenshot |
+| --- | --- |
+| Describe, empty | [01_describe_empty.png](01_describe_empty.png) |
+| Describe, sample loaded, product name set | [02_describe_sample_loaded.png](02_describe_sample_loaded.png) |
+| Review and answer, questions | [03_questions_top.png](03_questions_top.png) |
+| Review and answer, evidence (draft + critic findings) | [04_questions_evidence.png](04_questions_evidence.png) |
+| Q1 answered | [05_questions_answered.png](05_questions_answered.png) |
+| Final specification, source counters | [06_spec_top.png](06_spec_top.png) |
+| Final specification, requirements with trace badges | [07_spec_requirements.png](07_spec_requirements.png) |
+| Start over | [08_start_over.png](08_start_over.png) |
+
+A 2.5 min narrated video of the same journey was recorded too. It is not committed (5 MB);
+ask Anjali for the file.
+
+## Browser checks: 19/20 passed, 1 fixed
+
+Passed:
+
+- Analyze is disabled for an empty or whitespace-only description.
+- Sample PRD -> Analyze -> answer Q1 -> Generate works end to end, no exceptions.
+- JSON download parses (7 requirements, 1 traced to the answer, title = product name).
+- Markdown download has the title and both requirement sections.
+- Edit answers keeps the answer; regenerating keeps it in the spec (fixed in `4bd12bf`).
+- Start over clears the description.
+- HTML/script in the description and product name is shown as text, not executed.
+- Unicode and emoji descriptions work.
+- A ~20k-word description analyses in about 27 s in demo mode.
+- Upload: a good `.md` fills the box; an empty file and a binary file show an error.
+- No horizontal overflow on a 390 px phone screen; no browser console errors.
+
+Failed, then fixed in `5b37e5f`: a blank product name gave a spec titled `#  - Specification`.
+It now falls back to "Untitled product".
+
+## Open UI issues (not changed, need a team decision)
+
+1. Lines copied from the PRD carry a "You confirmed" badge, although the user never
+   confirmed anything.
+2. The result screen says "Critic-suggested lines awaiting your confirmation: 3", but the UI
+   has no control to confirm them.
+3. In demo mode the mock drops "Admins can refund orders." from the shopping sample, so the
+   demo spec looks like it missed a requirement.
+4. The sidebar describes the v1 pipeline (Security, Architecture and Performance critics);
+   the final report and slides describe five v2 critics. Viewers may be confused.
+5. A browser refresh mid-flow returns to step 1 (Streamlit session state is per tab).
+6. Streamlit's "Deploy" button shows in the top bar. `toolbarMode = "minimal"` under
+   `[client]` in `.streamlit/config.toml` hides it.
+
+## Re-running the checks
+
+The browser tests use a separate Python environment with `playwright` and Edge
+(`channel="msedge"`). Start the app with
+`streamlit run app.py --server.port 8599` (no `GEMINI_API_KEY`), then drive it with
+Playwright. The in-repo regression tests for the fixed bugs are in
+`tests/reqhq/test_streamlit_app_state.py` and run without a browser.
