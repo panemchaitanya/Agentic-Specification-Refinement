@@ -34,6 +34,33 @@ Test-Path $env:REQHQ_ALLOY_JAR_PATH
 .venv/Scripts/python.exe -m reqhq.cli status
 ```
 
+### Install the Live Toolchain (Windows 11)
+
+1. **Java 21:** any JDK/JRE 21 works (Eclipse Temurin 21 or Oracle JDK 21, standard
+   installer). Check that `java -version` prints `21.x`.
+2. **Alloy 6.2 JAR:** download
+   <https://github.com/AlloyTools/org.alloytools.alloy/releases/download/v6.2.0/org.alloytools.alloy.dist.jar>
+   to `C:/tools/alloy/` (SHA-256 `6b8c1cb5bc93bedfc7c61435c4e1ab6e688a242dc702a394628d9a9801edb78d`)
+   and point `REQHQ_ALLOY_JAR_PATH` at it.
+3. **Ollama:** install from <https://ollama.com/download>, then `ollama pull qwen3:4b`
+   and `ollama pull phi4-mini`. The server listens on `http://127.0.0.1:11434`.
+
+### Run Only the Live Tests
+
+These skip when the toolchain is missing, so run them with `-rs` and check that nothing
+is reported as skipped:
+
+```powershell
+$env:REQHQ_ALLOY_JAR_PATH = "C:/tools/alloy/org.alloytools.alloy.dist.jar"
+.venv/Scripts/python.exe -m pytest -v -rs `
+  tests/reqhq/system/test_dataset_system_e2e.py::test_real_dataset_alloy6_live_verified_non_vacuous `
+  tests/reqhq/test_alloy_pipeline.py::test_live_headless_alloy_execution `
+  tests/reqhq/system/test_dataset_system_e2e.py::test_live_ollama_qwen3_4b_gamma_j_tier0_json_and_telemetry `
+  tests/reqhq/test_credential_vault.py::test_windows_dpapi_protector_live_roundtrip_and_tamper
+```
+
+Do not run these while a live `eval run` / `eval ablate` is using Ollama.
+
 ---
 
 ## 2. Offline CI Dry-Run Pipeline (No Network / No API Keys)
