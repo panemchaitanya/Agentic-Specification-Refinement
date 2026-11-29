@@ -432,6 +432,29 @@ def test_generate_final_report_verified_live_both_md_and_tex(tmp_path: Path) -> 
 
     assert DRY_RUN_BANNER_MD not in md_text
 
+    # Extended large-scale layer counts render dynamically instead of hardcoded pilot numbers
+    ext_summary = _make_live_summary()
+    ext_summary["replicates"] = 2
+    ext_summary["layer_metrics"] = {
+        "layer1_count": 14,
+        "layer2_count": 48,
+        "layer3_count": 72,
+        "layer4_count": 3,
+    }
+    ext_in = tmp_path / "ext_analysis"
+    ext_out = tmp_path / "ext_report"
+    _write_svg_set(ext_in)
+    (ext_in / "analysis_summary.json").write_text(
+        json.dumps(ext_summary, indent=2), encoding="utf-8", newline="\n"
+    )
+    ext_res = generate_final_report(ext_in, ext_out, fmt="md")
+    assert ext_res.report_md is not None
+    ext_md = ext_res.report_md.read_text(encoding="utf-8")
+    assert "14 human-verified frozen projects" in ext_md
+    assert "48-case extended cross-domain suite (8 domains x 6 cases)" in ext_md
+    assert "12 self-contained greenfield coding tasks (72 trials at `replicates=2`)" in ext_md
+    assert "The 12 greenfield coding tasks and 48 cross-domain cases" in ext_md
+
     # All 7 taxonomy categories present
     for cat in TAXONOMY_CATEGORIES:
         assert cat in md_text

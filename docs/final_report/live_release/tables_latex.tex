@@ -10,10 +10,10 @@
 \toprule
 ID & Hypothesis & Metrics & Statistics (p / 95\% CI) & Verdict \\
 \midrule
-H1 & Iterative Gap Elicitation \& Question Efficiency & mean\_exhaustive\_baseline\_questions=29.3333; mean\_iterative\_recall=0.7583; mean\_questions\_asked=9.0000; mean\_single\_pass\_recall=0.1167; n\_items=3.0000 & questions\_wilcoxon\_p: p=0.2500; recall\_wilcoxon\_p: p=0.2500; questions\_diff: -20.3333 [-28.0000, -15.0000]; recall\_diff: 0.6417 [0.3000, 0.8750] & SUPPORTED \\
-H2 & Local-First Quality Parity \& >=80\% Cloud Reduction & cloud\_request\_reduction\_pct=84.1463; cloud\_token\_reduction\_pct=76.8349; f1\_diff=0.0000; mean\_all\_cloud\_f1=0.2584; mean\_local\_first\_f1=0.2584 & f1\_wilcoxon\_p: p=1.0000; f1\_diff: 0.0000 [0.0000, 0.0000] & REFUTED \\
-H3 & Alloy Formal Verification \& Socio-Technical Routing Quality & alloy\_contradictions\_caught=16.0000; llm\_only\_contradictions\_caught=8.0000; mcnemar\_b\_wins=8.0000; mcnemar\_c\_wins=0.0000; mean\_routing\_adr\_rubric\_score=1.0000; mean\_software\_only\_rubric\_score=0.2500; n\_cases=16.0000 & contradictions\_mcnemar\_p: p=0.0078; rubric\_wilcoxon\_p: p=0.0001; rubric\_diff: 0.7500 [0.7500, 0.7500] & SUPPORTED \\
-H4 & Downstream Code-Gen: Cond C > Cond A and Cond C > Cond B & cond\_a\_mutation\_score=0.7106; cond\_a\_pass\_at\_1=0.0000; cond\_a\_pbt\_pass\_rate=1.0000; cond\_b\_mutation\_score=0.1618; cond\_b\_pass\_at\_1=0.2500; cond\_b\_pbt\_pass\_rate=0.2500; cond\_c\_mutation\_score=0.7212; cond\_c\_pass\_at\_1=1.0000; cond\_c\_pbt\_pass\_rate=1.0000; n\_pairs\_c\_vs\_a=12.0000; n\_pairs\_c\_vs\_b=12.0000 & mutation\_c\_vs\_a\_wilcoxon\_p: p=0.7598; mutation\_c\_vs\_b\_wilcoxon\_p: p=0.0044; pass\_at\_1\_c\_vs\_a\_mcnemar\_p: p=0.0005; pass\_at\_1\_c\_vs\_b\_mcnemar\_p: p=0.0039; pbt\_c\_vs\_a\_wilcoxon\_p: p=1.0000; pbt\_c\_vs\_b\_wilcoxon\_p: p=0.0039; mutation\_c\_vs\_a: 0.0107 [-0.0575, 0.0749]; mutation\_c\_vs\_b: 0.5595 [0.3441, 0.7789]; pbt\_c\_vs\_a: 0.0000 [0.0000, 0.0000]; pbt\_c\_vs\_b: 0.7500 [0.5000, 1.0000] & REFUTED \\
+H1 & Iterative Gap Elicitation \& Question Efficiency & mean\_exhaustive\_baseline\_questions=37.5000; mean\_iterative\_recall=0.6706; mean\_questions\_asked=15.9286; mean\_single\_pass\_recall=0.1268; n\_items=14.0000 & questions\_wilcoxon\_p: p=0.0042; recall\_wilcoxon\_p: p=0.0012; questions\_diff: -21.5714 [-35.7143, -9.4982]; recall\_diff: 0.5438 [0.3508, 0.7203] & SUPPORTED \\
+H2 & Local-First Quality Parity \& >=80\% Cloud Reduction & cloud\_request\_reduction\_pct=93.1933; cloud\_token\_reduction\_pct=83.0076; f1\_diff=0.0000; mean\_all\_cloud\_f1=0.2196; mean\_local\_first\_f1=0.2196 & f1\_wilcoxon\_p: p=1.0000; f1\_diff: 0.0000 [0.0000, 0.0000] & SUPPORTED \\
+H3 & Alloy Formal Verification \& Socio-Technical Routing Quality & alloy\_contradictions\_caught=48.0000; llm\_only\_contradictions\_caught=24.0000; mcnemar\_b\_wins=24.0000; mcnemar\_c\_wins=0.0000; mean\_routing\_adr\_rubric\_score=1.0000; mean\_software\_only\_rubric\_score=0.2500; n\_cases=48.0000 & contradictions\_mcnemar\_p: p=0.0000; rubric\_wilcoxon\_p: p=0.0000; rubric\_diff: 0.7500 [0.7500, 0.7500] & SUPPORTED \\
+H4 & Downstream Code-Gen: Cond C > Cond A and Cond C > Cond B & cond\_a\_mutation\_score=0.7572; cond\_a\_pass\_at\_1=0.0000; cond\_a\_pbt\_pass\_rate=1.0000; cond\_b\_mutation\_score=0.6295; cond\_b\_pass\_at\_1=1.0000; cond\_b\_pbt\_pass\_rate=1.0000; cond\_c\_mutation\_score=0.6751; cond\_c\_pass\_at\_1=1.0000; cond\_c\_pbt\_pass\_rate=1.0000; n\_pairs\_c\_vs\_a=24.0000; n\_pairs\_c\_vs\_b=24.0000 & mutation\_c\_vs\_a\_wilcoxon\_p: p=0.0761; mutation\_c\_vs\_b\_wilcoxon\_p: p=0.1935; pass\_at\_1\_c\_vs\_a\_mcnemar\_p: p=0.0000; pass\_at\_1\_c\_vs\_b\_mcnemar\_p: p=1.0000; pbt\_c\_vs\_a\_wilcoxon\_p: p=1.0000; pbt\_c\_vs\_b\_wilcoxon\_p: p=1.0000; mutation\_c\_vs\_a: -0.0821 [-0.1566, -0.0108]; mutation\_c\_vs\_b: 0.0456 [-0.0009, 0.0999]; pbt\_c\_vs\_a: 0.0000 [0.0000, 0.0000]; pbt\_c\_vs\_b: 0.0000 [0.0000, 0.0000] & REFUTED \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -26,22 +26,22 @@ H4 & Downstream Code-Gen: Cond C > Cond A and Cond C > Cond B & cond\_a\_mutatio
 \toprule
 Dimension & Configuration & Quality & Cost/Latency & Frontier \\
 \midrule
-Cloud Cost & Cond A (Raw PRD) & 0.5702 & 1.1667 & Yes \\
-Cloud Cost & Cond B (Single-Pass NL) & 0.2206 & 2.1667 & No \\
-Cloud Cost & Cond C (reqhq Full Bundle) & 0.9071 & 1.5000 & Yes \\
-Cloud Cost & Layer1 Local-First & 0.2584 & 1.0000 & Yes \\
-Cloud Cost & Layer1 All-Cloud & 0.2584 & 18.0000 & No \\
-Latency & Cond A (Raw PRD) & 0.5702 & 41.9243 & Yes \\
-Latency & Cond B (Single-Pass NL) & 0.2206 & 37.8761 & No \\
-Latency & Cond C (reqhq Full Bundle) & 0.9071 & 57.3124 & Yes \\
-Latency & Layer1 Local-First & 0.2584 & 0.0104 & Yes \\
+Cloud Cost & Cond A (Raw PRD) & 0.5857 & 0.9583 & No \\
+Cloud Cost & Cond B (Single-Pass NL) & 0.8765 & 0.9167 & Yes \\
+Cloud Cost & Cond C (reqhq Full Bundle) & 0.8917 & 1.0000 & Yes \\
+Cloud Cost & Layer1 Local-First & 0.2196 & 0.0000 & Yes \\
+Cloud Cost & Layer1 All-Cloud & 0.2196 & 31.8571 & No \\
+Latency & Cond A (Raw PRD) & 0.5857 & 90.9612 & Yes \\
+Latency & Cond B (Single-Pass NL) & 0.8765 & 125.6159 & Yes \\
+Latency & Cond C (reqhq Full Bundle) & 0.8917 & 126.5802 & Yes \\
+Latency & Layer1 Local-First & 0.2196 & 62.1745 & Yes \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[htbp]
 \centering
-\caption{ReqHQ v2 7-Category Error Taxonomy (Total Failures: 18).}
+\caption{ReqHQ v2 7-Category Error Taxonomy (Total Failures: 0).}
 \label{tab:reqhq_error_taxonomy}
 \begin{tabular}{lrrp{4.5cm}}
 \toprule
@@ -52,7 +52,7 @@ ALLOY\_SYNTAX & 0 & 0.00\% & none \\
 ALLOY\_VACUOUS & 0 & 0.00\% & none \\
 UNSAT\_CONTRADICTION & 0 & 0.00\% & none \\
 ROUTING\_AMBIGUITY & 0 & 0.00\% & none \\
-PBT\_COUNTEREXAMPLE & 18 & 100.00\% & L3:refund\_sla\_engine:single\_pass\_nl\_spec:r1, L3:refund\_sla\_engine:single\_pass\_nl\_spec:r2, L3:triage\_escalation\_queue:single\_pass\_nl\_spec:r1, L3:triage\_escalation\_queue:single\_pass\_nl\_spec:r2, L3:cold\_chain\_inventory:single\_pass\_nl\_spec:r1 \\
+PBT\_COUNTEREXAMPLE & 0 & 0.00\% & none \\
 QUOTA\_FALLBACK & 0 & 0.00\% & none \\
 \bottomrule
 \end{tabular}

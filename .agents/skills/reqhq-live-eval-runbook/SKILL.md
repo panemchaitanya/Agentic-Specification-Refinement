@@ -42,7 +42,8 @@ Run standalone (never overlap with `eval ablate` or full `pytest` on the same la
 ```bash
 .venv/Scripts/python.exe -m reqhq.cli eval analyze --in eval_live_v5_full --out eval_live_v5_full/analysis --strict-live
 .venv/Scripts/python.exe -m reqhq.cli eval report --in eval_live_v5_full/analysis --out eval_live_v5_full/report --format both
-.venv/Scripts/python.exe -m reqhq.cli eval package --eval-dir eval_live_v5_full --analysis-dir eval_live_v5_full/analysis --report-dir eval_live_v5_full/report --out release_bundle_live_v5_full
+.venv/Scripts/python.exe -m reqhq.cli eval package --in eval_live_v5_full --out release_bundle_live_v5_full
+.venv/Scripts/python.exe -m reqhq.cli eval verify-bundle release_bundle_live_v5_full/artifacts_manifest.json
 ```
 
 ## 3. Proposal B3 & Leave-One-Critic-Out Ablations (Run After `eval run`)

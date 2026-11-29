@@ -458,25 +458,52 @@ def _render_markdown_report(
     )
 
     # 6. Experimental Setup
+    layer_metrics = (
+        summary.get("layer_metrics") if isinstance(summary.get("layer_metrics"), dict) else {}
+    )
+    l1_count = int(layer_metrics.get("layer1_count", 0) or 0)
+    l2_count = int(layer_metrics.get("layer2_count", 0) or 0)
+    l3_count = int(layer_metrics.get("layer3_count", 0) or 0)
+    l3_tasks = (
+        l3_count // (3 * replicates)
+        if l3_count > 0 and replicates > 0 and l3_count % (3 * replicates) == 0
+        else 6
+    )
+    l1_desc = (
+        f"{l1_count} human-verified frozen projects (`data/frozen/pure/` and "
+        "`data/frozen/promise_nfr/`)"
+        if l1_count > 3
+        else "human-verified frozen PURE documents (`data/frozen/pure/`)"
+    )
+    l2_desc = (
+        f"the {l2_count}-case extended cross-domain suite (8 domains x 6 cases)"
+        if l2_count >= 48
+        else f"the {l2_count or 16}-case cross-domain suite"
+    )
+    l3_desc = (
+        f"{l3_tasks} self-contained greenfield coding tasks "
+        f"({l3_count} trials at `replicates={replicates}`)"
+        if l3_count > 0 and replicates > 0
+        else "6 self-contained greenfield coding tasks"
+    )
+
     lines.extend(
         [
             "## 6. Experimental Setup (Layers 1–4)",
             "",
-            "The Phase 4 evaluation protocol (`src/reqhq/evaluation/`) executes four orthogonal layers "
+            "The Phase 4/5 evaluation protocol (`src/reqhq/evaluation/`) executes four orthogonal layers "
             "with resumable atomic checkpointing and deterministic seeding:",
             "",
             "- **Layer 1 (Elicitation & Gap-Injection Oracle):** Evaluates iterative delta "
-            "elicitation against single-pass and exhaustive-questioning baselines using human-verified "
-            "frozen PURE documents (`data/frozen/pure/`), `GapInjector`, and `FrozenOracleSimulator`.",
+            f"elicitation against single-pass and exhaustive-questioning baselines using {l1_desc}, "
+            "`GapInjector`, and `FrozenOracleSimulator`.",
             "- **Layer 2 (Socio-Technical Triage & Alloy Contradiction Detection):** Benchmarks "
-            "the 16-case cross-domain suite (4 domains x 4 cases), measuring route accuracy, "
-            "Alloy vs. LLM-only contradiction detection, blind ADR rubric scores, and Cohen's kappa.",
-            "- **Layer 3 (Downstream Coding Harness — Cond A / B / C):** Evaluates 6 self-contained "
-            "greenfield coding tasks (`refund_sla_engine`, `triage_escalation_queue`, "
-            "`cold_chain_inventory`, `access_approval_workflow`, `loan_disbursement_gate`, "
-            "`incident_shift_handover`) across Condition A (`raw_prd`), Condition B "
-            "(`single_pass_nl_spec`), and Condition C (`reqhq_full_bundle`) with hidden acceptance "
-            "Pass@1, Hypothesis PBT pass rate, AST mutation score, Alloy non-vacuity, and lock checks.",
+            f"{l2_desc}, measuring route accuracy, Alloy vs. LLM-only contradiction detection, "
+            "blind ADR rubric scores, and Cohen's kappa.",
+            f"- **Layer 3 (Downstream Coding Harness — Cond A / B / C):** Evaluates {l3_desc} "
+            "across Condition A (`raw_prd`), Condition B (`single_pass_nl_spec`), and Condition C "
+            "(`reqhq_full_bundle`) with hidden acceptance Pass@1, Hypothesis PBT pass rate, AST "
+            "mutation score, Alloy non-vacuity, and lock checks.",
             "- **Layer 4 (Hardware Telemetry & Cloud Cost):** Aggregates Windows 11 stdlib memory "
             "telemetry (`GetProcessMemoryInfo` / `tracemalloc`), `HardwareProfiler`, and `QuotaLedger` "
             "cloud request/token reductions.",
@@ -569,8 +596,9 @@ def _render_markdown_report(
             "- **Internal Validity:** Simulated oracle answers in Layer 1 provide an extractive "
             "upper bound on stakeholder cooperation; deterministic seeding (`seed="
             f"{seed}`) and SHA-256 log verification mitigate silent drift across resumed runs.",
-            "- **External Validity:** The 6 greenfield coding tasks and 16 cross-domain cases "
-            "span Fintech, Healthcare, Logistics, Enterprise IT, and Operations, yet broader "
+            f"- **External Validity:** The {l3_tasks} greenfield coding tasks and "
+            f"{l2_count or 16} cross-domain cases span Fintech, Healthcare, Logistics, "
+            "Enterprise IT, Aviation, Telecom, E-Commerce, and Operations, yet broader "
             "industrial brownfield repositories remain future empirical work.",
             "- **Construct Validity:** AST mutation score, Hypothesis PBT pass rates, and Alloy "
             "non-vacuity measure formal behavioral fidelity rather than human maintainability alone.",

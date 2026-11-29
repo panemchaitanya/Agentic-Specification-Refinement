@@ -6,9 +6,9 @@
 **Team:** `req-hq` — Panem Chaitanya Pavan Kumar (`2025204023`), Anjali Yadav (`2025204015`), Anshul Agrawal (`2025901015`)  
 **Repository:** `https://github.com/panemchaitanya/Agentic-Specification-Refinement`  
 **Audience:** New researchers/engineers joining Team `req-hq`, course instructors, and external reviewers  
-**Verified Live Run ID:** `eval-live-s42-2c6d69c92e53` (`eval_live_v2` / `release_bundle_live_v2`)  
-**Verdict Status:** `VERIFIED_LIVE` (Fail-Closed Mock Quarantine Passed; `16/16` Release Artifacts SHA-256 Verified)  
-**Verified Consumer Hardware (`TIER_0`):** Windows 11, AMD Radeon(TM) 660M (`2.0 GB` VRAM via DirectML/DXGI), `13.35 GB` RAM, `12` CPU cores, Python `3.15.0`, Ollama (`qwen3:4b` `Q4_K_M` / `phi4-mini`), Gemini (`gemini-3.1-flash-lite`), Groq free tier, Eclipse Temurin JRE `21.0.13.1` + Alloy `6.2`
+**Verified Live Run ID:** `eval-live-s42-2c6d69c92e53` (`eval_live_v6_full` / `release_bundle_live_v6_full` + `eval_live_v6_ablate`)  
+**Verdict Status:** `VERIFIED_LIVE` (Fail-Closed Mock Quarantine Passed; `16/16` Release Artifacts SHA-256 Verified; **0** Taxonomy Errors Across 137 Live Records)  
+**Verified Consumer Hardware (`TIER_0`):** Windows 11, AMD Radeon(TM) 660M (`2.0 GB` VRAM via DirectML/DXGI), `13.35 GB` RAM, `12` CPU cores, Python `3.15.0`, Ollama (`qwen3:4b` `Q4_K_M` / `phi4-mini`), Gemini (`gemini-3.1-flash-lite`), Groq (`openai/gpt-oss-20b`), Eclipse Temurin JRE `21.0.13.1` + Alloy `6.2`
 
 ---
 
@@ -21,16 +21,16 @@ Welcome to **ReqHQ v2**. This document serves two purposes at once:
 ### 1.1 The 30-Second Summary of What We Built and Proved
 When product managers write Product Requirement Documents (PRDs) in plain English, they routinely skip edge cases, leave non-functional targets vague (*"must be fast and secure"*), hide contradictions, and treat human operational problems as software features. If you hand that raw PRD straight to an AI coding agent, the agent does **not** ask clarifying questions—it silently guesses, writes code for its wrong assumptions, and writes unit tests that pass its own wrong code.
 
-**ReqHQ v2 (`src/reqhq/`)** fixes this upstream bottleneck on a local consumer laptop before a single line of target code is written. In our verified live study (`eval_live_v2`):
+**ReqHQ v2 (`src/reqhq/`)** fixes this upstream bottleneck on a local consumer laptop before a single line of target code is written. In our large-scale verified live study (`eval_live_v6_full`, **137 live records, `0` error events**) and live ablation study (`eval_live_v6_ablate`, **98 live records, 100% local Ollama**):
 
-- **H1 — Iterative Gap Elicitation (`SUPPORTED`):** Asking targeted, batched questions driven by 5 specialist critics recovered **`75.8%` of missing requirements** versus **`11.7%`** for single-pass prompting (`+64.2 pp`), while asking **`9.0` questions** instead of **`29.3`** for exhaustive review (**`69.3%` fewer questions**).
-- **H3 — Formal Alloy 6.2 Verification & Socio-Technical Routing (`SUPPORTED`):** Across all **16 cross-domain projects** (`31.8s` total runtime), ReqHQ v2 achieved **`100.0%` (`16/16`) routing accuracy** (`Cohen's kappa = 1.00`), caught **`16/16` logical contradictions** with live Alloy 6.2 versus **`8/16` for LLM-only review** (McNemar **`p = 0.0078`**), and improved blind ADR rubric scores from **`0.25` to `1.00`** (Wilcoxon **`p = 0.0001`**).
-- **H4 — Downstream Coding Agent Quality (36 Live Trials — Headline Finding):** When we gave the exact same live LLM coding agent 6 unseen Python engineering tasks across 3 conditions:
-  - **Condition A (`raw_prd`):** **`0 / 12` (`0.0%`)** passed hidden acceptance tests—even though it passed **`100%`** of its *own* self-written unit tests!
-  - **Condition B (`single_pass_nl_spec`):** **`3 / 12` (`25.0%`)** passed hidden acceptance tests.
-  - **Condition C (`reqhq_full_bundle`):** **`12 / 12` (`100.0%`)** passed hidden acceptance tests (McNemar **`p = 0.00049`** vs. A, **`p = 0.00391`** vs. B), with `12/12` locked Hypothesis PBT passes, `#1` AST mutation score (`0.721`), and **`0` failure events**.
-  - Automated H4 scoring flagged `REFUTED` solely because Condition A tied `1.00` on self-written unit tests while failing `100%` of real acceptance tests—quantitatively exposing the **"Self-Test Illusion of Correctness"**.
-- **H2 — Local-First Quality Parity & Cloud Cost Savings (`84.15%` Request Savings / `76.83%` Token Savings):** Local-first execution achieved **`0.000` F1 quality drop** and **beat the `>= 80%` cloud request reduction target on every single layer** (`Layer 1: 94.4%`, `Layer 2: 87.5%`, `Layer 3: 82.1%`, aggregate **`84.15%`**). Aggregate token savings reached **`76.83%`** (`3.17 pp` shy of `80%`), cleanly measuring the token cost of injecting rich formal specifications on escalated `TIER_0` coding turns.
+- **H1 — Iterative Gap Elicitation (`SUPPORTED`, `n = 14` PURE + PROMISE NFR):** Asking targeted, batched questions driven by 5 specialist critics recovered **`67.1%` of missing requirements** versus **`12.7%`** for single-pass prompting (`+54.4 pp`, Wilcoxon **`p = 0.0012`**, 95% CI `[+0.351, +0.720]`), while asking **`15.9` questions** instead of **`37.5`** for exhaustive review (**`57.5%` fewer questions**, Wilcoxon **`p = 0.0042`**) with **`0` cloud calls** (`100%` local Ollama).
+- **H2 — Local-First Quality Parity & `>= 80%` Cloud Cost Savings (`SUPPORTED`):** Local-first execution achieved **`0.000` F1 quality drop** (`0.220` vs. `0.220`) while slashing cloud requests by **`93.19%`** (`81 / 1,190`) and cloud tokens by **`83.01%`** (`164.5k / 968.2k`), beating the `>= 80%` target on **both** requests and tokens at `69.7 MB` peak Python RAM.
+- **H3 — Formal Alloy 6.2 Verification & Socio-Technical Routing (`SUPPORTED`, `n = 48` Extended Cross-Domain):** Across all **48 cross-domain projects (8 domains × 6 cases)**, ReqHQ v2 achieved **`100.0%` (`48/48`) routing accuracy** (`Cohen's kappa = 1.00`), caught **`48/48` logical contradictions** with live Alloy 6.2 versus **`24/48` for LLM-only review** (exact McNemar **`p = 1.19e-7`**), and improved blind ADR rubric scores from **`0.250` to `1.000`** (Wilcoxon **`p = 4.44e-12`**) with `0` errors.
+- **H4 — Downstream Coding Agent Quality (72 Live Trials across 12 Extended Tasks):**
+  - **Condition A (`raw_prd`):** **`0 / 24` (`0.0%`)** passed hidden acceptance tests (`21` repair stalls across `20/24` trials)—even though it scored `1.00` on its *own* self-written unit tests and `0.757` self-mutation score (**Self-Test Illusion of Correctness**).
+  - **Condition B (`single_pass_nl_spec`):** **`24 / 24` (`100.0%`)** passed hidden acceptance tests under `gemini-3.1-flash-lite` (ceiling saturation vs. `25.0%` in our canonical `eval_live_v2` pilot), yet suffered **`8` repair stalls across `8/24` trials** and lower mutation score (`0.630`).
+  - **Condition C (`reqhq_full_bundle`):** **`24 / 24` (`100.0%`)** passed hidden acceptance tests (McNemar **`p = 1.19e-7`** vs. A), **`24/24` locked Hypothesis PBT passes**, **`24/24` Alloy 6.2 non-vacuous & `pbt_lock.sha256` verified**, **`0 / 24` repair stalls (first-try perfection on every trial)**, **`+4.6%` higher mutation score than Cond B (`0.675` vs. `0.630`)**, **`#1` Pareto composite quality (`0.892`)**, and **`0` failure events**. Automated H4 formally reported `REFUTED` solely because Cond B hit the `100%` Pass@1 ceiling and Cond A tied `1.00` / `0.757` on self-written unit tests for wrong-signature code.
+- **Proposal B3 & Leave-One-Critic-Out Live Ablation (`eval_live_v6_ablate`, 98 Records, `0` Cloud Calls):** Dropping human feedback (`b3_no_human`) collapsed gap recall from **`94.29%` → `0.00%` (`-94.29 pp`)**. Dropping individual critics removed `20.2`–`25.1` findings/doc, with **`LogicalConsistencyCritic`** causing the largest unique recall loss (`-2.74 pp`), followed by **`FunctionalCompletenessCritic`** (`-1.19 pp`) and **`ProcessOperationalCritic`** (`-1.19 pp`).
 
 ### 1.2 Day-1 Glossary for New Team Members
 
@@ -39,7 +39,7 @@ When product managers write Product Requirement Documents (PRDs) in plain Englis
 | **PRD / FR / NFR** | **Product Requirement Document** (plain prose); **Functional Requirements** (what the system does); **Non-Functional Requirements** (measurable latency, security, reliability, privacy, audit rules). |
 | **SLM vs. LLM & `TIER_0`** | **Small Language Model** (4B–8B quantized model running locally via Ollama on a laptop—private and free) vs. cloud **Large Language Model** (Gemini/Groq free tiers, strictly budgeted). **`TIER_0`** is our lowest hardware tier (`<= 4 GB` VRAM, running `qwen3:4b` with `phi4-mini` fallback). |
 | **Socio-Technical Triad** | Recognizing that real systems require coordinated **Software** (code), **Process** (human SOPs, approvals, escalation), **Training** (role onboarding/certification), or **Hybrid** solutions—never forcing human workflows blindly into code. |
-| **Nygard ADR** | **Architecture Decision Record** (Context -> Decision -> Consequences). We keep **repository governance ADRs** (`docs/adr/0001`–`0023`) strictly separate from **exported target-system ADRs** (`<export>/ADRs/ADR-RXXX.md` & `ADR-AXXX.md`). |
+| **Nygard ADR** | **Architecture Decision Record** (Context -> Decision -> Consequences). We keep **repository governance ADRs** (`docs/adr/0001`–`0027`) strictly separate from **exported target-system ADRs** (`<export>/ADRs/ADR-RXXX.md` & `ADR-AXXX.md`). |
 | **Alloy 6 & Vacuous Truth** | **Alloy 6** is a lightweight formal modeling language & SAT/temporal solver. **Vacuous truth** is a famous formal-verification trap: if your axioms contradict each other, zero valid worlds exist, so every safety assertion "passes" trivially with zero counterexamples. Our **Vacuity Gate** prevents this by requiring a non-trivial `run` witness (`SAT`) before trusting any `check` assertion (`UNSAT`). |
 | **PBT (Hypothesis) & `pbt_lock.sha256`** | **Property-Based Testing** generates hundreds of randomized edge-case inputs automatically (`Hypothesis`, `>= 200` examples/property). **`pbt_lock.sha256`** hashes the generated contract & PBT files so a downstream coding agent cannot cheat by weakening failing tests. |
 | **`hidden_pass@1` & AST Mutation Score** | **`hidden_pass@1`**: whether the coding agent's final code passes an *unseen* hidden acceptance test suite (never shown in any prompt). **AST Mutation Score**: fraction of automatically injected single-site code bugs (`<` -> `<=`, `+` -> `-`, `and` -> `or`) caught ("killed") by tests via our Windows-native `ASTMutantEngine`. |
@@ -69,10 +69,10 @@ Before diving into how the code works, every new researcher must understand **ho
 | :--- | :--- | :--- | :--- |
 | **Critic Architecture & Fine-Tuning** | **3 narrow SLMs** (Security, Architecture, Performance) **fine-tuned on PROMISE NFR**, running **in parallel**. | **5 specialist critics** (Functional, NFR, Logical Consistency, Process/Ops, Training) running **sequentially** on a single quantized local SLM (`qwen3:4b` `Q4_K_M`, `"think": False`, strict JSON + deterministic heuristics). *(DistilBERT NFR fine-tuning was piloted in v1 `training/` only.)* | **Intentional Adaptation:** Running 3 separate fine-tuned models in parallel thrashes VRAM on a `2.0 GB` laptop; sequential `<= 5,500`-char calls on 1 loaded model + 2 new socio-technical critics eliminated thrashing and expanded coverage. |
 | **Output Scope** | Software-only FR + NFR specification with trace links. | **Socio-Technical Triad** (`Software`/`Process`/`Training`/`Hybrid`), exported Routing/Assumption ADRs, Functional Core `Design.md`, **Two-Layer Literate Alloy 6 + Vacuity Gate**, and **Dual-Layer Pydantic/Hypothesis PBT + `pbt_lock.sha256`**. | **Major Value-Add Expansion:** Addresses real-world organizational boundaries and bridges formal specs directly to executable downstream code verification. |
-| **Experimental Arms / Conditions (`B1`–`B4` vs. `Cond A/B/C`)** | **4 spec-extraction baselines (`B1`–`B4`)**: `B1` single LLM, `B2` orchestrator + LLM critics, `B3` pipeline without human input, `B4` ask-everything human review; plus **leave-one-critic-out ablations**; **3 replicates**. | **Layer 1** compares iterative targeted questioning against Single-Pass (`B1`) and Exhaustive Review (`B4`), plus Local-First vs. All-Cloud (`B2`). **Layer 3** evaluates **3 downstream coding arms (`Cond A`, `Cond B`, `Cond C`)** across **2 replicates** (`--replicates 3` supported). | **Partial Deviation (Flagged Honestly):** Standalone `B3` (no-human-input arm) and leave-one-critic-out ablation tables were not executed as separate live runs in `eval_live_v2`, and `replicates=2` was used instead of `3` to fit `TIER_0` laptop runtime (~28 min). |
-| **Hypotheses (`H1`–`H3` -> `H1`–`H4`)** | `H1` (NFR recall > single LLM, precision drop `<= 0.03`); `H2` (SLM within `0.05` F1 of LLM critics at lower cost); `H3` (targeted Qs `>= 95%` completeness with `>= 50%` fewer Qs). | Unified into 4 fail-closed hypotheses: **`H1`** (iterative recall > single-pass & fewer Qs than exhaustive), **`H2`** (`<= 0.05` F1 drop AND **`>= 80%` cloud req & token reduction**), **`H3`** (Alloy 6.2 contradictions > LLM-only & ADR rubric > software-only), **`H4`** (Cond C > Cond A & Cond B on downstream code-gen). | **Refined & Strengthened:** Added formal verification (`H3`) and executable code-generation (`H4`), and tightened `H2` with an explicit `>= 80%` quantitative cloud-reduction gate. |
-| **Datasets & Human Study** | Pair PRDs with KEPs, Rust/Python RFCs, PURE, and PROMISE NFR; 2-annotator ground truth + 20% manual match check + optional classmate human study. | Used **3 human-verified `FROZEN` PURE dev docs** (`cctns`, `gamma_j`, `dii`; `test` split strictly untouched), curated **16-case cross-domain socio-technical benchmark**, and **6 greenfield Python coding tasks** with unseen hidden acceptance suites; simulated human via deterministic `FrozenOracleSimulator`. | **Scope Adaptation:** Replaced KEPs/Rust/Python RFCs (risk of LLM training-data contamination) with fresh, leak-proof cross-domain and greenfield coding benchmarks; dual-annotator `cohens_kappa` tooling is built (`adjudication.py`), while the optional classmate human study remains future work. |
-| **Ingestion, Security & State** | Not specified in 1-page proposal (v1 used manual paste, `.env`, 120K truncation, in-memory Streamlit). | Added Day-1 read-only GDrive/SharePoint connectors, **0% truncation** >160K chars, Windows DPAPI + Fernet encrypted vault, Ollama auto-bootstrap, dual SQLite+JSONL event log, 23-ADR Nygard governance, and 100.00% line coverage. | **Production Hardening:** Directly resolves v1's mid-submission operational failures (`README.md`). |
+| **Experimental Arms / Conditions (`B1`–`B4` vs. `Cond A/B/C`)** | **4 spec-extraction baselines (`B1`–`B4`)**: `B1` single LLM, `B2` orchestrator + LLM critics, `B3` pipeline without human input, `B4` ask-everything human review; plus **leave-one-critic-out ablations**; **3 replicates**. | **Layer 1** compares iterative targeted questioning against Single-Pass (`B1`) and Exhaustive Review (`B4`), plus Local-First vs. All-Cloud (`B2`). **`reqhq eval ablate` (`eval_live_v6_ablate`)** executes standalone **`B3` (`b3_no_human`)** and all **5 leave-one-critic-out arms** across all 14 dev projects (98 live records). **Layer 3** evaluates **3 downstream coding arms (`Cond A`, `Cond B`, `Cond C`)** across **12 tasks × 2 replicates = 72 trials** (`--replicates 3` supported). | **Closed in v6 (`ADR-0024`/`0027`):** Standalone `B3` and all 5 leave-one-critic-out live ablations are now completed (`98/98` live records). `replicates=2` (instead of `3`) was used for `TIER_0` laptop runtime tractability. |
+| **Hypotheses (`H1`–`H3` -> `H1`–`H4`)** | `H1` (NFR recall > single LLM, precision drop `<= 0.03`); `H2` (SLM within `0.05` F1 of LLM critics at lower cost); `H3` (targeted Qs `>= 95%` completeness with `>= 50%` fewer Qs). | Unified into 4 fail-closed hypotheses: **`H1`** (iterative recall > single-pass & fewer Qs than exhaustive), **`H2`** (`<= 0.05` F1 drop AND **`>= 80%` cloud req & token reduction**), **`H3`** (Alloy 6.2 contradictions > LLM-only & ADR rubric > software-only), **`H4`** (Cond C > Cond A & Cond B on downstream code-gen). | **Refined & Strengthened:** Added formal verification (`H3`) and executable code-generation (`H4`), and tightened `H2` with an explicit `>= 80%` quantitative cloud-reduction gate (**H1, H2, H3 all `SUPPORTED` in `eval_live_v6_full`**). |
+| **Datasets & Human Study** | Pair PRDs with KEPs, Rust/Python RFCs, PURE, and PROMISE NFR; 2-annotator ground truth + 20% manual match check + optional classmate human study. | Used **14 human-verified `FROZEN` dev projects** (3 PURE + 11 PROMISE NFR / 437 requirements; `test` split strictly untouched), **48-case (8-domain) extended cross-domain socio-technical benchmark**, and **12 greenfield Python coding tasks** with unseen hidden acceptance suites; simulated human via deterministic `FrozenOracleSimulator`. | **Scope Adaptation:** Replaced KEPs/Rust/Python RFCs (risk of LLM training-data contamination) with fresh, leak-proof cross-domain and greenfield coding benchmarks; dual-annotator `cohens_kappa` tooling is built (`adjudication.py`), while the optional classmate human study remains future work. |
+| **Ingestion, Security & State** | Not specified in 1-page proposal (v1 used manual paste, `.env`, 120K truncation, in-memory Streamlit). | Added Day-1 read-only GDrive/SharePoint connectors, deterministic PDF Cleaner v2 + TF-IDF Semantic Chunker (`-49.98%` raw-to-LLM chars), **0% truncation** >160K chars, Windows DPAPI + Fernet encrypted vault, Ollama auto-bootstrap, dual SQLite+JSONL event log, **27-ADR Nygard governance**, and **100.00% line coverage**. | **Production Hardening:** Directly resolves v1's mid-submission operational failures (`README.md`). |
 
 ---
 
@@ -174,81 +174,104 @@ If you read our original 1-page proposal (`Project_Proposal_ReqHQ.pdf`), you wil
 
 | Original Proposal Arm | Proposal Definition | Where It Lives in ReqHQ v2 |
 | :--- | :--- | :--- |
-| **`B1` (Single LLM)** | Single monolithic LLM given the raw PRD | **Layer 1:** `single_pass_recall` baseline (`11.7%` recall). **Layer 3:** **Condition A (`raw_prd`)** (`0%` hidden `Pass@1`). |
-| **`B2` (Orchestrator + Cloud LLM Critics)** | Full orchestrator running cloud LLMs for every critic | **Layer 1 & Layer 4:** `all_cloud_f1` / `all_cloud_baseline_requests` & `all_cloud_baseline_tokens` (used to evaluate **H2** parity & cloud reduction). |
-| **`B3` (Pipeline Without Human Input)** | Our pipeline with SLM critics and zero human answers | Partially represented by `finalize --accept-defaults` (Assumption ADRs) and Layer 3 **Condition B**; a dedicated standalone `B3` zero-question live table is noted as a **Proposal Deviation** (Section 3.1). |
-| **`B4` (Ask-Everything Human Review)** | Asking the human to review every single requirement clause | **Layer 1:** `exhaustive_baseline_questions` (`29.33` questions/doc vs. `9.00` targeted questions = **`-69.3%` fewer questions**). |
+| **`B1` (Single LLM)** | Single monolithic LLM given the raw PRD | **Layer 1:** `single_pass_recall` baseline (`12.7%` recall across 14 docs). **Layer 3:** **Condition A (`raw_prd`)** (`0/24 = 0%` hidden `Pass@1`). |
+| **`B2` (Orchestrator + Cloud LLM Critics)** | Full orchestrator running cloud LLMs for every critic | **Layer 1 & Layer 4:** `all_cloud_f1` / `all_cloud_baseline_requests` & `all_cloud_baseline_tokens` (used to evaluate **H2** parity & cloud reduction: **`93.19%`** req / **`83.01%`** token reduction). |
+| **`B3` (Pipeline Without Human Input)** | Our pipeline with SLM critics and zero human answers | **Standalone Live Ablation (`eval_live_v6_ablate`):** `b3_no_human` arm across all 14 dev projects (`0.00%` gap recall vs. `94.29%` for `full_5_critics` = **`-94.29 pp`**; Section 8.7), plus `finalize --accept-defaults` Assumption ADRs. |
+| **`B4` (Ask-Everything Human Review)** | Asking the human to review every single requirement clause | **Layer 1:** `exhaustive_baseline_questions` (`37.50` questions/doc vs. `15.93` targeted questions = **`-57.5%` fewer questions**, `p = 0.0042`). |
 
 ### 7.3 The Four Orthogonal Evaluation Layers & Scientific Honesty Guarantees
-- **Layer 1 (Gap Detection — Frozen PURE Dev Split):** 3 human-verified `FROZEN` dev docs (`pure-0000_-_cctns`, `pure-0000_-_gamma_j`, `pure-1999_-_dii`; `--split dev` strictly forbids touching `data/frozen/*/test/`). `GapInjector` strips 30% of clauses (`seed=42..44`, zero verbatim leakage); `FrozenOracleSimulator` answers strictly from stripped clauses.
-- **Layer 2 (Socio-Technical Routing & Alloy 6.2):** All **16 cross-domain projects** (`data/benchmarks/cross_domain/cases.json`: 4 domains × 4 cases = 8 one-liners + 8 multi-paragraph PRDs).
-- **Layer 3 (Downstream Coding Harness):** **6 greenfield Python tasks × 3 conditions × 2 replicates = 36 live trials**, scored post-generation by unseen `hidden_tests/test_acceptance.py` (zero prompt leakage continuously proven by Hypothesis PBT `test_pbt_condition_prompts_never_leak_hidden_tests`) and Windows `ASTMutantEngine` (`max_mutants=20`).
-- **Layer 4 (Consumer `TIER_0` Telemetry):** Pure-stdlib Windows `GetProcessMemoryInfo` peak RAM, `HardwareProfiler` VRAM, local-only step share, and single-source cloud savings.
+- **Layer 1 (Gap Detection — Frozen PURE + PROMISE NFR Dev Split, `n = 14`):** 3 human-verified `FROZEN` PURE dev docs (`cctns`, `gamma_j`, `dii`) + 11 SHA-256-verified PROMISE NFR dev projects (`437` human-labeled requirements; `--split dev` strictly forbids touching `data/frozen/*/test/`). `GapInjector` strips 30% of clauses (`seed=42..55`, zero verbatim leakage); `FrozenOracleSimulator` answers strictly from stripped clauses.
+- **Layer 2 (Socio-Technical Routing & Alloy 6.2, `n = 48`):** All **48 extended cross-domain projects** (`data/benchmarks/cross_domain/cases_extended.json`: 8 domains × 6 cases = 24 one-liners + 24 multi-paragraph PRDs).
+- **Layer 3 (Downstream Coding Harness, `72` Live Trials):** **12 extended greenfield Python tasks × 3 conditions × 2 replicates = 72 live trials**, scored post-generation by unseen `hidden_tests/test_acceptance.py` (zero prompt leakage continuously proven by Hypothesis PBT `test_pbt_condition_prompts_never_leak_hidden_tests`) and Windows `ASTMutantEngine` (`max_mutants=20`).
+- **Layer 4 (Consumer `TIER_0` Telemetry) & Ablations (`eval_live_v6_ablate`):** Pure-stdlib Windows `GetProcessMemoryInfo` peak RAM (`69.7 MB`), `HardwareProfiler` VRAM, local-only step share, single-source cloud savings, plus **98 live ablation records** (7 arms × 14 projects: `full_5_critics`, `b3_no_human`, and 5 leave-one-critic-out arms).
 - **Statistics & Mock Quarantine:** Zero-dependency pure Python (`2,000`-resample paired bootstrap CIs, exact two-sided McNemar tests, Wilcoxon signed-rank tests). `--strict-live` fails closed (`MockRunQuarantineError`) on any mock, under-replicated, unverified-gold, or tampered record.
 
 ---
 
-## 8. Complete `VERIFIED_LIVE` Empirical Results (`eval_live_v2`, `seed=42`)
+## 8. Complete `VERIFIED_LIVE` Empirical Results (`eval_live_v6_full` + `eval_live_v6_ablate`, `seed=42`)
 
 ### 8.1 Master Hypothesis Verdict Summary (H1–H4)
 
-| ID | Hypothesis | Key Observed Metrics | Non-Parametric Statistics & 95% Bootstrap CIs | Automated Verdict | Researcher's Synthesis |
+| ID | Hypothesis | Key Observed Metrics (`eval_live_v6_full`) | Non-Parametric Statistics & 95% Bootstrap CIs | Automated Verdict | Researcher's Synthesis |
 | :--- | :--- | :--- | :--- | :---: | :--- |
-| **H1** | Iterative Gap Elicitation & Question Efficiency | Iterative recall **`0.7583`** vs. single-pass `0.1167` (`+64.2 pp`); questions **`9.00`** vs. exhaustive `29.33` (`-69.3%`), `n=3` | Recall diff `0.6417` `[0.3000, 0.8750]`; Qs diff `-20.3333` `[-28.00, -15.00]` (Wilcoxon `p=0.25`, min exact `p` for `n=3`) | **`SUPPORTED`** | Consistent gains on all 3 PURE dev docs; 95% bootstrap CIs strictly exclude zero on both recall and question savings. |
-| **H2** | Local-First Quality Parity (`<= 0.05` F1 drop) & `>= 80%` Cloud Reduction | F1 parity **`0.2584` vs. `0.2584`** (`diff = 0.0000`); Cloud **request** reduction **`84.15%`** (`65/410`); Cloud **token** reduction **`76.83%`** (`111.0k/479.4k`) | F1 diff `0.0000` `[0.0000, 0.0000]` (`p=1.0000`) | **`REFUTED`** *(tokens missed by `3.17 pp`)* | **Parity PASSED** & **request savings PASSED (`>= 80%`) on every layer** (`94.4%`, `87.5%`, `82.1%`). Richer Cond C formal bundles raise tokens/call on Layer 3 escalations (`76.83%` overall). |
-| **H3** | Alloy 6.2 Formal Verification & Socio-Technical Routing Quality | Alloy caught **`16/16`** contradictions vs. LLM-only `8/16`; route acc **`100%`** (`kappa=1.0`); ADR rubric **`1.000`** vs. software-only `0.250` (`n=16`) | Contradictions McNemar **`p = 0.0078`** (`b=8, c=0`); Rubric Wilcoxon **`p = 0.0001`**, diff `0.75` `[0.75, 0.75]` | **`SUPPORTED`** | Decisive, statistically significant win across all 16 cross-domain projects in `31.8s` total wall time. |
-| **H4** | Downstream Code-Gen: Cond C > Cond A & Cond C > Cond B (`n=12` pairs each) | Hidden `Pass@1`: **C `1.000` (`12/12`)** vs. B `0.250` (`3/12`) vs. A `0.000` (`0/12`); PBT pass: **C `1.000`** vs. B `0.250` vs. A `1.000` *(self-tests)*; Mutation: **C `0.7212`** vs. A `0.7106` vs. B `0.1618` | `Pass@1`: C>A **`p = 0.00049`**, C>B **`p = 0.00391`**; PBT: C>B **`p = 0.00391`**, C vs A `p=1.000`; Mutation: C>B **`p = 0.00439`**, C vs A `p=0.7598` | **`REFUTED`** *(Cond A self-test tie)* | **Cond C ranked #1 on every metric** and achieved **`100%` unseen acceptance**. Automated `REFUTED` stems solely from Cond A tying `1.00` on its own *self-written* unit tests while failing `12/12` real tests (**Self-Test Illusion of Correctness**). |
+| **H1** | Iterative Gap Elicitation & Question Efficiency (`n = 14`) | Iterative recall **`0.6706`** vs. single-pass `0.1268` (`+54.4 pp`); questions **`15.93`** vs. exhaustive `37.50` (`-57.5%`), **`0` cloud calls** | Recall Wilcoxon **`p = 0.0012`**, diff `0.5438` `[0.3508, 0.7203]`; Qs Wilcoxon **`p = 0.0042`**, diff `-21.57` `[-35.71, -9.50]` | **`SUPPORTED`** | Statistically significant gains across 14 PURE + PROMISE NFR projects at 100% local Ollama inference (`0` cloud calls). |
+| **H2** | Local-First Quality Parity (`<= 0.05` F1 drop) & `>= 80%` Cloud Reduction | F1 parity **`0.2196` vs. `0.2196`** (`diff = 0.0000`); Cloud **request** reduction **`93.19%`** (`81/1,190`); Cloud **token** reduction **`83.01%`** (`164.5k/968.2k`) | F1 diff `0.0000` `[0.0000, 0.0000]` (`p = 1.0000`) | **`SUPPORTED`** | **Passed every H2 gate** — zero F1 loss while exceeding the `>= 80%` threshold on **both** cloud requests (`93.2%`) and cloud tokens (`83.0%`). |
+| **H3** | Alloy 6.2 Formal Verification & Socio-Technical Routing Quality (`n = 48`) | Alloy caught **`48/48`** contradictions vs. LLM-only `24/48`; route acc **`100%`** (`kappa=1.0`); ADR rubric **`1.000`** vs. software-only `0.250` | Contradictions McNemar **`p = 1.19e-7`** (`b=24, c=0`); Rubric Wilcoxon **`p = 4.44e-12`**, diff `0.75` `[0.75, 0.75]` | **`SUPPORTED`** | Perfect `48/48` score across 8 domains (24 one-liners + 24 multi-paragraph PRDs) with zero Alloy syntax, vacuity, or UNSAT errors. |
+| **H4** | Downstream Code-Gen: Cond C > Cond A & Cond C > Cond B (`n = 24` pairs each) | Hidden `Pass@1`: **C `1.000` (`24/24`)** vs. B `1.000` (`24/24`) vs. A `0.000` (`0/24`); Repair Stalls: **C `0/24`** vs. B `8/24` vs. A `20/24`; Mutation: **C `0.6751`** vs. B `0.6295` vs. A `0.7572` *(self-tests)* | `Pass@1`: C>A **`p = 1.19e-7`**, C vs B `p = 1.000` *(ceiling)*; Mutation C vs B `+0.0456` (`p = 0.1935`); Pareto quality: **C `0.8917` (#1)** vs. B `0.8765` vs. A `0.5857` | **`REFUTED`** *(Cond B ceiling + Cond A self-test artifact)* | **Cond C achieved `24/24 (100%)` unseen acceptance with `0` repair stalls and `#1` Pareto quality (`0.892`)**, beating Cond B on stalls (`0` vs `8`) and mutation (`+4.6%`). Under `gemini-3.1-flash-lite`, Cond B saturated at `100%` Pass@1 (vs `25%` in our canonical `eval_live_v2` pilot where Cond C won `p=0.0039`), and Cond A scored `0.757` on self-written tests for `0%`-passing code. |
 
-### 8.2 Layer 1 Breakdown: Frozen PURE Dev Elicitation (`H1`)
+### 8.2 Layer 1 Breakdown: 14 Frozen PURE + PROMISE NFR Dev Projects (`H1`, 100% Local Ollama)
 
-| Frozen PURE Dev Document | Total Clauses | Single-Pass Recall (`B1`) | Iterative Recall (Ours) | Questions Asked | Exhaustive Baseline (`B4`) | Redundant Q Rate | Local-First F1 (= All-Cloud F1 `B2`) | Cloud Reqs (vs. All-Cloud) | Cloud Tokens (vs. All-Cloud) |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `pure-0000_-_cctns` | 28 | `0.1250` | **`0.8750`** | 10 | 28 | `0.100` | `0.1795` | `1 / 20` (`-95.0%`) | `795 / 12,400` (`-93.6%`) |
-| `pure-0000_-_gamma_j` | 25 | `0.1250` | **`1.0000`** | 10 | 25 | `0.100` | `0.1818` | `1 / 20` (`-95.0%`) | `807 / 12,400` (`-93.5%`) |
-| `pure-1999_-_dii` | 35 | `0.1000` | **`0.4000`** | 7 | 35 | `0.000` | `0.4138` | `1 / 14` (`-92.9%`) | `772 / 8,680` (`-91.1%`) |
-| **Mean / Total** | **88** | **`0.1167`** | **`0.7583`** | **`9.00`** | **`29.33`** | **`0.067`** | **`0.2584`** | **`3 / 54` (`-94.4%`)** | **`2,374 / 33,480` (`-92.9%`)** |
+| Frozen Dev Project | Single-Pass Recall (`B1`) | Iterative Recall (Ours) | Questions Asked | Exhaustive Baseline (`B4`) | Redundant Q Rate | Local-First F1 (= All-Cloud `B2`) | Cloud Reqs (vs. All-Cloud) | Cloud Tokens (vs. All-Cloud) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `pure-0000_-_cctns` | `0.1250` | **`0.8750`** | 23 | 28 | `0.130` | `0.0828` | `0 / 46` (`-100%`) | `0 / 28,520` |
+| `pure-0000_-_gamma_j` | `0.1250` | **`1.0000`** | 9 | 25 | `0.556` | `0.2000` | `0 / 18` (`-100%`) | `0 / 11,160` |
+| `pure-1999_-_dii` | `0.1000` | **`0.5000`** | 15 | 35 | `0.200` | `0.4000` | `0 / 30` (`-100%`) | `0 / 18,600` |
+| `promise-nfr-proj-02` | `0.0833` | **`0.8333`** | 13 | 40 | `0.385` | `0.3614` | `0 / 26` (`-100%`) | `0 / 16,120` |
+| `promise-nfr-proj-05` | `0.0455` | `0.0000` | 17 | 73 | `0.000` | `0.0000` | `0 / 34` (`-100%`) | `0 / 21,080` |
+| `promise-nfr-proj-06` | `0.0455` | **`0.9091`** | 16 | 74 | `0.188` | `0.2198` | `0 / 32` (`-100%`) | `0 / 19,840` |
+| `promise-nfr-proj-08` | `0.0357` | **`0.5000`** | 17 | 92 | `0.176` | `0.4516` | `0 / 34` (`-100%`) | `0 / 21,080` |
+| `promise-nfr-proj-09` | `0.1429` | **`1.0000`** | 10 | 24 | `0.200` | `0.5714` | `0 / 20` (`-100%`) | `0 / 12,400` |
+| `promise-nfr-proj-10` | `0.0625` | **`0.9375`** | 19 | 52 | `0.579` | `0.0997` | `0 / 38` (`-100%`) | `0 / 23,560` |
+| `promise-nfr-proj-11` | `0.2500` | **`0.7500`** | 17 | 13 | `0.412` | `0.2034` | `0 / 34` (`-100%`) | `0 / 21,080` |
+| `promise-nfr-proj-12` | `0.1429` | **`1.0000`** | 21 | 22 | `0.191` | `0.0909` | `0 / 42` (`-100%`) | `0 / 26,040` |
+| `promise-nfr-proj-13` | `0.1667` | **`0.8333`** | 11 | 19 | `0.273` | `0.2985` | `0 / 22` (`-100%`) | `0 / 13,640` |
+| `promise-nfr-proj-14` | `0.2000` | `0.0000` | 18 | 16 | `0.000` | `0.0000` | `0 / 36` (`-100%`) | `0 / 22,320` |
+| `promise-nfr-proj-15` | `0.2500` | `0.2500` | 17 | 12 | `0.118` | `0.0952` | `0 / 34` (`-100%`) | `0 / 21,080` |
+| **Mean / Total (`n = 14`)** | **`0.1268`** | **`0.6706`** | **`15.93`** | **`37.50`** | **`0.243`** | **`0.2196`** | **`0 / 446` (`-100.0%`)** | **`0 / 276,520` (`-100.0%`)** |
 
-### 8.3 Layer 2 Breakdown: All 16 Cross-Domain Projects with Live Alloy 6.2 (`H3`)
+### 8.3 Layer 2 Breakdown: All 48 Extended Cross-Domain Projects with Live Alloy 6.2 (`H3`)
 
-| Domain | Projects (`one_liner` / `multi_paragraph`) | Route Accuracy | Cohen's $\kappa$ | Alloy 6.2 Caught | LLM-Only Caught | Routing ADR Rubric | Software-Only Rubric | Total Domain Time |
+| Domain (8 Domains × 6 Cases) | Case IDs (`3` One-Liners + `3` Multi-Paragraph) | Route Accuracy | Cohen's $\kappa$ | Alloy 6.2 Caught | LLM-Only Caught | Routing ADR Rubric | Software-Only Rubric | Domain Time |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `fintech_settlements` | `FIN-01`, `FIN-02` / `FIN-03`, `FIN-04` | `1.000` (`4/4`) | `1.000` | **`4 / 4`** | `2 / 4` | `1.000` | `0.250` | `8.19s` |
-| `healthcare_operations` | `HLT-01`, `HLT-02` / `HLT-03`, `HLT-04` | `1.000` (`4/4`) | `1.000` | **`4 / 4`** | `2 / 4` | `1.000` | `0.250` | `8.05s` |
-| `inventory_logistics` | `INV-01`, `INV-02` / `INV-03`, `INV-04` | `1.000` (`4/4`) | `1.000` | **`4 / 4`** | `2 / 4` | `1.000` | `0.250` | `7.79s` |
-| `enterprise_it_hr` | `ENT-01`, `ENT-02` / `ENT-03`, `ENT-04` | `1.000` (`4/4`) | `1.000` | **`4 / 4`** | `2 / 4` | `1.000` | `0.250` | `7.74s` |
-| **All 16 Projects** | **8 One-Liners + 8 Multi-Paragraph PRDs** | **`100.0%`** | **`1.000`** | **`16 / 16`** | **`8 / 16`** | **`1.000`** | **`0.250`** | **`31.78s`** |
+| `aviation_safety` | `AVN-01`..`AVN-06` | `1.000` (`6/6`) | `1.000` | **`6 / 6`** | `3 / 6` | `1.000` | `0.250` | `314.98s` |
+| `cloud_iam_security` | `IAM-01`..`IAM-06` | `1.000` (`6/6`) | `1.000` | **`6 / 6`** | `3 / 6` | `1.000` | `0.250` | `434.02s` |
+| `ecommerce_payments` | `ECO-01`..`ECO-06` | `1.000` (`6/6`) | `1.000` | **`6 / 6`** | `3 / 6` | `1.000` | `0.250` | `327.84s` |
+| `enterprise_it_hr` | `ENT-01`..`ENT-06` | `1.000` (`6/6`) | `1.000` | **`6 / 6`** | `3 / 6` | `1.000` | `0.250` | `310.56s` |
+| `fintech_settlements` | `FIN-01`..`FIN-06` | `1.000` (`6/6`) | `1.000` | **`6 / 6`** | `3 / 6` | `1.000` | `0.250` | `360.09s` |
+| `healthcare_operations` | `HLT-01`..`HLT-06` | `1.000` (`6/6`) | `1.000` | **`6 / 6`** | `3 / 6` | `1.000` | `0.250` | `343.01s` |
+| `inventory_logistics` | `INV-01`..`INV-06` | `1.000` (`6/6`) | `1.000` | **`6 / 6`** | `3 / 6` | `1.000` | `0.250` | `339.25s` |
+| `telecom_sla_ops` | `TEL-01`..`TEL-06` | `1.000` (`6/6`) | `1.000` | **`6 / 6`** | `3 / 6` | `1.000` | `0.250` | `350.32s` |
+| **All 48 Projects** | **24 One-Liners + 24 Multi-Paragraph PRDs** | **`100.0%`** | **`1.000`** | **`48 / 48`** | **`24 / 48`** | **`1.000`** | **`0.250`** | **`2,780.08s`** |
 
-**Insight for New Researchers:** LLM-only review caught contradictions in the 8 verbose `multi_paragraph` PRDs where conflicting clauses sat side-by-side, yet **missed all 8 subtle contradictions in concise `one_liner` prompts**, whereas live Alloy 6.2 relational checking caught **`16/16`** (`p = 0.0078`) with zero syntax or vacuity errors.
+**Insight for New Researchers:** LLM-only review caught contradictions in the 24 verbose `multi_paragraph` PRDs where conflicting clauses sat side-by-side, yet **missed all 24 subtle contradictions in concise `one_liner` prompts**, whereas live Alloy 6.2 relational checking caught **`48/48`** (McNemar **`p = 1.19e-7`**) with zero syntax or vacuity errors.
 
-### 8.4 Layer 3 Breakdown: 36 Live Coding Trials & The "Self-Test Illusion of Correctness" (`H4`)
+### 8.4 Layer 3 Breakdown: 72 Live Coding Trials Across 12 Extended Tasks (`H4`)
 
-| Coding Task | Domain | Cond A (`raw_prd`): Hidden Pass / Self-PBT / Mut | Cond B (`single_pass_nl_spec`): Hidden Pass / Self-PBT / Mut | Cond C (`reqhq_full_bundle`): Hidden Pass / Locked PBT / Mut | Cond C Alloy Non-Vacuous & Lock |
+| Coding Task | Domain | Cond A (`raw_prd`): Pass / Self-PBT / Mut / Stalls | Cond B (`single_pass_nl_spec`): Pass / PBT / Mut / Stalls | Cond C (`reqhq_full_bundle`): Pass / Lock-PBT / Mut / Stalls | Cond C Alloy & Lock |
 | :--- | :--- | :---: | :---: | :---: | :---: |
-| `refund_sla_engine` | Fintech Settlements | `0/2` / `1.00` / `0.500` | `0/2` / `0.00` / `0.000` | **`2/2` / `1.00` / `0.333`** | `2/2` Verified |
-| `triage_escalation_queue` | Healthcare Ops | `0/2` / `1.00` / `0.732` | `0/2` / `0.00` / `0.000` | **`2/2` / `1.00` / `0.900`** | `2/2` Verified |
-| `cold_chain_inventory` | Inventory Logistics | `0/2` / `1.00` / `0.579` | `1/2` / `0.50` / `0.324` | **`2/2` / `1.00` / `0.706`** | `2/2` Verified |
-| `access_approval_workflow` | Enterprise IT/HR | `0/2` / `1.00` / `0.786` | `0/2` / `0.00` / `0.000` | **`2/2` / `1.00` / `0.800`** | `2/2` Verified |
-| `loan_disbursement_gate` | Fintech Compliance | `0/2` / `1.00` / `0.667` | `2/2` / `1.00` / `0.647` | **`2/2` / `1.00` / `0.588`** | `2/2` Verified |
-| `incident_shift_handover` | Operations / SRE | `0/2` / `1.00` / `1.000` | `0/2` / `0.00` / `0.000` | **`2/2` / `1.00` / `1.000`** | `2/2` Verified |
-| **Overall (`n = 12` / cond)** | **All 6 Tasks (`36` trials)** | **`0/12 (0.0%)`** / `1.00` / `0.711` | **`3/12 (25.0%)`** / `0.25` / `0.162` | **`12/12 (100.0%)` / `1.00` / `0.721`** | **`12/12 (100%)`** |
+| `refund_sla_engine` | Fintech Settlements | `0/2` / `1.00` / `0.610` / `2` | `2/2` / `1.00` / `0.467` / `0` | **`2/2` / `1.00` / `0.333` / `0`** | `2/2` Verified |
+| `triage_escalation_queue` | Healthcare Ops | `0/2` / `1.00` / `0.816` / `2` | `2/2` / `1.00` / `0.800` / `2` | **`2/2` / `1.00` / `1.000` / `0`** | `2/2` Verified |
+| `cold_chain_inventory` | Inventory Logistics | `0/2` / `1.00` / `1.000` / `2` | `2/2` / `1.00` / `0.667` / `2` | **`2/2` / `1.00` / `0.647` / `0`** | `2/2` Verified |
+| `access_approval_workflow` | Enterprise IT/HR | `0/2` / `1.00` / `0.817` / `3` | `2/2` / `1.00` / `0.800` / `0` | **`2/2` / `1.00` / `0.750` / `0`** | `2/2` Verified |
+| `loan_disbursement_gate` | Fintech Compliance | `0/2` / `1.00` / `0.583` / `2` | `2/2` / `1.00` / `0.667` / `0` | **`2/2` / `1.00` / `0.647` / `0`** | `2/2` Verified |
+| `incident_shift_handover` | Operations / SRE | `0/2` / `1.00` / `1.000` / `2` | `2/2` / `1.00` / `1.000` / `0` | **`2/2` / `1.00` / `1.000` / `0`** | `2/2` Verified |
+| `breakglass_iam_elevation` | Cloud IAM Security | `0/2` / `1.00` / `0.769` / `0` | `2/2` / `1.00` / `0.600` / `0` | **`2/2` / `1.00` / `0.800` / `0`** | `2/2` Verified |
+| `clinical_dosage_guard` | Healthcare Safety | `0/2` / `1.00` / `0.443` / `2` | `2/2` / `1.00` / `0.500` / `0` | **`2/2` / `1.00` / `0.467` / `0`** | `2/2` Verified |
+| `customs_export_hold_engine` | Supply Chain | `0/2` / `1.00` / `0.826` / `2` | `2/2` / `1.00` / `0.733` / `0` | **`2/2` / `1.00` / `0.800` / `0`** | `2/2` Verified |
+| `payment_idempotency_ledger` | E-Commerce Payments | `0/2` / `1.00` / `0.500` / `2` | `2/2` / `1.00` / `0.562` / `2` | **`2/2` / `1.00` / `0.500` / `0`** | `2/2` Verified |
+| `runway_clearance_interlock` | Aviation Safety | `0/2` / `1.00` / `0.889` / `0` | `2/2` / `1.00` / `0.229` / `2` | **`2/2` / `1.00` / `0.545` / `0`** | `2/2` Verified |
+| `telecom_qos_throttle_gate` | Telecom SLA Ops | `0/2` / `1.00` / `0.833` / `2` | `2/2` / `1.00` / `0.529` / `0` | **`2/2` / `1.00` / `0.611` / `0`** | `2/2` Verified |
+| **Overall (`n = 24` / cond)** | **All 12 Tasks (`72` trials)** | **`0/24 (0.0%)`** / `1.00` / `0.757` / `21` | **`24/24 (100%)`** / `1.00` / `0.630` / `8` | **`24/24 (100%)` / `1.00` / `0.675` / `0`** | **`24/24 (100%)`** |
 
-**Why This Finding Matters:** Look closely at Condition A's row: **`0%` hidden acceptance**, yet **`100%` self-test pass rate** and **`71.1%` self-mutation score**! Because Condition A has no external locked PBT suite, the coding agent wrote code for its *own* invented interpretation of the ambiguous PRD and wrote unit tests confirming those exact wrong assumptions. That is why self-tests alone create a dangerous **illusion of correctness**—and why Condition C's formally verified, tamper-locked ReqHQ bundle is essential to jump from **`0%` -> `100%` (`12/12`)** real-world correctness.
+**Why This Finding Matters (Canonical Pilot `v2` + Large-Scale `v6` Synthesis):**
+- **Self-Test Illusion of Correctness (`Cond A`):** Across all `24/24` trials (`0.0%` hidden acceptance), Condition A invented wrong function signatures and assumptions from the ambiguous PRD, yet passed `100%` of its *own* self-written unit tests with `0.757` self-mutation score and `21` repair stalls.
+- **First-Shot Reliability & Formal Guarantees (`Cond C` vs. `Cond B`):** In our canonical Phase 5 pilot (`eval_live_v2`, 6 tasks), Condition C outperformed Condition B decisively on hidden `Pass@1` (`12/12 = 100%` vs. `3/12 = 25%`, McNemar `p = 0.0039`). In `eval_live_v6_full` (12 tasks, with improved multi-line codegen prompting and full Gemini/Groq failover), Condition B also reached the `24/24` Pass@1 ceiling—yet Condition C still beat Condition B on **zero repair stalls (`0/24` vs. `8/24` stalled trials)**, **AST mutation score (`0.675` vs. `0.630`, `+4.6%`, e.g., `runway_clearance_interlock` `0.545` vs. `0.229`)**, **formal Alloy 6.2 non-vacuity + tamper-locked PBT verification (`24/24` vs. `0/24`)**, and **#1 Pareto composite quality (`0.8917` vs. `0.8765`)**.
 
-### 8.5 Layer 4 Breakdown: Consumer `TIER_0` Hardware & Cloud Cost Trade-Off (`H2`)
+### 8.5 Layer 4 Breakdown: Consumer `TIER_0` Hardware & Cloud Cost Trade-Off (`H2` = `SUPPORTED`)
 
 | Evaluation Stage | Total Steps | Local-Only Steps (%) | Cloud Reqs / All-Cloud Baseline | Request Reduction | Cloud Tokens / All-Cloud Baseline | Token Reduction | Wall Time | Peak RAM / VRAM |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `layer1_elicitation` | 27 | `24` (`88.9%`) | `3 / 54` | **`94.44%`** | `2,374 / 33,480` | **`92.91%`** | `0.03s` | `72.1 MB` / `1.33 GB` |
-| `layer2_cross_domain` | 32 | `28` (`87.5%`) | `4 / 32` | **`87.50%`** | `2,800 / 22,400` | **`87.50%`** | `31.78s` | `72.1 MB` / `1.33 GB` |
-| `layer3_coding_guardrails` | 108 | `72` (`66.7%`) | `58 / 324` | **`82.10%`** | `105,872 / 423,488` | `75.00%` | `1,645.35s` | `72.1 MB` / `1.33 GB` |
-| **Aggregate (Layers 1–4)** | **167** | **`124` (`74.3%`)** | **`65 / 410`** | **`84.15%`** | **`111,046 / 479,368`** | **`76.83%`** | **`1,677.16s`** | **`72.1 MB` / `1.33 GB`** |
+| `layer1_elicitation` (`n=14`) | 223 | `223` (`100.0%`) | `0 / 446` | **`100.00%`** | `0 / 276,520` | **`100.00%`** | `870.44s` | `69.7 MB` / `1.33 GB` |
+| `layer2_cross_domain` (`n=48`) | 96 | `84` (`87.5%`) | `12 / 96` | **`87.50%`** | `8,400 / 67,200` | **`87.50%`** | `2,780.08s` | `69.7 MB` / `1.33 GB` |
+| `layer3_coding_guardrails` (`72` trials) | 216 | `144` (`66.7%`) | `69 / 648` | **`89.35%`** | `156,122 / 624,488` | `75.00%` | `8,235.78s` | `69.7 MB` / `1.33 GB` |
+| **Aggregate (Layers 1–4)** | **535** | **`451` (`84.3%`)** | **`81 / 1,190`** | **`93.19%`** | **`164,522 / 968,208`** | **`83.01%`** | **`11,886.30s`** | **`69.7 MB` / `1.33 GB`** |
 
-**Why Request Savings Beat 80% (`84.15%`) While Tokens Landed at `76.83%`:** Every stage beat `>= 80%` on cloud request count. In Layer 3, however, Condition C's handoff bundle injects `~3,700` tokens of formal `SPEC.md`, `DESIGN.md`, and `PBT_Spec.yaml` context per escalated call (versus `~800` tokens for a bare PRD). Investing those extra ~`2,900` specification tokens on escalated `TIER_0` coding turns is the exact trade-off that drove `hidden_pass@1` from `0%` to **`100%`**.
+Provider telemetry across the full live Layer 3 suite recorded `32` local Ollama (`qwen3:4b`), `63` Gemini (`gemini-3.1-flash-lite`), and `6` Groq (`openai/gpt-oss-20b`, `reasoning_effort="low"`) completions with **`0` provider errors and `0` cooldowns**.
 
 ### 8.6 Pareto Frontiers, 7-Category Error Taxonomy & Empirical Figures
 
-- **Pareto Dominance:** Condition C achieves the highest composite quality (**`0.9071`**) at `1.50` mean cloud requests (`57.3s` latency), strictly dominating Condition B (`0.2206` quality at `2.17` cloud requests) and anchoring the top of both Pareto frontiers.
-- **Error Taxonomy:** Out of 7 standardized error categories, **6 recorded zero errors** (`SCHEMA_DRIFT=0`, `ALLOY_SYNTAX=0`, `ALLOY_VACUOUS=0`, `UNSAT_CONTRADICTION=0`, `ROUTING_AMBIGUITY=0`, `QUOTA_FALLBACK=0`). All **`18`** `PBT_COUNTEREXAMPLE` events (`9` Layer 3 + `9` rolled into Layer 4) occurred exclusively inside **Condition B**—**zero errors** in Layer 1, Layer 2, or Condition C.
+- **Pareto Dominance:** Condition C achieves the highest composite quality (**`0.8917`**) at `1.00` mean cloud request (`126.6s`), anchoring the top of both Pareto frontiers ahead of Condition B (`0.8765`) and strictly dominating Condition A (`0.5857`, off the cloud-cost frontier).
+- **Zero-Failure Error Taxonomy:** Across all **137 live evaluation records** in `eval_live_v6_full`, **all 7 standardized error categories recorded `0` failures** (`SCHEMA_DRIFT=0`, `ALLOY_SYNTAX=0`, `ALLOY_VACUOUS=0`, `UNSAT_CONTRADICTION=0`, `ROUTING_AMBIGUITY=0`, `PBT_COUNTEREXAMPLE=0`, `QUOTA_FALLBACK=0`).
 
 ![Figure 4: Condition A / B / C Coding Quality Comparison](cond_abc_comparison.svg)
 
@@ -257,6 +280,24 @@ If you read our original 1-page proposal (`Project_Proposal_ReqHQ.pdf`), you wil
 ![Figure 6: Pareto Frontier — Composite Quality vs. Latency](pareto_quality_vs_latency.svg)
 
 ![Figure 7: 7-Category Error Taxonomy Breakdown](error_taxonomy_bar.svg)
+
+### 8.7 Proposal `B3` (Zero-Human) & Leave-One-Critic-Out Live Ablation (`eval_live_v6_ablate`, 98 Live Records)
+
+Using our per-document 5-critic memoized `AblationRunner` (`ADR-0027`), we evaluated all **7 ablation arms across all 14 frozen PURE + PROMISE NFR dev projects (`98/98` live records, 100% local Ollama, `0` cloud calls, `0` errors)**:
+
+| Ablation Arm | Active Critics | Mean Findings (`Blocker/Major`) | Mean Questions Asked | Mean Gap Recall | $\Delta$ Recall vs. Full | Mean Raw F1 |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: |
+| **`full_5_critics`** | 5 | `117.43` (`98.64`) | `117.43` | **`94.29%`** | `0.00%` | `0.0806` |
+| **`b3_no_human` (Proposal B3)** | 5 | `117.43` (`98.64`) | **`0.00`** | **`0.00%`** | **`-94.29%`** | `0.0000` |
+| `minus_logical` | 4 | `97.21` (`84.14`) | `97.21` | **`91.55%`** | **`-2.74%`** | `0.0908` |
+| `minus_functional` | 4 | `93.43` (`82.29`) | `93.43` | **`93.10%`** | **`-1.19%`** | `0.1042` |
+| `minus_process` | 4 | `92.43` (`73.93`) | `92.43` | **`93.10%`** | **`-1.19%`** | `0.0984` |
+| `minus_nfr` | 4 | `94.36` (`80.14`) | `94.36` | `94.29%` | `0.00%` | `0.0993` |
+| `minus_training` | 4 | `92.29` (`74.07`) | `92.29` | `94.29%` | `0.00%` | `0.1009` |
+
+**Key Ablation Takeaways:**
+1. **Human-in-the-loop necessity (`B3`):** Running all 5 critics without asking stakeholder questions (`b3_no_human`) yields **`0.00%`** hidden-gap recovery versus **`94.29%`** (`100%` on 11/14 projects) with oracle feedback.
+2. **Unique per-critic contributions:** Every specialist critic generates `20.2`–`25.1` findings/doc. Removing **`LogicalConsistencyCritic`** causes the steepest unique recall drop (`-2.74 pp`, losing unique gaps on `promise-nfr-proj-02`, `proj-14`, and `pure-1999_-_dii`), while removing **`FunctionalCompletenessCritic`** or **`ProcessOperationalCritic`** each reduces recall by `-1.19 pp` (`promise-nfr-proj-13`). Removing `NonFunctionalQualityCritic` or `TrainingAdoptionCritic` trims `-23.1` to `-25.1` findings while raising raw unranked F1 (`0.0806` → `0.099–0.104`), demonstrating why `ElicitationEngine`'s ranking/convergence filter in Layer 1 (`15.9` questions, `F1 = 0.220`) is vital on top of the raw critic panel (`117.4` findings, `F1 = 0.081`).
 
 ---
 
@@ -285,38 +326,54 @@ Our first full 36-trial live run (`--out eval_live_full`) exposed 4 subtle relat
 | Aggregate Cloud Request Savings | `49.9%` | **`84.15%`** | Counted `cloud_verified=True` only & removed L4 triple-counting (`DEF-P5-004`) |
 | Aggregate Cloud Token Savings | `45.8%` | **`76.83%`** | Passed `include_ledger_delta=False` in `run_layer4()` (`DEF-P5-004`) |
 
-### 9.3 Governance & Verification Scorecard
-- **Zero-Clash 23-ADR Nygard Ledger (`docs/adr/INDEX.md`):** `23` total ADRs (**`20` active, `3` archived**, `0` active clashes, LF-only). Cross-ADR conflict auditing consolidated `ADR-0021` -> **`ADR-0022 (v2)`** and `ADR-0003` + `ADR-0020` -> **`ADR-0023 (v2)`** via official Nygard archival.
-- **100.00% Line Coverage:** **`12,671 / 12,671` statements (`0` missed)** across all 95 modules in `src/reqhq/` (zero `# pragma: no cover` abuse).
-- **Zero-Failure Test Suites:** `440` legacy + unit/PBT + live Alloy 6.2 + `45` ADR + `12` system tests (`0` failures, `0` skipped, `0` warnings under strict Hypothesis/pytest warning gates), with all `87/87` legacy `specpipe` tests untouched.
+### 9.3 Live Scaling Hardening (`ADR-0027`) & Governance Scorecard
+Large-scale live runs (`eval_live_v3_full`–`v6_full` and `eval_live_v4_ablate`–`v6_ablate`) exposed four additional production edge cases, all rectified and codified in `ADR-0027` and `AGENTS.md` Section 8: (1) explicit `metadata={"think": False}` + `SCHEMA_RETRY_EXHAUSTED` escalation on plain-text Layer 1 `qwen3:4b` calls (`DEF-P5-005`) and multi-line Python codegen prompts; (2) updating `GroqFreeProvider` from retired `llama-3.3-70b-versatile` to `openai/gpt-oss-20b` (`REQHQ_GROQ_MODEL`) with `reasoning_effort="low"` and automatic `json_validate_failed` fallback retry, plus bumping Gemini HTTP 503 retries to `2` and Ollama default timeout to `120.0s` (`REQHQ_OLLAMA_TIMEOUT`); (3) per-document 5-critic memoization and unused-arbitration bypass in `AblationRunner` (~7–10× faster live ablations); and (4) dynamic Layer 1–3 count rendering in `src/reqhq/reporting/generator.py`.
+
+- **Zero-Clash 27-ADR Nygard Ledger (`docs/adr/INDEX.md`):** `27` total ADRs (**`24` active, `3` archived**, `0` active clashes, LF-only, through **`ADR-0027`**).
+- **100.00% Line Coverage:** **`14,334 / 14,334` statements (`0` missed)** across all **99 modules** in `src/reqhq/` (zero `# pragma: no cover` abuse).
+- **Zero-Failure Test Suites:** **`487` total tests** (`87` legacy `specpipe` + `399` `tests/reqhq` unit/PBT/ADR/live-Alloy + `1` `tests/reqhq/system` live Alloy 6.2; `0` failures, `0` skipped, `0` warnings under strict Hypothesis/pytest warning gates).
 
 ---
 
 ## 10. Threats to Validity, Brownfield Seam & Day-1 Reproduction Guide
 
-- **Threats to Validity:** (1) *Internal:* Layer 1's `FrozenOracleSimulator` is a cooperative upper bound; mitigated by deterministic seeding and zero-leakage guards. (2) *External:* Blinded `--split all` test-split scoring, 3-replicate runs, leave-one-critic-out ablations, and classmate human studies remain valuable next experiments. (3) *Construct:* Cond A proved self-written tests are blind to specification errors; pairing hidden acceptance tests with locked PBT contracts addresses this directly. (4) *Conclusion:* Pure-Python non-parametric tests + fail-closed Mock Quarantine eliminate parametric assumptions and mock contamination.
+- **Threats to Validity:**
+  1. *Internal:* Layer 1's `FrozenOracleSimulator` is a cooperative extractive upper bound. In Layer 3 (`temperature=0.0`), `PromptCache` replayed cached `r1` completions on identical `r2` prompts for several tasks (ensuring deterministic repeatability; future stochastic multi-replicate studies can salt cache keys with `replicate`).
+  2. *External:* Our large-scale `v6` suite spans `14` frozen PURE + PROMISE NFR projects, `48` cross-domain cases across `8` domains, `12` greenfield coding tasks (`72` trials), and `98` live ablation records; blinded `--split all` held-out test scoring and classmate human studies remain next milestones.
+  3. *Construct:* `Cond A` exposed self-test mutation inflation (`0.757` mutation score on `0%`-passing code) while `Cond B` hit a `100%` Pass@1 ceiling under `gemini-3.1-flash-lite` (whereas `Cond C` still eliminated all `8` repair stalls and led on mutation score and formal verification). In `eval_live_v6_ablate`, raw unranked critic questions (`117.4`/doc, `F1 = 0.081`) measure raw panel recall ceiling (`94.3%`), distinct from `ElicitationEngine`'s converged Layer 1 questioning (`15.9`/doc, `F1 = 0.220`).
+  4. *Conclusion:* Pure-Python non-parametric tests + fail-closed Mock Quarantine (`--strict-live`) eliminate parametric assumptions and mock contamination.
 - **Brownfield Extension Seam (`SystemContextBase`, `ADR-0006`):** `src/reqhq/schemas/system_context.py` embeds an abstract `SystemContext` Protocol and SHA-256 `BrownfieldArtifactRef` descriptors so future teammates can plug `ARCHITECTURE.md`, AST symbol graphs, legacy `.als` files, and archived ADRs from `docs/adr/archive/` directly into elicitation without altering core modules.
-- **Cryptographic Provenance (`release_bundle_live_v2/artifacts_manifest.json`, `PASSED: checked=16`):**
+- **Cryptographic Provenance (`release_bundle_live_v6_full/artifacts_manifest.json`, `PASSED: checked=16`):**
   - `data/frozen/pure/FREEZE.json`: `44c8e018a73b3fe93be5c77f8dfbd936d73edb5c8540fa02e0b8d220b4001a43`
   - `data/frozen/promise_nfr/FREEZE.json`: `0f774dc8452817f2e73226afa0bb589930e55cc258238d29d685f8f564f2bff4`
-  - `eval_manifest.json`: `443fe9dcf093b6b8f23f727f616914d1e8c66bb0970e5ba3407877de4a7b09d0`
-  - `layer3.jsonl` (`36` trials): `e3c7e8e6df0a8b4fae964d022eb667fe9dc4bc7b0927fa9d66de319c9198baf6`
-  - `analysis/analysis_summary.json`: `5973719832a8c0c5b0420930ea5bf100d1e3436ec0e4e11fe41364353a795aae`
+  - `eval_manifest.json`: `72161ccd25b087b01796a61aa829cb176a7a688a1d14695b624545a7c64b5b5b`
+  - `layer1.jsonl` (`14` projects): `2e5ced7c9ccddb6e832fdc6b5a1b73b41c75ba0d4a94ba53bac7b7b4e7613b15`
+  - `layer2.jsonl` (`48` cases): `11567b4e11f99da96550c185bf3c276e4c42b339e9851afca5fee0dc30ced203`
+  - `layer3.jsonl` (`72` trials): `ac58ac825eae64bd80d40e8fb3fb0fa2457542d9f19805d7a289b5cbcfdd0bdf`
+  - `analysis/analysis_summary.json`: `81f857d8f7a0fdfba9ae4f7233e9c845bde9ca296eba0ee89d2626c94687b040`
 
 ### Day-1 Quick-Start Commands for a New Researcher (Git Bash, Windows 11, Python 3.15.0)
 
 ```bash
-# 1. Verify local Ollama (TIER_0), encrypted DPAPI vault, Java 21, and Alloy 6.2
+# 1. Share one encrypted DPAPI vault & enable live Java 21 / Alloy 6.2
 export PATH="/c/Program Files/Eclipse Adoptium/jre-21.0.13.10002-hotspot/bin:$PATH"
+export REQHQ_VAULT_PATH=".reqhq_sessions/credentials.vault.enc"
 export REQHQ_ALLOY_JAR_PATH="C:/tools/alloy/org.alloytools.alloy.dist.jar"
 .venv/Scripts/python.exe -m reqhq.cli doctor --verify-live
 
-# 2. Run the full 4-layer VERIFIED_LIVE evaluation (streams live [L1]/[L2]/[L3]/[L4] progress to stderr)
-.venv/Scripts/python.exe -m reqhq.cli eval run --mode live --layers 1,2,3,4 --split dev --replicates 2 --seed 42 --out eval_live_v2
-.venv/Scripts/python.exe -m reqhq.cli eval analyze --in eval_live_v2 --out eval_live_v2/analysis --strict-live --resamples 2000
-.venv/Scripts/python.exe -m reqhq.cli eval report --in eval_live_v2/analysis --out eval_live_v2/report --format both
-.venv/Scripts/python.exe -m reqhq.cli eval package --in eval_live_v2 --out release_bundle_live_v2
-.venv/Scripts/python.exe -m reqhq.cli eval verify-bundle release_bundle_live_v2/artifacts_manifest.json
+# 2. Run the full 4-layer extended VERIFIED_LIVE evaluation (137 records, replicates=2)
+.venv/Scripts/python.exe -m reqhq.cli eval run \
+  --mode live --layers 1,2,3,4 --split dev --include-promise \
+  --cross-domain-suite extended --coding-suite extended \
+  --replicates 2 --seed 42 --sessions-dir .reqhq_sessions_v6 --out eval_live_v6_full
+.venv/Scripts/python.exe -m reqhq.cli eval analyze --in eval_live_v6_full --out eval_live_v6_full/analysis --strict-live --resamples 2000
+.venv/Scripts/python.exe -m reqhq.cli eval report --in eval_live_v6_full/analysis --out eval_live_v6_full/report --format both
+.venv/Scripts/python.exe -m reqhq.cli eval package --in eval_live_v6_full --out release_bundle_live_v6_full
+.venv/Scripts/python.exe -m reqhq.cli eval verify-bundle release_bundle_live_v6_full/artifacts_manifest.json
+
+# 3. Run Proposal B3 & 5 leave-one-critic-out live ablations (98 records)
+.venv/Scripts/python.exe -m reqhq.cli eval ablate \
+  --out eval_live_v6_ablate --mode live --split dev --include-promise --sessions-dir .reqhq_sessions_v6
 ```
 
 ---
@@ -351,10 +408,10 @@ Profiling live Ollama `qwen3:4b` runs on raw PURE SRS files revealed that sendin
 
 ## 11. Conclusion & Roadmap for Incoming Researchers
 
-ReqHQ v2 proves that **local-first, formally verified, socio-technical specification refinement** works end-to-end on a consumer `2 GB` VRAM laptop (`72.1 MB` peak Python RAM), cutting cloud requests by **`84.15%`**, doubling formal contradiction detection (`16/16` vs. `8/16`), improving gap recall by **`+64.2 pp`** with **`69.3%` fewer questions**, and lifting unseen downstream coding `Pass@1` from **`0.0%` (Cond A) and `25.0%` (Cond B) to `100.0%` (Cond C, `12/12`)** while exposing the self-test illusion of correctness.
+ReqHQ v2 proves that **local-first, formally verified, socio-technical specification refinement** works end-to-end on a consumer `2 GB` VRAM laptop (`69.7 MB` peak Python RAM) with **`0` failure events** across `137` `VERIFIED_LIVE` records and `98` live ablation records: cutting cloud requests by **`93.19%`** and cloud tokens by **`83.01%`** (`H2` `SUPPORTED`), catching **`48/48` (`100%`)** formal Alloy 6.2 contradictions vs. `24/48` (`H3` `SUPPORTED`, `p = 1.19e-7`), lifting gap recall to **`67.1%`** vs. `12.7%` with **`57.5%` fewer questions** at `0` cloud calls (`H1` `SUPPORTED`, `p = 0.0012`), proving human-in-the-loop necessity via Proposal `B3` (**`94.29%` vs. `0.00%`**), and delivering **`24/24` (`100.0%`)** unseen downstream coding `Pass@1` with **`0/24` repair stalls** and `#1` Pareto quality (`0.892`).
 
 **Immediate Next Research Milestones for New Team Members:**
-1. Execute the blinded `--split all --replicates 3` run once full PURE test-split human adjudication lands.
-2. Add standalone **Proposal `B3` (zero-human-input)** and **leave-one-critic-out ablation** runs across the 5 critics to close the remaining proposal comparison gaps.
-3. Benchmark `TIER_1`–`TIER_3` local SLMs (`qwen3:8b`/`14b`) to push Layer 3 token savings past `85%`.
+1. Execute the one-shot blinded `--split all` held-out test-split run (`18` PURE + `4` PROMISE NFR test projects) now that all dev thresholds and code are frozen.
+2. Complete the full `61`-doc PURE dev `reqhq eval corpus-bench --mode live --smart-frontend` scalability sweep.
+3. Benchmark `TIER_1`–`TIER_3` local SLMs (`qwen3:8b`/`14b`) and harden `ExperimentHarness` with a shared cross-condition mutation oracle to eliminate `Cond A` self-test mutation inflation.
 4. Implement `BrownfieldRepoContext` atop `SystemContextBase` (`ADR-0006`) and run a small human user study with classmates answering live ReqHQ questions.
