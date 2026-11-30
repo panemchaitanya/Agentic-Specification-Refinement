@@ -129,8 +129,12 @@ CSS = """
   .step-sep {width: 18px;}
   [data-testid="stFileUploaderDropzone"] {padding: 0.6rem;}
   [data-testid="stFileUploaderDropzoneInstructions"] {display: none;}
+  [data-testid="stButton"], [data-testid="stDownloadButton"],
   [data-testid="stButton"] button, [data-testid="stDownloadButton"] button,
-  .stButton > button, .stDownloadButton > button {width: 100%;}
+  .stButton, .stDownloadButton, .stButton > button,
+  .stDownloadButton > button {width: 100% !important;}
+  [data-testid="stMetricValue"] {font-size: 1.5rem !important;}
+  [data-testid="stMetric"] {padding: 0 !important;}
   .how {grid-template-columns: 1fr;}
   .lede {font-size: 16px;}
   .req-card {padding: 8px 10px;}
