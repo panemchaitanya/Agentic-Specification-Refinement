@@ -451,6 +451,27 @@ def demo_caption(mode):
                    "and shows the flow, not refinement quality.")
 
 
+HINT_BY_CATEGORY = {
+    "security": "name the standard or control, e.g. \"AES-256 at rest, "
+                "TLS 1.3 in transit\"",
+    "performance": "give a number, e.g. \"p95 latency <= 500 ms at 200 "
+                   "concurrent users\"",
+    "architecture": "name the component or limit, e.g. \"PostgreSQL, "
+                    "about 10k requests a day\"",
+}
+
+
+def answer_hint(q, findings):
+    """A concrete example hint for an escalated question, based on the
+    category of the finding that raised it. None when nothing specific
+    applies."""
+    refs = set(q.finding_refs)
+    for f in findings:
+        if f.issue in refs and f.category in HINT_BY_CATEGORY:
+            return HINT_BY_CATEGORY[f.category]
+    return None
+
+
 def screen_questions(mode):
     demo_caption(mode)
     findings = st.session_state.findings
@@ -494,6 +515,9 @@ def screen_questions(mode):
         for i, q in enumerate(questions, 1):
             st.markdown(f"**Q{i}. {esc(q.text)}**")
             st.caption(q.context)
+            hint = answer_hint(q, findings)
+            if hint:
+                st.caption(f"A good answer would {hint}")
             st.text_input(f"Your answer to Q{i}", key=q.id,
                           label_visibility="collapsed",
                           placeholder="Your answer (optional)")

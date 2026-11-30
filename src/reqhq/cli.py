@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -329,6 +330,45 @@ def _render_markdown_export(
 
     lines.append("")
     return "\n".join(lines)
+
+
+def _streamlit_app_path(anchor: Path | None = None) -> Path | None:
+    """Path of the v1 Streamlit UI (app.py) at the repository root, if any."""
+    base = (anchor or Path(__file__)).resolve()
+    candidate = base.parents[2] / "app.py"
+    return candidate if candidate.is_file() else None
+
+
+def _streamlit_argv(app_py: Path, port: int) -> list[str]:
+    return [sys.executable, "-m", "streamlit", "run", str(app_py),
+            "--server.port", str(port), "--server.headless", "true"]
+
+
+@app.command("app")
+def app_command(
+    port: Annotated[int, typer.Option(help="Port for the Streamlit server.")] = 8501,
+) -> None:
+    """Launch the browser UI (the v1 Streamlit app) from a repo checkout."""
+    app_py = _streamlit_app_path()
+    if app_py is None:
+        typer.secho(
+            "Could not find app.py next to this installation. The UI ships "
+            "with the repository: pip install -e .[legacy] from a checkout, "
+            "then run `reqhq app` again.",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+    if shutil.which("streamlit") is None:
+        try:
+            import streamlit  # noqa: F401
+        except ImportError:
+            typer.secho(
+                "Streamlit is not installed. Install the UI extras first: "
+                "pip install -e .[legacy]",
+                err=True,
+            )
+            raise typer.Exit(code=1)
+    os.execvp(sys.executable, _streamlit_argv(app_py, port))
 
 
 @app.command("init")

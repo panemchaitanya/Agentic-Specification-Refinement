@@ -30,6 +30,7 @@ lock, and a four-layer evaluation harness. Design decisions are in `docs/adr/`.
 python -m venv .venv && . .venv/bin/activate      # Python >= 3.11 required
 pip install -e . pytest hypothesis streamlit
 python -m reqhq.cli doctor                       # hardware tier, Ollama, vault, Java, Alloy
+python -m reqhq.cli app                          # launch the browser UI (v1 Streamlit app)
 python -m reqhq.cli --help                       # init, elicit, finalize, export, handoff, eval, ...
 ```
 
@@ -245,7 +246,7 @@ Explicit, owned follow-ups after the mid-submission checkpoint:
 pip install -r requirements.txt
 export GEMINI_API_KEY=...        # optional; omit for demo mode
 export GEMINI_MODEL=gemini-3.1-flash-lite   # optional override
-streamlit run app.py
+streamlit run app.py        # or: python -m reqhq.cli app
 ```
 
 ### Using the app

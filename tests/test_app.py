@@ -343,3 +343,22 @@ def test_empty_spec_shows_empty_state():
     at.run()
     assert not at.exception
     assert any("no requirement lines" in w.value for w in at.warning)
+
+
+def test_answer_hint_helper_maps_categories():
+    mod = load_app_module()
+    from specpipe.schemas import Finding, Question
+    q = Question(id="q1", text="t", context="c", finding_refs=["enc?"])
+    findings = [Finding(critic="security", category="security",
+                        kind="missing_context", issue="enc?",
+                        suggestion="s", prd_sentence="p", reason="r")]
+    assert "AES-256" in mod.answer_hint(q, findings)
+    findings[0].category = "usability"
+    assert mod.answer_hint(q, findings) is None
+
+
+def test_questions_screen_shows_answer_hints():
+    at = analyze_to_questions(run_app())
+    hints = [c.value for c in at.caption if c.value.startswith("A good answer")]
+    assert hints, "expected at least one answer hint caption"
+    assert any("AES-256" in h for h in hints)
