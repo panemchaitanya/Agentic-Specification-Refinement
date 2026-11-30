@@ -87,13 +87,17 @@ Issues seen with the real model (not changed):
 9. Analyze takes about 2 minutes with only a spinner. A progress note ("drafting",
    "critic 1/3"...) would help in a live demo.
 
-## Short launch video (30 Nov 2026)
+## Narrated demo video (30 Nov 2026)
 
-[ReqHQ_launch_video.mp4](ReqHQ_launch_video.mp4), 25 s, 1920x1080, with music
-(poster: [ReqHQ_launch_video_poster.jpg](ReqHQ_launch_video_poster.jpg)). It follows the
-`app.py` flow on `Chaitanya` at `e6dc5ca` in demo mode with the "Shopping app (demo)"
-sample: the vague line "The checkout must be fast." is flagged, Analyze gives 3 draft
-requirements, 4 critic findings and 2 questions, Q1 is answered with "AES-256 at rest",
-and the spec ends at "Untraced 0". The screens are redrawn from the app's own CSS, font and
-demo output rather than screen-recorded; the soundtrack is synthesised (no third-party
-music).
+[ReqHQ_demo_video.mp4](ReqHQ_demo_video.mp4), 1 min 57 s, 1920x1080, with voice-over,
+subtitles and music (poster: [ReqHQ_demo_video_poster.jpg](ReqHQ_demo_video_poster.jpg)).
+It walks through `app.py` on `Chaitanya` at `e6dc5ca` in demo mode with the
+"Shopping app (demo)" sample: the three ways to start, Analyze (3 draft requirements,
+4 critic findings, 2 questions), the critic cards with their "Caused by PRD" quotes, Q1
+answered with "AES-256 at rest" and Q2 left as an open item, the final spec counters
+(PRD 3, critics 3, answers 1, open items 1, untraced 0), search and the four exports.
+
+The screens are redrawn from the app's own CSS, font and demo output rather than
+screen-recorded, and visual cues are timed to the narration. The voice is the offline
+Windows "Microsoft Heera" voice; the music and sound effects are synthesised (no
+third-party audio).
