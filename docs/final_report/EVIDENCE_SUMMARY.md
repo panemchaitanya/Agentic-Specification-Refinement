@@ -103,6 +103,8 @@
 | `minus_nfr` | 4 | `94.36` (`80.14`) | `94.36` | `94.29%` | `0.00%` | `0.0993` | Trims `-23.07` findings/doc, raises raw F1 |
 | `minus_training` | 4 | `92.29` (`74.07`) | `92.29` | `94.29%` | `0.00%` | `0.1009` | Trims `-25.14` findings/doc, raises raw F1 |
 
+*Note on the `b3_no_human` row:* those numbers record the run as executed, but the arm was mis-scored by construction: it never posed its questions to the oracle, so gap recall was `0` regardless of requirement content (fixed in `6d7bd09`, `docs/eval_validity_notes.md` §5). The rescored live seed-42 run shows `b3_no_human` at **`90.75%`** mean gap recall vs. the full arm's **`83.62%`** (`eval/runs/v2_ablate_local_strict_s42/`).
+
 ---
 
 ## 7. Pre-LLM Deterministic Cleaner v2 & Semantic Chunking Trial (`eval_cleaner_trial/`)
