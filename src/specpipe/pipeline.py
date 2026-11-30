@@ -38,6 +38,20 @@ def analyze(prd_text: str, llm, on_stage=None) -> dict:
     return {"draft": draft, "findings": findings, "questions": questions}
 
 
+def _norm(text: str) -> str:
+    return " ".join(str(text).lower().replace("(", " ").replace(")", " ")
+                    .rstrip(". ").split())
+
+
+def _answered_text(suggestion: str, answer: str) -> str:
+    """The spec text for an answered question. When the user kept the
+    critic's own wording, show it once instead of repeating it."""
+    suggestion = (suggestion or "").strip()
+    if not suggestion or _norm(suggestion) == _norm(answer):
+        return answer
+    return f"{suggestion} (specified: {answer})"
+
+
 def finalize(title: str, draft: list, findings: list,
              questions: list, answers: dict) -> Spec:
     """Stage B: compose the trace-linked spec.
@@ -72,7 +86,7 @@ def finalize(title: str, draft: list, findings: list,
         if answer:
             reqs.append(Requirement(
                 id="", kind=f.category,
-                text=f"{f.suggestion} (specified: {answer})",
+                text=_answered_text(f.suggestion, answer),
                 trace_kind=TRACE_HUMAN, trace_ref=q.id,
                 user_confirmed=True))
         else:

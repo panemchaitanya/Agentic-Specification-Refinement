@@ -468,3 +468,28 @@ def test_derive_title_and_privacy_note():
 def test_oversized_prd_is_capped():
     at = run_app()
     assert at.text_area(key="prd_text").max_chars == 20000
+
+
+def test_accepting_critic_lines_confirms_them():
+    at = analyze_to_questions(run_app())
+    button(at, "Use the critic's suggestion for every unanswered question"
+           ).click().run()
+    button(at, "Generate specification").click().run()
+    spec = at.session_state.spec
+    before = [r for r in spec.requirements if r.user_confirmed is False]
+    assert before
+    accept = next(b for b in at.button if b.label.startswith("Accept the "))
+    accept.click().run()
+    assert not at.exception
+    spec = at.session_state.spec
+    assert not [r for r in spec.requirements if r.user_confirmed is False]
+    assert not [b for b in at.button if b.label.startswith("Accept the ")]
+    assert "Complete: every line is traced and confirmed" in "\n".join(
+        m.value for m in at.markdown)
+
+
+def test_kept_critic_wording_is_not_repeated():
+    from specpipe.pipeline import _answered_text
+    assert _answered_text("Use TLS 1.3.", "Use TLS 1.3") == "Use TLS 1.3"
+    assert _answered_text("p95 <= 2s", "500 ms") == "p95 <= 2s (specified: 500 ms)"
+    assert _answered_text("", "500 ms") == "500 ms"

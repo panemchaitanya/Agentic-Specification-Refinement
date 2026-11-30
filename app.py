@@ -129,6 +129,7 @@ CSS = """
   .step-sep {width: 18px;}
   [data-testid="stFileUploaderDropzone"] {padding: 0.6rem;}
   [data-testid="stFileUploaderDropzoneInstructions"] {display: none;}
+  [data-testid="stButton"] button, [data-testid="stDownloadButton"] button,
   .stButton > button, .stDownloadButton > button {width: 100%;}
   .how {grid-template-columns: 1fr;}
   .lede {font-size: 16px;}
@@ -306,6 +307,21 @@ def use_all_suggestions(questions, findings):
             text = suggestion_for(q, findings)
             if text:
                 st.session_state[q.id] = text
+
+
+def pending_critic_lines(spec):
+    """Critic-suggested lines that went in without the user's approval."""
+    return [r for r in spec.requirements
+            if r.user_confirmed is False and not is_open_item(r)]
+
+
+def confirm_critic_lines():
+    """The user reviewed the critic-suggested lines and accepts them."""
+    spec = st.session_state.get("spec")
+    if spec is None:
+        return
+    for r in pending_critic_lines(spec):
+        r.user_confirmed = True
 
 
 def search_filter(reqs, query):
@@ -796,6 +812,15 @@ def screen_result(mode):
     cls, head, detail = readiness(spec)
     st.markdown(f'<div class="ready {cls}"><b>{esc(head)}.</b> '
                 f'{esc(detail)}</div>', unsafe_allow_html=True)
+    pending = pending_critic_lines(spec)
+    if pending:
+        n = len(pending)
+        st.button(f"Accept the {n} critic-suggested line"
+                  f"{'s' if n != 1 else ''}", key="accept_critic",
+                  on_click=confirm_critic_lines,
+                  help="Marks the lines tagged 'Awaiting your confirmation' "
+                       "as reviewed and accepted. Do this after you have "
+                       "read them. Open items stay open.")
     report = spec.trace_report()
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("From PRD", report["by_source"][TRACE_PRD])

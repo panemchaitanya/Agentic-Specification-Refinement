@@ -106,7 +106,7 @@ def select_questions(findings: list) -> list:
                     f"{f.conflicts_with or 'another requirement'}. "
                     f"What should take priority?")
         else:
-            text = f"{f.issue}. What should the requirement be?"
+            text = f"{f.issue.rstrip('. ')}. What should the requirement be?"
         questions.append(Question(
             id=f"Q-{i}", text=text,
             context=f"{f.critic} critic: {f.reason}",
