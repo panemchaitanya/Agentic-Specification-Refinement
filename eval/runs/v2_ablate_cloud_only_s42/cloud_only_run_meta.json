@@ -1,0 +1,15 @@
+{
+  "aborted": null,
+  "min_interval_seconds": 4.0,
+  "model": "gemini-3.1-flash-lite",
+  "note": "Gemini is the only model; not comparable with local-first (Ollama) runs.",
+  "provider": "gemini",
+  "setup": "cloud_only",
+  "stats": {
+    "calls": 395,
+    "failed": 0,
+    "rate_limited": 1,
+    "succeeded": 395
+  },
+  "transient_retries": 14
+}
