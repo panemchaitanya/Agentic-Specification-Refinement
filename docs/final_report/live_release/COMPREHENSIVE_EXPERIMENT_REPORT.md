@@ -333,7 +333,7 @@ Large-scale live runs (`eval_live_v3_full`–`v6_full` and `eval_live_v4_ablate`
 
 - **Zero-Clash 28-ADR Nygard Ledger (`docs/adr/INDEX.md`):** `28` total ADRs (**`25` active, `3` archived**, `0` active clashes, LF-only, through **`ADR-0028`**).
 - **Line Coverage:** **`14,334` statements across 99 modules** in `src/reqhq/` (zero `# pragma: no cover` abuse); `100.00%` as measured on the team's Windows 11 machine, `99.80%` on an independent Linux re-check (the `29` missed lines are all Windows-only code paths).
-- **Test Suites:** **`574` passing, `2` skipped, `0` failed** (`576` collected on the merged submission branch, Linux + Java 21 + Alloy 6.2; the skips are the Windows-DPAPI vault test and the live-Ollama system test).
+- **Test Suites:** **`590` passing, `2` skipped, `0` failed** (`592` collected on the merged submission branch, Linux + Java 21 + Alloy 6.2; the skips are the Windows-DPAPI vault test and the live-Ollama system test).
 
 ---
 
