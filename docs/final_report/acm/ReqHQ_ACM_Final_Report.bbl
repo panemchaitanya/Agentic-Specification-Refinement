@@ -1,0 +1,129 @@
+%%% -*-BibTeX-*-
+%%% Do NOT edit. File created by BibTeX with style
+%%% ACM-Reference-Format-Journals [18-Jan-2012].
+
+\begin{thebibliography}{8}
+
+%%% ====================================================================
+%%% NOTE TO THE USER: you can override these defaults by providing
+%%% customized versions of any of these macros before the \bibliography
+%%% command.  Each of them MUST provide its own final punctuation,
+%%% except for \shownote{} and \showURL{}.  The latter does
+%%% not use final punctuation, in order to avoid confusing it with
+%%% the Web address.
+%%%
+%%% To suppress output of a particular field, define its macro to expand
+%%% to an empty string, or better, \unskip, like this:
+%%%
+%%% \newcommand{\showURL}[1]{\unskip}   % LaTeX syntax
+%%%
+%%% \def \showURL #1{\unskip}           % plain TeX syntax
+%%%
+%%% ====================================================================
+
+\ifx \showCODEN    \undefined \def \showCODEN     #1{\unskip}     \fi
+\ifx \showISBNx    \undefined \def \showISBNx     #1{\unskip}     \fi
+\ifx \showISBNxiii \undefined \def \showISBNxiii  #1{\unskip}     \fi
+\ifx \showISSN     \undefined \def \showISSN      #1{\unskip}     \fi
+\ifx \showLCCN     \undefined \def \showLCCN      #1{\unskip}     \fi
+\ifx \shownote     \undefined \def \shownote      #1{#1}          \fi
+\ifx \showarticletitle \undefined \def \showarticletitle #1{#1}   \fi
+\ifx \showURL      \undefined \def \showURL       {\relax}        \fi
+% The following commands are used for tagged output and should be
+% invisible to TeX
+\providecommand\bibfield[2]{#2}
+\providecommand\bibinfo[2]{#2}
+\providecommand\natexlab[1]{#1}
+\providecommand\showeprint[2][]{arXiv:#2}
+\makeatletter
+\@ifundefined{NAT@parse@date}{}{\let\NAT@parse@date@orig\NAT@parse@date}
+\@ifundefined{NAT@parse@date}{}{\def\NAT@parse@date#1#2#3#4#5#6@@{\NAT@parse@date@orig#1#2#3#4#5#6@@\def\NAT@tempyear{0000}\def\NAT@tempexlab{{?}}\ifx\NAT@year\NAT@tempyear\ifx\NAT@exlab\NAT@tempexlab\def\NAT@date{[n.\,d.]}\else\edef\NAT@date{[n.\,d.]\NAT@exlab}\fi\fi}}
+\makeatother
+
+\bibitem[Cleland-Huang et~al\mbox{.}(2006)]%
+        {cleland2006}
+\bibfield{author}{\bibinfo{person}{Jane Cleland-Huang},
+  \bibinfo{person}{Raffaella Settimi}, \bibinfo{person}{Xuchang Zou}, {and}
+  \bibinfo{person}{Peter Solc}.} \bibinfo{year}{2006}\natexlab{}.
+\newblock \showarticletitle{The Detection and Classification of Non-Functional
+  Requirements with Application to Early Aspects}. In
+  \bibinfo{booktitle}{\emph{Proceedings of the 14th IEEE International
+  Requirements Engineering Conference (RE)}}.
+\newblock
+
+
+\bibitem[Ferrari et~al\mbox{.}(2017)]%
+        {ferrari2017}
+\bibfield{author}{\bibinfo{person}{Alessio Ferrari},
+  \bibinfo{person}{Giorgio~Oronzo Spagnolo}, {and} \bibinfo{person}{Stefania
+  Gnesi}.} \bibinfo{year}{2017}\natexlab{}.
+\newblock \showarticletitle{{PURE}: A Dataset of Public Requirements
+  Documents}. In \bibinfo{booktitle}{\emph{Proceedings of the 25th IEEE
+  International Requirements Engineering Conference (RE)}}.
+\newblock
+
+
+\bibitem[Jackson(2012)]%
+        {jackson2012}
+\bibfield{author}{\bibinfo{person}{Daniel Jackson}.}
+  \bibinfo{year}{2012}\natexlab{}.
+\newblock \bibinfo{booktitle}{\emph{Software Abstractions: Logic, Language, and
+  Analysis} (\bibinfo{edition}{revised} ed.)}.
+\newblock \bibinfo{publisher}{MIT Press}.
+\newblock
+
+
+\bibitem[MacIver et~al\mbox{.}(2019)]%
+        {maciver2019}
+\bibfield{author}{\bibinfo{person}{David~R. MacIver}, \bibinfo{person}{Zac
+  Hatfield-Dodds}, {et~al\mbox{.}}} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{Hypothesis: A new approach to property-based
+  testing}.
+\newblock \bibinfo{journal}{\emph{Journal of Open Source Software}}
+  \bibinfo{volume}{4}, \bibinfo{number}{43} (\bibinfo{year}{2019}),
+  \bibinfo{pages}{1891}.
+\newblock
+
+
+\bibitem[Madaan et~al\mbox{.}(2023)]%
+        {madaan2023}
+\bibfield{author}{\bibinfo{person}{Aman Madaan} {et~al\mbox{.}}}
+  \bibinfo{year}{2023}\natexlab{}.
+\newblock \showarticletitle{Self-Refine: Iterative Refinement with
+  Self-Feedback}. In \bibinfo{booktitle}{\emph{Advances in Neural Information
+  Processing Systems (NeurIPS)}}.
+\newblock
+
+
+\bibitem[Nygard(2011)]%
+        {nygard2011}
+\bibfield{author}{\bibinfo{person}{Michael Nygard}.}
+  \bibinfo{year}{2011}\natexlab{}.
+\newblock \bibinfo{title}{Documenting Architecture Decisions}.
+\newblock \bibinfo{howpublished}{Cognitect blog}.
+\newblock
+
+
+\bibitem[Sanh et~al\mbox{.}(2019)]%
+        {sanh2019}
+\bibfield{author}{\bibinfo{person}{Victor Sanh}, \bibinfo{person}{Lysandre
+  Debut}, \bibinfo{person}{Julien Chaumond}, {and} \bibinfo{person}{Thomas
+  Wolf}.} \bibinfo{year}{2019}\natexlab{}.
+\newblock \showarticletitle{{DistilBERT}, a distilled version of {BERT}:
+  smaller, faster, cheaper and lighter}.
+\newblock \bibinfo{journal}{\emph{arXiv preprint arXiv:1910.01108}}
+  (\bibinfo{year}{2019}).
+\newblock
+
+
+\bibitem[Wilcoxon(1945)]%
+        {wilcoxon1945}
+\bibfield{author}{\bibinfo{person}{Frank Wilcoxon}.}
+  \bibinfo{year}{1945}\natexlab{}.
+\newblock \showarticletitle{Individual Comparisons by Ranking Methods}.
+\newblock \bibinfo{journal}{\emph{Biometrics Bulletin}} \bibinfo{volume}{1},
+  \bibinfo{number}{6} (\bibinfo{year}{1945}), \bibinfo{pages}{80--83}.
+\newblock
+
+
+\end{thebibliography}

@@ -57,3 +57,12 @@
 - **Answer:** We enforced a strict runtime `assert_dev_split_only()` guard so that all `18` PURE test documents and `4` PROMISE NFR test projects (`185` rows) remained completely unopened during architecture iteration, prompt hardening, and ablations—preventing test-set leakage before final external evaluation. We report two methodological caveats openly:
   1. `FrozenOracleSimulator` answers strictly from stripped gold clauses, representing a cooperative extractive upper bound rather than a noisy human stakeholder study (which was optional and not conducted).
   2. At `temperature=0.0`, `PromptCache` deterministically replayed `20` cached cloud completions (`18` Gemini, `2` Groq) from replicate `r1` onto identical `r2` prompts (`12/12` Cond C, `11/12` Cond B, `7/12` Cond A), so replicate pairs measure deterministic repeatability rather than independent stochastic sampling.
+
+## Live demo notes (hosted app, added 30 Nov)
+
+- Open https://reqhq.onrender.com a minute early: the free instance sleeps after about 15 minutes idle.
+- The banner says "Model mode: Gemini" when the free-tier key is active, and "Demo mode" when it is not. Say which one is on screen.
+- Click "Try it with an example", then Analyze (about 20 seconds with the real model). Answer or accept the critics' suggested wording, check the readiness banner, then download the HTML or CSV.
+- Say plainly: the hosted app runs the earlier three-critic pipeline (`src/specpipe/`), not the v2 pipeline with Alloy and guardrails. The v2 numbers in this talk come from the evaluation runs, not from the app.
+- If the model call fails, use "Continue in demo mode" and say so.
+- The user journey behind the screens is in `docs/USER_JOURNEY.md`.

@@ -6,6 +6,7 @@
 \renewcommand\footnotetextcopyrightpermission[1]{}
 \pagestyle{plain}
 \usepackage{booktabs}
+\usepackage{graphicx}
 
 \begin{document}
 \sloppy
@@ -24,6 +25,9 @@ Product requirement documents (PRDs) state what a system should do and rarely ho
 
 \section{Problem and Motivation}
 A PRD usually describes features well and quality attributes poorly. Performance budgets, security expectations and reliability targets are missing, vague or spread across long documents. A single-pass LLM draft repeats those gaps. Product owners and student teams feel this first: an engineer or grader asks ``where did this line come from?'' and there is no answer. We target a specification workflow where each requirement carries its source, where a human is asked only what the system cannot settle, and where contradictions are found by a formal tool instead of by a reviewer's attention.
+
+\section{Related Work}
+Requirements datasets such as PURE~\cite{ferrari2017} and the PROMISE NFR corpus~\cite{cleland2006} are the usual testbeds for requirement classification, and small fine-tuned encoders such as DistilBERT~\cite{sanh2019} are a common baseline; our pilot found such a classifier unstable across seeds. Iterative LLM refinement with feedback, as in Self-Refine~\cite{madaan2023}, motivates our critic rounds, which differ by asking a human only for missing context. For formal checking we follow the lightweight relational approach of Alloy~\cite{jackson2012}. Decisions are recorded as architecture decision records~\cite{nygard2011}, and guardrails use property-based testing in the style of Hypothesis~\cite{maciver2019}. Paired significance tests use the Wilcoxon signed-rank test~\cite{wilcoxon1945}. We did not run a head-to-head comparison against other published requirements-elicitation systems, so no such claim is made.
 
 \section{Approach}
 ReqHQ v2 has five stages (Table~\ref{tab:stages}).
@@ -77,6 +81,16 @@ v2 H3 & Alloy beats LLM-only; triage beats software-only & Supported\\
 v2 H4 & Full bundle strictly beats both baselines on Pass@1, property tests and mutation & Refuted\\\bottomrule
 \end{tabular}
 \end{table}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_l1_recall.pdf}
+\caption{Layer 1 gap recall per dev project, single-pass vs iterative (values from the live study). Projects p05 and p14 scored 0.0000.}\label{fig:l1}
+\end{figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_l4_cloud.pdf}
+\caption{Layer 4 cloud requests, all-cloud vs local-first (1,190 vs 81).}\label{fig:l4}
+\end{figure}
 \textbf{Why H4 is refuted.} The full bundle beat the raw PRD on Pass@1, on repair stalls and on mutation score, and ranked first on quality against cost (0.8917). The hypothesis needed a strict win on all three metrics over both baselines. With \texttt{gemini-3.1-flash-lite} the single-pass spec also reached 100\% Pass@1, which left no headroom, and the raw-PRD condition scored 0.7572 mutation on its own tests for code that passed none of the hidden tests. We report the formal verdict as refuted.
 
 \section{Failures and Limitations}
@@ -97,4 +111,6 @@ In the last stage the Streamlit demo (\texttt{reqhq.onrender.com}) was made into
 
 \section{Conclusion and Future Work}
 Iterative, source-traced questioning with a formal check found more gaps with fewer questions than the baselines we could build, while keeping cloud use low. The evidence is on the dev split with a simulated oracle, so the next steps are the held-out test split once under the fixed protocol, a real user study, precision improvements, an H4 rerun with a baseline below the Pass@1 ceiling, and moving the hosted app from the v1 pipeline to v2. Code, data manifests, run logs and hashes are in \texttt{github.com/\allowbreak panemchaitanya/\allowbreak Agentic-Specification-Refinement} (branch \texttt{Chaitanya}).
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{refs}
 \end{document}
