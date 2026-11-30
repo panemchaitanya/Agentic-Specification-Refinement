@@ -133,6 +133,10 @@ CSS = """
   [data-testid="stButton"] button, [data-testid="stDownloadButton"] button,
   .stButton, .stDownloadButton, .stButton > button,
   .stDownloadButton > button {width: 100% !important;}
+  .stElementContainer:has(.stButton), .stElementContainer:has(.stDownloadButton),
+  [data-testid="stElementContainer"]:has([data-testid="stButton"]),
+  [data-testid="stElementContainer"]:has([data-testid="stDownloadButton"])
+    {width: 100% !important;}
   [data-testid="stMetricValue"] {font-size: 1.5rem !important;}
   [data-testid="stMetric"] {padding: 0 !important;}
   .how {grid-template-columns: 1fr;}
