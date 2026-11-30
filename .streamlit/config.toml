@@ -1,4 +1,10 @@
 [theme]
 primaryColor = "#4F6BED"
+
 [server]
 headless = true
+# PRDs are text; a small upload cap keeps a free instance safe.
+maxUploadSize = 2
+
+[browser]
+gatherUsageStats = false

@@ -29,8 +29,16 @@ from specpipe.schemas import (  # noqa: E402
 MAX_LLM_RUNS_PER_SESSION = 10  # abuse guard for the shared free-tier key on a public URL
 MIN_PRD_WORDS = 8  # below this there is nothing meaningful to analyse
 
-st.set_page_config(page_title="ReqHQ - Spec Refinement", page_icon="📋",
-                   layout="wide")
+MAX_PRD_CHARS = 20000  # keeps one request inside the free-tier model limits
+TITLE_PLACEHOLDER = "Untitled product"
+
+st.set_page_config(
+    page_title="ReqHQ - turn a product idea into a traceable spec",
+    page_icon="📋", layout="wide",
+    menu_items={"About": "ReqHQ turns a rough product description into a "
+                         "complete, trace-linked requirements spec. Every "
+                         "line names its source: a PRD sentence, a critic, "
+                         "or your answer."})
 
 SAMPLES = {
     "Shopping app (demo)": (
@@ -94,6 +102,38 @@ CSS = """
 .quote {border-left: 3px solid #d1d5db; padding: 2px 10px; color: #4b5563;
   font-style: italic; margin: 4px 0 6px 0; font-size: 13.5px;}
 .small-note {font-size: 12.5px; color: #6b7280;}
+
+/* Landing: value line and three-step explainer */
+.lede {font-size: 18px; line-height: 1.5; margin: 0 0 14px 0;}
+.how {display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+  margin: 6px 0 18px 0;}
+.how .how-card {border: 1px solid rgba(128,128,128,0.35); border-radius: 10px;
+  padding: 10px 14px; font-size: 14px; line-height: 1.45;}
+.how .how-card b {display: block; margin-bottom: 2px;}
+
+/* Result readiness banner */
+.ready {border-radius: 10px; padding: 12px 16px; margin: 0 0 12px 0;
+  font-size: 15px; line-height: 1.45;}
+.ready-ok {background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;}
+.ready-open {background: #fffbeb; color: #92400e; border: 1px solid #fde68a;}
+
+/* Phones and narrow windows */
+@media (max-width: 640px) {
+  .block-container {padding: 1rem 1rem 3rem 1rem;}
+  h1 {font-size: 1.7rem !important; line-height: 1.2 !important;
+      padding-top: 0.25rem !important;}
+  h2, h3 {font-size: 1.25rem !important;}
+  .steps {gap: 6px; margin-bottom: 12px;}
+  .step {font-size: 13px;}
+  .step:not(.active) .lbl {display: none;}
+  .step-sep {width: 18px;}
+  [data-testid="stFileUploaderDropzone"] {padding: 0.6rem;}
+  [data-testid="stFileUploaderDropzoneInstructions"] {display: none;}
+  .stButton > button, .stDownloadButton > button {width: 100%;}
+  .how {grid-template-columns: 1fr;}
+  .lede {font-size: 16px;}
+  .req-card {padding: 8px 10px;}
+}
 </style>
 """
 
@@ -118,7 +158,7 @@ def steps(current):
     for i, (key, label) in enumerate(STEPS):
         cls = "step active" if i == idx else ("step done" if i < idx else "step")
         parts.append(f'<div class="{cls}"><span class="num">{i + 1}</span>'
-                     f'{esc(label)}</div>')
+                     f'<span class="lbl">{esc(label)}</span></div>')
         if i < len(STEPS) - 1:
             parts.append('<div class="step-sep"></div>')
     parts.append("</div>")
@@ -127,6 +167,9 @@ def steps(current):
 
 def get_llm():
     """Pick the real model when a key is configured, else the demo mock."""
+    if st.session_state.get("force_demo"):
+        return MockLLM(), ("Demo mode (model unavailable - deterministic "
+                           "mock)")
     key = None
     try:
         key = st.secrets.get("GEMINI_API_KEY", None)
@@ -149,21 +192,128 @@ def go(stage):
 def sidebar(mode):
     with st.sidebar:
         st.header("ReqHQ")
-        st.caption("Agentic Specification Refinement - turn a rough product "
-                   "description into a complete, trace-linked specification.")
+        st.caption("Turn a rough product description into a complete, "
+                   "trace-linked specification.")
         st.markdown(f"**Model mode:** {esc(mode)}")
         if mode != "Gemini":
             st.caption("Demo mode shows the full flow with a deterministic "
                        "mock; it is not model-quality output.")
         st.divider()
-        st.caption("Team ReqHQ - Autonomous Software Engineering (CS6.403), "
-                   "IIIT-H, Monsoon 2026.")
         st.caption("How it works: an orchestrator drafts functional "
                    "requirements; Security, Architecture and Performance "
                    "critics flag missing or vague NFRs; only unresolved "
                    "gaps and conflicts are escalated to you. Every final "
                    "line is traced to a PRD sentence, a critic, or your "
                    "answer.")
+        hist = st.session_state.get("history", [])
+        if hist:
+            st.markdown("**Recent specs (this session)**")
+            for i, h in enumerate(hist):
+                st.button(h.title, key=f"hist_{i}", on_click=open_history,
+                          args=(i,), use_container_width=True)
+            st.caption("Download a spec to keep it. History is cleared "
+                       "when you close the tab.")
+        st.caption("Privacy: " + privacy_note(mode))
+        st.divider()
+        st.caption("Built by Team ReqHQ - Autonomous Software Engineering "
+                   "(CS6.403), IIIT-H, Monsoon 2026.")
+
+
+def remember(spec):
+    """Keep finished specs for this browser session so the user can go
+    back to an earlier one without re-uploading it."""
+    hist = st.session_state.setdefault("history", [])
+    hist[:] = [h for h in hist if h.title != spec.title]
+    hist.insert(0, spec)
+    del hist[8:]
+
+
+def open_history(i):
+    hist = st.session_state.get("history", [])
+    if i >= len(hist):
+        return
+    spec = hist[i]
+    for k in ("prd", "draft", "findings", "questions", "answers"):
+        st.session_state.pop(k, None)
+    st.session_state.spec = spec
+    st.session_state.title = spec.title
+    st.session_state.stage = "result"
+
+
+def privacy_note(mode):
+    """Say plainly where the user's text goes."""
+    if mode == "Gemini":
+        return ("your description is sent to Google's Gemini API to be "
+                "analysed. Nothing is stored by ReqHQ after you close the "
+                "tab.")
+    return ("in demo mode your text stays on this server and is processed "
+            "by a built-in mock. Nothing is stored after you close the "
+            "tab.")
+
+
+def derive_title(name, sample_choice, prd):
+    """A usable spec title: the user's name, else the chosen sample's name,
+    else a name taken from the first line of the PRD, else a placeholder."""
+    name = (name or "").strip()
+    if name and name != TITLE_PLACEHOLDER:
+        return name
+    if sample_choice and SAMPLES.get(sample_choice) == prd:
+        return re.sub(r"\s*\(demo\)\s*$", "", sample_choice)
+    return name or TITLE_PLACEHOLDER
+
+
+def readiness(spec):
+    """Plain-language state of the spec: (css class, headline, detail)."""
+    opens = open_items(spec)
+    unconfirmed = [r for r in spec.requirements
+                   if r.user_confirmed is False and not is_open_item(r)]
+    if not spec.requirements:
+        return ("ready-open", "Nothing to show yet",
+                "The description was too thin to produce requirements.")
+    if opens:
+        n = len(opens)
+        return ("ready-open",
+                f"{n} open item{'s' if n != 1 else ''} to settle",
+                "The spec is usable, but these gaps need an answer before "
+                "engineering relies on it. Use Edit answers to close them.")
+    if unconfirmed:
+        n = len(unconfirmed)
+        return ("ready-ok",
+                "Complete: every gap is answered",
+                f"{n} line{'s' if n != 1 else ''} suggested by a critic "
+                "went in without your approval. Skim them before you "
+                "share the spec.")
+    return ("ready-ok", "Complete: every line is traced and confirmed",
+            "Nothing is open. Export the spec below.")
+
+
+def suggestion_for(q, findings):
+    """The critic's proposed NFR text for an escalated question, if any."""
+    refs = set(q.finding_refs)
+    for f in findings:
+        if f.issue in refs and f.suggestion:
+            return f.suggestion
+    return None
+
+
+def use_suggestion(qid, text):
+    st.session_state[qid] = text
+
+
+def use_all_suggestions(questions, findings):
+    for q in questions:
+        if not str(st.session_state.get(q.id, "")).strip():
+            text = suggestion_for(q, findings)
+            if text:
+                st.session_state[q.id] = text
+
+
+def search_filter(reqs, query):
+    """Keep lines whose id or text contains the query (case-insensitive)."""
+    q = (query or "").strip().lower()
+    if not q:
+        return list(reqs)
+    return [r for r in reqs if q in r.text.lower() or q in r.id.lower()]
 
 
 def badge(text, cls):
@@ -330,6 +480,7 @@ def load_spec_upload():
         st.session_state.pop(k, None)
     st.session_state.spec = spec
     st.session_state.title = spec.title
+    remember(spec)
     go("result")
 
 
@@ -378,13 +529,19 @@ def run_analysis(prd, mode):
     except (LLMError, requests.exceptions.RequestException) as exc:
         st.session_state.analysis_error = str(exc)
         st.rerun()  # redraw the input screen with the error and Retry button
+    except Exception as exc:  # noqa: BLE001 - never show a stack trace
+        st.session_state.analysis_error = (
+            f"unexpected {type(exc).__name__}; try again or shorten the "
+            "description")
+        st.rerun()
     st.session_state.pop("analysis_error", None)
     if mode == "Gemini":
         st.session_state.llm_runs = st.session_state.get("llm_runs", 0) + 1
     # New analysis means new questions: drop answers to the old ones.
     clear_answers()
     # A blank name would give a spec titled " - Specification".
-    title = st.session_state.title_input.strip() or "Untitled product"
+    title = derive_title(st.session_state.title_input,
+                         st.session_state.get("sample_choice"), prd)
     st.session_state.update(title=title, prd=prd, **result)
     go("questions")
 
@@ -392,35 +549,58 @@ def run_analysis(prd, mode):
 def screen_input(mode):
     steps("input")
     st.title("ReqHQ: Agentic Specification Refinement")
-    st.caption("Turn a rough product description into trace-linked "
-               "requirements. Team ReqHQ - Autonomous Software Engineering "
-               "course project.")
+    st.markdown('<p class="lede">Turn a rough product idea into a complete '
+                'specification where every requirement says where it came '
+                'from. Takes about a minute.</p>'
+                '<div class="how">'
+                '<div class="how-card"><b>1. Describe</b>Paste or upload '
+                'your product description, or try an example.</div>'
+                '<div class="how-card"><b>2. Review</b>Three critics check '
+                'security, architecture and performance. You answer only '
+                'what they cannot settle.</div>'
+                '<div class="how-card"><b>3. Export</b>Get the spec as '
+                'HTML, Markdown, JSON or a traceability CSV.</div></div>',
+                unsafe_allow_html=True)
     st.info(f"Model mode: {mode}")  # demo-mode banner: keep visible
 
     st.session_state.setdefault("prd_text", "")
-    st.selectbox("Load a sample PRD (optional)", [""] + list(SAMPLES.keys()),
-                 key="sample_choice", on_change=load_sample,
-                 help="Loads the sample into the box below; you can edit it "
-                      "before analysing.")
-    st.file_uploader("Or upload a PRD file (.txt or .md)", type=["txt", "md"],
-                     key="prd_upload", on_change=load_upload,
-                     help="The text is copied into the box below, where you "
-                          "can still edit it before analysing.")
-    if st.session_state.get("upload_error"):
-        st.error(st.session_state.upload_error)
-    st.file_uploader("Or resume from a downloaded spec (.json)",
-                     type=["json"], key="spec_upload",
-                     on_change=load_spec_upload,
-                     help="Loads a spec you downloaded earlier and jumps "
-                          "straight to the result screen.")
-    if st.session_state.get("spec_upload_error"):
-        st.error(st.session_state.spec_upload_error)
+    st.markdown("**Start from**")
+    t_ex, t_up, t_res = st.tabs(["An example", "A file", "A saved spec"])
+    with t_ex:
+        st.selectbox("Load a sample PRD (optional)",
+                     [""] + list(SAMPLES.keys()), key="sample_choice",
+                     on_change=load_sample,
+                     help="Loads the sample into the box below; you can edit "
+                          "it before analysing.")
+    with t_up:
+        st.file_uploader("Or upload a PRD file (.txt or .md)",
+                         type=["txt", "md"], key="prd_upload",
+                         on_change=load_upload,
+                         help="The text is copied into the box below, where "
+                              "you can still edit it before analysing.")
+        if st.session_state.get("upload_error"):
+            st.error(st.session_state.upload_error)
+    with t_res:
+        st.file_uploader("Or resume from a downloaded spec (.json)",
+                         type=["json"], key="spec_upload",
+                         on_change=load_spec_upload,
+                         help="Loads a spec you downloaded earlier and jumps "
+                              "straight to the result screen.")
+        if st.session_state.get("spec_upload_error"):
+            st.error(st.session_state.spec_upload_error)
+    st.markdown("**Your product description**")
     st.text_area("Product description (PRD)", key="prd_text", height=180,
-                 placeholder="Paste or write the product description...")
+                 max_chars=MAX_PRD_CHARS,
+                 placeholder="Who uses it, what they can do, and anything "
+                             "that must be fast, secure or reliable...")
     prd = st.session_state.prd_text
     words = len(prd.split())
-    st.caption(f"{words} word{'s' if words != 1 else ''}")
-    st.text_input("Product name", value="Untitled product", key="title_input")
+    st.caption(f"{words} word{'s' if words != 1 else ''} "
+               f"(limit {MAX_PRD_CHARS:,} characters)")
+    st.text_input("Product name", value=TITLE_PLACEHOLDER, key="title_input",
+                  help="Used as the spec title and in download file names. "
+                       "Left as the default, a chosen example supplies its "
+                       "own name.")
 
     if mode == "Gemini":
         used = st.session_state.setdefault("llm_runs", 0)
@@ -432,8 +612,14 @@ def screen_input(mode):
         st.error("The model call failed, so nothing was analysed. This "
                  "is usually the free API quota or a network problem. "
                  f"Details: {st.session_state.analysis_error}")
-        if st.button("Retry analysis"):
+        r1, r2 = st.columns(2)
+        if r1.button("Retry analysis"):
             run_analysis(prd, mode)
+        if mode == "Gemini" and r2.button("Continue in demo mode instead"):
+            # Graceful fallback: show the full flow with the mock model.
+            st.session_state.force_demo = True
+            st.session_state.pop("analysis_error", None)
+            st.rerun()
 
     if st.button("Analyze", type="primary", disabled=not prd.strip()):
         if len(prd.split()) < MIN_PRD_WORDS:
@@ -548,12 +734,27 @@ def screen_questions(mode):
             st.text_input(f"Your answer to Q{i}", key=q.id,
                           label_visibility="collapsed",
                           placeholder="Your answer (optional)")
+            sug = suggestion_for(q, findings)
+            if sug:
+                st.button(f"Use the critic's suggestion for Q{i}",
+                          key=f"use_{q.id}", on_click=use_suggestion,
+                          args=(q.id, sug),
+                          help="Fills the box with: " + sug)
 
     answered = sum(1 for q in questions
                    if str(st.session_state.get(q.id, "")).strip())
     if questions:
+        st.progress(answered / len(questions))
         st.caption(f"{answered} of {len(questions)} answered. Unanswered "
                    "questions stay in the spec as open items.")
+        if answered < len(questions) and any(
+                suggestion_for(q, findings) for q in questions):
+            st.button("Use the critic's suggestion for every unanswered "
+                      "question", key="use_all", on_click=use_all_suggestions,
+                      args=(questions, findings),
+                      help="Fills each empty box with the critic's proposed "
+                           "wording. You can edit any of them before "
+                           "generating.")
     gen = st.button("Generate specification", type="primary")
     if st.button("Back to description"):
         go("input")
@@ -562,6 +763,7 @@ def screen_questions(mode):
         spec = finalize(title, draft, findings, questions, answers)
         st.session_state.answers = answers
         st.session_state.spec = spec
+        remember(spec)
         go("result")
 
     st.divider()
@@ -591,6 +793,9 @@ def screen_result(mode):
                    "the description was too thin to analyse; start over "
                    "with a fuller one.")
     opens = open_items(spec)
+    cls, head, detail = readiness(spec)
+    st.markdown(f'<div class="ready {cls}"><b>{esc(head)}.</b> '
+                f'{esc(detail)}</div>', unsafe_allow_html=True)
     report = spec.trace_report()
     c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("From PRD", report["by_source"][TRACE_PRD])
@@ -615,9 +820,12 @@ def screen_result(mode):
             requirement_card(r)
         st.divider()
 
-    choice = st.selectbox("Show lines", FILTER_CHOICES, key="source_filter",
+    f1, f2 = st.columns([1, 2])
+    choice = f1.selectbox("Show lines", FILTER_CHOICES, key="source_filter",
                           help="Filter the requirements below by where they "
                                "came from.")
+    query = f2.text_input("Search requirements", key="req_search",
+                          placeholder="e.g. checkout, latency, refund")
     if choice != "All lines":
         shown = len(visible_requirements(spec.requirements, choice))
         st.caption(f"Showing {shown} of {len(spec.requirements)} lines "
@@ -630,12 +838,16 @@ def screen_result(mode):
     else:
         # Open items live in their own panel, so the groups below exclude
         # them under every other filter.
-        frs = visible_requirements(
+        frs = search_filter(visible_requirements(
             [r for r in spec.requirements
-             if r.kind == "FR" and not is_open_item(r)], choice)
-        nfrs = visible_requirements(
+             if r.kind == "FR" and not is_open_item(r)], choice), query)
+        nfrs = search_filter(visible_requirements(
             [r for r in spec.requirements
-             if r.kind != "FR" and not is_open_item(r)], choice)
+             if r.kind != "FR" and not is_open_item(r)], choice), query)
+        if query.strip():
+            st.caption(f"{len(frs) + len(nfrs)} line"
+                       f"{'s' if len(frs) + len(nfrs) != 1 else ''} match "
+                       f"\"{query.strip()}\".")
 
     if choice != "Open items":
         st.subheader(f"Functional requirements ({len(frs)})")
@@ -690,6 +902,15 @@ def screen_result(mode):
                             "Always exports every line of the current "
                             "spec, whatever the filter above shows.")
 
+    with st.expander("Preview the Markdown export"):
+        st.code(spec_markdown(spec), language="markdown")
+    with st.expander("Traceability table"):
+        st.dataframe(
+            [{"ID": r.id, "Kind": r.kind, "Source": source_label(r),
+              "Confirmed": r.user_confirmed, "Text": r.text}
+             for r in spec.requirements],
+            hide_index=True, use_container_width=True)
+
     if "findings" in st.session_state:
         if st.button("Edit answers"):
             go("questions")
@@ -701,7 +922,8 @@ def screen_result(mode):
         clear_answers()
         for k in ("prd", "draft", "findings", "questions", "spec",
                   "prd_text", "sample_choice", "prd_upload", "upload_error",
-                  "spec_upload", "spec_upload_error", "analysis_error"):
+                  "spec_upload", "spec_upload_error", "analysis_error",
+                  "force_demo"):
             st.session_state.pop(k, None)
         go("input")
 

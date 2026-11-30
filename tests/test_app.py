@@ -422,3 +422,49 @@ def test_badge_and_text_colours_meet_wcag_aa():
         assert ratio(bg, fg) >= 4.5, (bg, fg, ratio(bg, fg))
     # Secondary text on the white page background.
     assert ratio("#ffffff", "#6b7280") >= 4.5
+
+
+def test_readiness_banner_and_suggestion_buttons():
+    at = analyze_to_questions(run_app())
+    # Every escalated question offers the critic's own wording.
+    labels = [b.label for b in at.button]
+    assert any(l.startswith("Use the critic's suggestion for Q1")
+               for l in labels)
+    button(at, "Use the critic's suggestion for every unanswered question"
+           ).click().run()
+    assert not at.exception
+    for q in at.session_state.questions:
+        assert str(at.session_state[q.id]).strip()
+    button(at, "Generate specification").click().run()
+    assert not at.exception
+    spec = at.session_state.spec
+    assert not [r for r in spec.requirements if r.text.startswith("OPEN:")]
+    html_all = "\n".join(m.value for m in at.markdown)
+    assert "Complete:" in html_all
+    # The finished spec is remembered for this session and reopenable.
+    assert [h.title for h in at.session_state.history] == [spec.title]
+    assert any(b.label == spec.title for b in at.sidebar.button)
+
+
+def test_search_filters_requirement_lines():
+    at = analyze_to_questions(run_app())
+    button(at, "Generate specification").click().run()
+    at.text_input(key="req_search").set_value("zzz-no-such-text").run()
+    assert not at.exception
+    assert any("0 lines match" in c.value for c in at.caption)
+
+
+def test_derive_title_and_privacy_note():
+    mod = load_app_module()
+    sample = "Classroom poll (demo)"
+    assert mod.derive_title("Untitled product", sample,
+                            mod.SAMPLES[sample]) == "Classroom poll"
+    assert mod.derive_title("Acme", sample, mod.SAMPLES[sample]) == "Acme"
+    assert mod.derive_title("", "", "free text") == "Untitled product"
+    assert "stays on this server" in mod.privacy_note("Demo mode")
+    assert "Gemini" in mod.privacy_note("Gemini")
+
+
+def test_oversized_prd_is_capped():
+    at = run_app()
+    assert at.text_area(key="prd_text").max_chars == 20000
