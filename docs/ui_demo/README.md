@@ -86,3 +86,14 @@ Issues seen with the real model (not changed):
    them.
 9. Analyze takes about 2 minutes with only a spinner. A progress note ("drafting",
    "critic 1/3"...) would help in a live demo.
+
+## Short launch video (30 Nov 2026)
+
+[ReqHQ_launch_video.mp4](ReqHQ_launch_video.mp4), 25 s, 1920x1080, with music
+(poster: [ReqHQ_launch_video_poster.jpg](ReqHQ_launch_video_poster.jpg)). It follows the
+`app.py` flow on `Chaitanya` at `e6dc5ca` in demo mode with the "Shopping app (demo)"
+sample: the vague line "The checkout must be fast." is flagged, Analyze gives 3 draft
+requirements, 4 critic findings and 2 questions, Q1 is answered with "AES-256 at rest",
+and the spec ends at "Untraced 0". The screens are redrawn from the app's own CSS, font and
+demo output rather than screen-recorded; the soundtrack is synthesised (no third-party
+music).
