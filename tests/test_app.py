@@ -375,3 +375,50 @@ def test_result_screen_offers_html_download():
     assert names["html"].endswith(".spec.html")
     assert names["html"].startswith(mod.download_slug(
         at.session_state.spec.title))
+
+
+def test_model_failure_offers_retry_and_recovers(monkeypatch):
+    from specpipe.llm import LLMError, MockLLM
+    real = MockLLM.complete
+
+    def boom(self, system, user, temperature=0.2):
+        raise LLMError("quota exceeded")
+
+    monkeypatch.setattr(MockLLM, "complete", boom)
+    at = run_app()
+    at.text_area(key="prd_text").set_value(PRD)
+    at.run()
+    button(at, "Analyze").click().run()
+    assert not at.exception
+    assert at.session_state.stage == "input"
+    assert any("quota exceeded" in e.value for e in at.error)
+    assert "Retry analysis" in [b.label for b in at.button]
+    # Model recovers: Retry succeeds and moves on, clearing the error.
+    monkeypatch.setattr(MockLLM, "complete", real)
+    button(at, "Retry analysis").click().run()
+    assert not at.exception
+    assert at.session_state.stage == "questions"
+    assert "analysis_error" not in at.session_state
+
+
+def test_badge_and_text_colours_meet_wcag_aa():
+    import re
+
+    def lum(h):
+        h = h.lstrip("#")
+        ch = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        f = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+        return 0.2126 * f(ch[0]) + 0.7152 * f(ch[1]) + 0.0722 * f(ch[2])
+
+    def ratio(a, b):
+        hi, lo = sorted([lum(a), lum(b)], reverse=True)
+        return (hi + 0.05) / (lo + 0.05)
+
+    src = io.open(APP, encoding="utf-8").read()
+    pairs = re.findall(r"background:\s*(#[0-9a-fA-F]{6});[^}]*?"
+                       r"color:\s*(#[0-9a-fA-F]{6})", src)
+    assert len(pairs) >= 10
+    for bg, fg in pairs:
+        assert ratio(bg, fg) >= 4.5, (bg, fg, ratio(bg, fg))
+    # Secondary text on the white page background.
+    assert ratio("#ffffff", "#6b7280") >= 4.5

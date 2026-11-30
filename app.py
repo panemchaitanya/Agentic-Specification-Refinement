@@ -353,6 +353,42 @@ def restore_answers(questions):
             st.session_state[q.id] = saved[q.id]
 
 
+def run_analysis(prd, mode):
+    """Run the pipeline with live progress. On a model or network failure,
+    remember the error so the input screen can offer a Retry button."""
+    try:
+        with st.status("Analysing the description...",
+                       expanded=True) as status:
+            st.write("Drafting requirements from the PRD...")
+
+            def on_stage(name):
+                if name == "draft":
+                    st.write("Draft ready. Running the three critics...")
+                elif name.startswith("critic:"):
+                    st.write(f"{name.split(':', 1)[1].title()} critic "
+                             "review done.")
+                elif name == "questions":
+                    st.write("Targeted questions built.")
+
+            result = analyze(prd, get_llm()[0], on_stage=on_stage)
+            status.update(label="Analysis complete.", state="complete",
+                          expanded=False)
+    # GeminiLLM wraps HTTP errors in LLMError, but a read timeout or a dropped
+    # connection comes through as a raw requests exception.
+    except (LLMError, requests.exceptions.RequestException) as exc:
+        st.session_state.analysis_error = str(exc)
+        st.rerun()  # redraw the input screen with the error and Retry button
+    st.session_state.pop("analysis_error", None)
+    if mode == "Gemini":
+        st.session_state.llm_runs = st.session_state.get("llm_runs", 0) + 1
+    # New analysis means new questions: drop answers to the old ones.
+    clear_answers()
+    # A blank name would give a spec titled " - Specification".
+    title = st.session_state.title_input.strip() or "Untitled product"
+    st.session_state.update(title=title, prd=prd, **result)
+    go("questions")
+
+
 def screen_input(mode):
     steps("input")
     st.title("ReqHQ: Agentic Specification Refinement")
@@ -392,6 +428,13 @@ def screen_input(mode):
                    f"{MAX_LLM_RUNS_PER_SESSION} (cap protects the free API "
                    "quota on a public link)")
 
+    if st.session_state.get("analysis_error"):
+        st.error("The model call failed, so nothing was analysed. This "
+                 "is usually the free API quota or a network problem. "
+                 f"Details: {st.session_state.analysis_error}")
+        if st.button("Retry analysis"):
+            run_analysis(prd, mode)
+
     if st.button("Analyze", type="primary", disabled=not prd.strip()):
         if len(prd.split()) < MIN_PRD_WORDS:
             st.error(f"The description is very short ({len(prd.split())} "
@@ -404,38 +447,7 @@ def screen_input(mode):
                      "free API key on the public demo. Run locally with your "
                      "own key for more.")
             st.stop()
-        try:
-            with st.status("Analysing the description...",
-                           expanded=True) as status:
-                st.write("Drafting requirements from the PRD...")
-
-                def on_stage(name):
-                    if name == "draft":
-                        st.write("Draft ready. Running the three critics...")
-                    elif name.startswith("critic:"):
-                        st.write(f"{name.split(':', 1)[1].title()} critic "
-                                 "review done.")
-                    elif name == "questions":
-                        st.write("Targeted questions built.")
-
-                result = analyze(prd, get_llm()[0], on_stage=on_stage)
-                status.update(label="Analysis complete.", state="complete",
-                              expanded=False)
-        # GeminiLLM wraps HTTP errors in LLMError, but a read timeout or a dropped
-        # connection comes through as a raw requests exception.
-        except (LLMError, requests.exceptions.RequestException) as exc:
-            st.error("The model call failed, so nothing was analysed. This "
-                     "is usually the free API quota or a network problem; "
-                     f"try again later. Details: {exc}")
-            st.stop()
-        if mode == "Gemini":
-            st.session_state.llm_runs += 1
-        # New analysis means new questions: drop answers to the old ones.
-        clear_answers()
-        # A blank name would give a spec titled " - Specification".
-        title = st.session_state.title_input.strip() or "Untitled product"
-        st.session_state.update(title=title, prd=prd, **result)
-        go("questions")
+        run_analysis(prd, mode)
 
 
 def finding_card(f, escalated):
@@ -689,7 +701,7 @@ def screen_result(mode):
         clear_answers()
         for k in ("prd", "draft", "findings", "questions", "spec",
                   "prd_text", "sample_choice", "prd_upload", "upload_error",
-                  "spec_upload", "spec_upload_error"):
+                  "spec_upload", "spec_upload_error", "analysis_error"):
             st.session_state.pop(k, None)
         go("input")
 

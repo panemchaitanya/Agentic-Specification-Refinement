@@ -75,6 +75,12 @@ class Question:
         return asdict(self)
 
 
+# Version of the downloaded spec JSON shape. Files saved before this
+# field existed are version 1; resume accepts any version up to the
+# current one so older downloads keep loading.
+SPEC_SCHEMA_VERSION = 2
+
+
 @dataclass
 class Spec:
     """The final, trace-linked specification."""
@@ -82,7 +88,8 @@ class Spec:
     requirements: list = field(default_factory=list)  # list[Requirement]
 
     def to_dict(self) -> dict:
-        return {"title": self.title,
+        return {"schema_version": SPEC_SCHEMA_VERSION,
+                "title": self.title,
                 "requirements": [r.to_dict() for r in self.requirements]}
 
     def trace_report(self) -> dict:
@@ -111,6 +118,14 @@ def spec_from_dict(data) -> Spec:
     if not isinstance(data, dict):
         raise ValueError("This file is not a ReqHQ spec (it should be a "
                          "JSON object with a title and requirements).")
+    version = data.get("schema_version", 1)
+    if not isinstance(version, int) or isinstance(version, bool):
+        raise ValueError("This spec file has an invalid schema_version; "
+                         "it may be corrupt.")
+    if version > SPEC_SCHEMA_VERSION:
+        raise ValueError(
+            f"This spec was saved by a newer version of ReqHQ (schema "
+            f"v{version}); update the app and try again.")
     title = data.get("title")
     if not isinstance(title, str) or not title.strip():
         raise ValueError("This spec file has no title; it may be corrupt "

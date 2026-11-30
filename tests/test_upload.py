@@ -58,7 +58,7 @@ def test_spec_upload_round_trip():
 
 
 def test_spec_upload_ignores_unknown_keys():
-    data = json.dumps({"title": "T", "schema_version": 3, "requirements": [
+    data = json.dumps({"title": "T", "generator": "future-tool", "requirements": [
         {"id": "FR-1", "kind": "FR", "text": "x", "trace_kind": "prd_sentence",
          "trace_ref": "q", "future_field": 1}]}).encode()
     spec, err = decode_spec_upload(data)
@@ -94,3 +94,23 @@ def test_spec_upload_rejects_wrong_shape():
              "trace_kind": "prd_sentence", "trace_ref": "q",
              "user_confirmed": "yes"}]}).encode())
     assert spec is None and "user_confirmed" in err
+
+
+def test_spec_upload_schema_versions():
+    base = {"title": "T", "requirements": []}
+    # Files saved before schema_version existed still load (version 1).
+    spec, err = decode_spec_upload(json.dumps(base).encode())
+    assert err is None and spec.title == "T"
+    # Current exports carry the version and round-trip.
+    from specpipe.schemas import SPEC_SCHEMA_VERSION, Spec
+    assert Spec(title="T").to_dict()["schema_version"] == SPEC_SCHEMA_VERSION
+    spec, err = decode_spec_upload(json.dumps(
+        Spec(title="T").to_dict()).encode())
+    assert err is None
+    # Newer or invalid versions are refused with a clear message.
+    spec, err = decode_spec_upload(json.dumps(
+        {**base, "schema_version": SPEC_SCHEMA_VERSION + 1}).encode())
+    assert spec is None and "newer version" in err
+    spec, err = decode_spec_upload(json.dumps(
+        {**base, "schema_version": "two"}).encode())
+    assert spec is None and "invalid schema_version" in err
