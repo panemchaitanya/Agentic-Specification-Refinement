@@ -268,7 +268,21 @@ def derive_title(name, sample_choice, prd):
         return name
     if sample_choice and SAMPLES.get(sample_choice) == prd:
         return re.sub(r"\s*\(demo\)\s*$", "", sample_choice)
-    return name or TITLE_PLACEHOLDER
+    return title_from_prd(prd) or name or TITLE_PLACEHOLDER
+
+
+def title_from_prd(prd):
+    """A name from the PRD itself: a markdown heading, or a short first line
+    that is followed by more text and does not read as a sentence."""
+    lines = [l.strip() for l in (prd or "").splitlines() if l.strip()]
+    if not lines:
+        return ""
+    first = lines[0]
+    if first.startswith("#"):
+        return first.lstrip("#").strip()[:60]
+    if len(lines) > 1 and len(first) <= 50 and not first.endswith((".", "?", "!", ":")):
+        return first
+    return ""
 
 
 def readiness(spec):
@@ -467,6 +481,13 @@ def spec_csv(spec):
     return buf.getvalue()
 
 
+def load_first_example():
+    """First-run shortcut: fill the box with the first sample PRD."""
+    first = next(iter(SAMPLES))
+    st.session_state.sample_choice = first
+    st.session_state.prd_text = SAMPLES[first]
+
+
 def load_sample():
     """Copy the chosen sample into the PRD box without clobbering edits."""
     choice = st.session_state.get("sample_choice")
@@ -588,6 +609,9 @@ def screen_input(mode):
     st.info(f"Model mode: {mode}")  # demo-mode banner: keep visible
 
     st.session_state.setdefault("prd_text", "")
+    if not st.session_state.prd_text.strip():
+        st.button("Try it with an example (loads a sample, nothing runs yet)",
+                  key="first_run_example", on_click=load_first_example)
     st.markdown("**Start from**")
     t_ex, t_up, t_res = st.tabs(["An example", "A file", "A saved spec"])
     with t_ex:

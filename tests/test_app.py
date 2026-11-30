@@ -461,6 +461,10 @@ def test_derive_title_and_privacy_note():
                             mod.SAMPLES[sample]) == "Classroom poll"
     assert mod.derive_title("Acme", sample, mod.SAMPLES[sample]) == "Acme"
     assert mod.derive_title("", "", "free text") == "Untitled product"
+    assert mod.derive_title("", "", "# Pet Portal\nUsers book vets.") == "Pet Portal"
+    assert mod.derive_title("", "", "Pet Portal\nUsers book vets online.") == "Pet Portal"
+    assert mod.derive_title("", "", "Users book vets online. More text.\nx") == "Untitled product"
+    assert mod.derive_title("Acme", "", "# Pet Portal\nx") == "Acme"
     assert "stays on this server" in mod.privacy_note("Demo mode")
     assert "Gemini" in mod.privacy_note("Gemini")
 
