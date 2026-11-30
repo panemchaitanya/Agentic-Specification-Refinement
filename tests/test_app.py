@@ -236,6 +236,38 @@ def test_csv_ignores_filter_and_tracks_edited_answers():
     assert len(rows) == len(spec.requirements) + 1
     human = [row for row in rows[1:] if row[2] == "From your answers"]
     assert len(human) == 1 and "keys in KMS" in human[0][4]
+
+
+def test_download_slug_from_title():
+    mod = load_app_module()
+    assert mod.download_slug("Shopping app") == "shopping-app"
+    assert mod.download_slug("My Cool PRD v2") == "my-cool-prd-v2"
+    # Empty or punctuation-only titles fall back to a safe name.
+    assert mod.download_slug("!!!") == "specification"
+
+
+def test_result_screen_names_downloads_and_counts_open_items():
+    at = analyze_to_questions(run_app())
+    questions = at.session_state.questions
+    at.text_input(key=questions[0].id).set_value("AES-256 at rest").run()
+    button(at, "Generate specification").click().run()
+    assert not at.exception
+    # Downloads carry the spec title instead of generic file names
+    # (AppTest cannot read file names off the button, so assert the
+    # helper that feeds them).
+    mod = load_app_module()
+    spec = at.session_state.spec
+    names = mod.download_names(spec)
+    slug = mod.download_slug(spec.title)
+    assert slug == spec.title.lower().replace(" ", "-")
+    assert names["json"] == f"{slug}.spec.json"
+    assert names["md"] == f"{slug}.spec.md"
+    assert names["csv"] == f"{slug}.traceability.csv"
+    # The open-items count is a top-level metric, not buried in a panel.
+    metrics = {m.label: m.value for m in at.metric}
+    assert int(metrics["Open items"]) >= 1
+
+
 def test_questions_come_before_the_evidence_and_show_progress():
     at = run_app()
     at.selectbox[0].select("Shopping app (demo)").run()

@@ -236,6 +236,20 @@ def open_items(spec):
     return [r for r in spec.requirements if is_open_item(r)]
 
 
+def download_slug(title):
+    """Filesystem-friendly base name for spec downloads."""
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")
+    return slug or "specification"
+
+
+def download_names(spec):
+    """Download file names for the three exports, named after the spec."""
+    slug = download_slug(spec.title)
+    return {"json": f"{slug}.spec.json",
+            "md": f"{slug}.spec.md",
+            "csv": f"{slug}.traceability.csv"}
+
+
 SOURCE_LABEL = {
     TRACE_PRD: "From PRD",
     TRACE_CRITIC: "From critics",
@@ -489,12 +503,14 @@ def screen_result(mode):
     st.title("Final specification")
     st.caption(f"**{spec.title}** - every line below names its source.")
 
+    opens = open_items(spec)
     report = spec.trace_report()
-    c1, c2, c3, c4 = st.columns(4)
+    c1, c2, c3, c4, c5 = st.columns(5)
     c1.metric("From PRD", report["by_source"][TRACE_PRD])
     c2.metric("From critics", report["by_source"][TRACE_CRITIC])
     c3.metric("From your answers", report["by_source"][TRACE_HUMAN])
-    c4.metric("Untraced", report["untraced"])
+    c4.metric("Open items", len(opens))
+    c5.metric("Untraced", report["untraced"])
     if report.get("user_unconfirmed") is not None:
         st.caption(f"Critic-suggested lines awaiting your confirmation: "
                    f"{report['user_unconfirmed']}")
@@ -503,7 +519,6 @@ def screen_result(mode):
                "the frozen-split evaluation. Open items are escalations "
                "left unanswered.")
 
-    opens = open_items(spec)
     if opens:
         st.subheader(f"Open items ({len(opens)})")
         st.caption("Escalated questions left unanswered. They stay in the "
@@ -563,18 +578,19 @@ def screen_result(mode):
                 requirement_card(r)
 
     st.divider()
+    names = download_names(spec)
     d1, d2, d3 = st.columns(3)
     d1.download_button("Download spec (JSON)",
                        json.dumps(spec.to_dict(), indent=2),
-                       file_name="specification.json",
+                       file_name=names["json"],
                        mime="application/json")
     d2.download_button("Download spec (Markdown)",
                        spec_markdown(spec),
-                       file_name="specification.md",
+                       file_name=names["md"],
                        mime="text/markdown")
     d3.download_button("Download traceability (CSV)",
                        spec_csv(spec),
-                       file_name="traceability.csv",
+                       file_name=names["csv"],
                        mime="text/csv",
                        help="One row per spec line: id, kind, source, "
                             "whether you confirmed it, and the text. "

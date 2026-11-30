@@ -14,7 +14,10 @@ came from: a PRD sentence, a critic, or a human answer.
 ## ReqHQ v2 (current work)
 
 v2 lives in the `src/reqhq/` package (CLI `python -m reqhq.cli`) next to the v1
-mid-submission app (`src/specpipe/`, `app.py`), which is kept unchanged. v2 adds
+mid-submission app (`src/specpipe/`, `app.py`). The v1 engine is unchanged; the app
+UI has since gained PRD file upload, answer-before-evidence flow, an open-items
+panel for unanswered escalations, a requirement source filter, and JSON / Markdown
+/ traceability-CSV downloads named after the spec. v2 adds
 document ingestion, a five-critic elicitation loop with delta convergence, socio-technical
 triage, Alloy 6 specs with a vacuity check, property-based-test export with a tamper
 lock, and a four-layer evaluation harness. Design decisions are in `docs/adr/`.
@@ -121,8 +124,10 @@ Mid-submission snapshot (6 Nov 2026). What exists and is measured today:
   the proposal). Without a `GEMINI_API_KEY` the app runs in a
   deterministic demo mode used for development and tests; demo-mode
   output is not model-quality and is never used for evaluation.
-- **UI:** guided web wizard (upload PRD -> extraction -> critic review ->
-  spec download) served by the Streamlit app, plus the hosted demo below.
+- **UI:** guided web wizard (paste or upload a PRD -> answer the escalated
+  questions -> traced spec with an open-items panel, a source filter, and
+  JSON / Markdown / CSV downloads) served by the Streamlit app, plus the
+  hosted demo below.
 - **Datasets (Stage 2):** PROMISE NFR and PURE are frozen under
   `data/frozen/` with manifest, provenance and license documentation
   (`docs/datasets.md`). Dev/test discipline: test stays untouched until
