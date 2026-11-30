@@ -75,7 +75,7 @@ Elicitation & Single-pass 3 critics; auto-converted vague findings & 5 sequentia
 Outputs & Software-only FR/NFR Markdown & Socio-technical triage (\texttt{Software}/\texttt{Process}/\texttt{Training}/\texttt{Hybrid}), Routing ADRs (\texttt{ADR-RXXX}), Functional Core \texttt{Design.md}, \texttt{Process\_and\_Training.md}, zero-orphan traceability (\texttt{ADR-0008}) \\
 Formal Verification & None & Two-layer literate Alloy~6 (\texttt{core\_domain} + \texttt{behavior}/\texttt{legacy}), headless Java~21 + Alloy~6.2, paired non-vacuity witnesses, \texttt{UNSAT} core mapping (\texttt{ADR-0009/0010}) \\
 Code Guardrails & None & \texttt{PBT\_Spec.yaml} $\rightarrow$ Pydantic~v2 runtime guards + Hypothesis suites ($\ge 200$ examples), fail-closed \texttt{pbt\_lock.sha256}, Windows \texttt{ASTMutantEngine}, \texttt{LiveLLMCodingAgent} (\texttt{ADR-0011/0012/0022 v2}) \\
-Verification \& Governance & 87 legacy unit tests; unscored dev pre-gen & 599 passing tests, 2 platform skips (601 collected, merged submission branch, Linux); 100.00\% coverage as measured on Windows 11 (99.80\% on an independent Linux re-check; 14{,}334 stmts across 99 modules); 28-ADR Nygard ledger (25 active, 3 archived, 0 clashes); fail-closed Mock Quarantine \\
+Verification \& Governance & 87 legacy unit tests; unscored dev pre-gen & 603 passing tests, 2 platform skips (605 collected, merged submission branch, Linux); 100.00\% coverage as measured on Windows 11 (99.80\% on an independent Linux re-check; 14{,}334 stmts across 99 modules); 28-ADR Nygard ledger (25 active, 3 archived, 0 clashes); fail-closed Mock Quarantine \\
 \bottomrule
 \end{tabular}
 \end{table}

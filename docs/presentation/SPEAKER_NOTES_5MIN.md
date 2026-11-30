@@ -39,7 +39,7 @@
 
 ### Slide 8 — Key Takeaways & Reproducibility (`4:25–5:00` | 35s | 82 spoken words)
 
-> Three takeaways for the class. First, local-first sequential routing scales on modest hardware—cutting cloud calls by 93.2 percent in 75.6 megabytes of RAM. Second, formal Alloy proofs and tamper-locked property tests eliminate coding agent stalls that prose specs leave behind. Third, engineering rigor matters: the codebase has 14,334 statements across 99 modules with full line coverage measured on our Windows machines (an independent Linux re-check measures 99.8 percent, the gap being Windows-only code paths), 599 passing tests with 2 platform skips, 28 Nygard ADRs, and zero errors across 137 live records, packaged in a 16-file SHA-256 verified release bundle on GitHub. Thank you—we welcome your questions.
+> Three takeaways for the class. First, local-first sequential routing scales on modest hardware—cutting cloud calls by 93.2 percent in 75.6 megabytes of RAM. Second, formal Alloy proofs and tamper-locked property tests eliminate coding agent stalls that prose specs leave behind. Third, engineering rigor matters: the codebase has 14,334 statements across 99 modules with full line coverage measured on our Windows machines (an independent Linux re-check measures 99.8 percent, the gap being Windows-only code paths), 603 passing tests with 2 platform skips, 28 Nygard ADRs, and zero errors across 137 live records, packaged in a 16-file SHA-256 verified release bundle on GitHub. Thank you—we welcome your questions.
 
 ---
 
