@@ -488,7 +488,7 @@ To keep this report focused cleanly on our single complete `VERIFIED_LIVE` study
 | `--mock` / `MockCodingAgent` runs | `MOCK_QUARANTINED` | Offline CI plumbing only; rejected fail-closed by `MockRunQuarantineError`. |
 | `data/frozen/pure/test/` & `promise_nfr/test/` | `HELD_OUT_UNTOUCHED` | `18` PURE docs & `4` PROMISE projects (`185` rows) strictly untouched; **no test-split scores claimed**. |
 | Classmate human user study | `NOT_CONDUCTED_FUTURE_WORK` | Optional proposal item not executed (`FrozenOracleSimulator` used instead). |
-| Hosted Render demo (`reqhq.onrender.com`) | `V1_DETERMINISTIC_DEMO_MODE_ONLY` | Streamlit UX walkthrough in deterministic mock mode only. Earlier builds (before 30 Nov) were served at agentic-specification-refinement.onrender.com and showed the legacy v1 `src/specpipe/` UI. |
+| Hosted Render demo (`reqhq.onrender.com`) | `HOSTED_APP_LIVE_GEMINI_NOT_A_BENCHMARK` | Product front end over the v1 `src/specpipe/` pipeline, now calling free-tier Gemini live (see Section 8). Not a measurement of the v2 pipeline. Builds before 30 Nov ran in deterministic mock mode only, and the earlier URL agentic-specification-refinement.onrender.com served the legacy UI. |
 
 ### 7.4 Reproducibility & Cryptographic SHA-256 Provenance
 
@@ -537,6 +537,28 @@ if ($LASTEXITCODE -eq 0) {
 | `data/frozen/pure/FREEZE.json` | Frozen PURE split manifest (`61` dev / `18` test) | `44c8e018a73b3fe93be5c77f8dfbd936d73edb5c8540fa02e0b8d220b4001a43` |
 | `data/frozen/promise_nfr/FREEZE.json` | Frozen PROMISE NFR manifest (`11` dev / `4` test) | `0f774dc8452817f2e73226afa0bb589930e55cc258238d29d685f8f564f2bff4` |
 | `data/benchmarks/cross_domain/cases_extended.json` | `48` extended cross-domain cases (`8` domains) | `00b39f65c2190e8f0d1a242d4d7b6881c78b2e6da9243f99a1cd764ae8c87456` |
+
+## 8. Hosted Product Layer (30 Nov 2026 Update): Live Model, User Journey, Mobile Layout
+
+This section describes the web app I turned into a product on 30 Nov 2026. It is a product and usability update, not an experiment. None of the numbers in Sections 1 to 7 come from it, and I did not run a usability study.
+
+**What the hosted app runs.** `app.py` is a Streamlit front end over the earlier `src/specpipe/` pipeline (draft, three critics for security, architecture and performance, then questions for the user). It does not run the `reqhq` v2 pipeline (Alloy verification, tamper-locked guardrails) that Sections 3 to 5 evaluate. The two are separate code paths, and the v2 results should not be read as measurements of the hosted app.
+
+**Live model.** The hosted service at https://reqhq.onrender.com now calls a real model: Gemini (`gemini-3.1-flash-lite`) on a free-tier AI Studio key stored as a Render environment variable, never in the repository. The app banner reads "Model mode: Gemini". In one live check on 30 Nov the full pipeline finished in about 18 seconds and the model wrote the questions. This is a single observation, not a latency benchmark. I could not verify the billing status of the key, so I treat it as free tier. A per-session cap of 10 real-model runs protects the quota. Without a key the app runs a labelled deterministic demo mode, and after a model error the user can retry or continue in demo mode.
+
+**User journey.** `docs/USER_JOURNEY.md` maps seven stages (arrive, describe, wait, review and answer, check the spec, export, come back) to the screen element that serves each one, and lists the failure paths. Changes made from it:
+- a first-run "Try it with an example" button on the empty input screen;
+- a product name taken from the PRD heading or a short first line when the user leaves the default;
+- a readiness banner ("Complete: every line is traced and confirmed", or the number of open items), source filter and text search on the result;
+- a button to accept the critics' suggested wording for one question or all of them, with no repeated wording when a suggestion is kept;
+- downloads as HTML, Markdown, JSON (which can be loaded again later) and a traceability CSV;
+- recent specs for the session in the sidebar. History is kept per session only: saving it on the server would mix users' descriptions on a public free instance.
+
+**Mobile layout.** I checked the live app in a 390 px wide frame: the input, questions, result and the four download buttons are reachable, and buttons now span the content width (the Analyze button measured 71 px before the fix and 348 to 356 px after). These are DOM measurements and screenshots from my own checks, not a device test across phones.
+
+**Tests.** `tests/test_app.py` has 30 tests covering the app logic added above. The full suite on the submission branch is 605 passed, 2 skipped, 607 collected on Linux. These counts were re-measured on 30 Nov and are separate from the team's Windows-only coverage claim.
+
+---
 
 *Overleaf LaTeX Tables:* See companion [`tables_latex.tex`](./tables_latex.tex) (`\usepackage{booktabs}`).  
 *Standalone Print-to-PDF HTML Edition:* See companion [`FINAL_REPORT.html`](./FINAL_REPORT.html) with all four `eval_live_v6_full/analysis/*.svg` charts inlined verbatim.
