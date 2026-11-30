@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans", sans-serif; font-size: 9.6pt; color: #1a1a1a; margin: 0; line-height: 1.42; }
+  .page { width: 210mm; height: 297mm; padding: 16mm 17mm 14mm 17mm; page-break-after: always; position: relative; }
+  .page:last-child { page-break-after: avoid; }
+  h1 { font-size: 19pt; margin: 0 0 1mm 0; color: #12325e; line-height: 1.2; }
+  h2 { font-size: 12.5pt; margin: 4mm 0 1.6mm 0; color: #12325e; border-bottom: 1.2px solid #12325e; padding-bottom: 0.8mm; }
+  h3 { font-size: 10.3pt; margin: 2.6mm 0 1mm 0; color: #1d4e89; }
+  p { margin: 0 0 1.8mm 0; text-align: left; }
+  ul { margin: 0 0 1.8mm 0; padding-left: 4.5mm; }
+  li { margin-bottom: 1mm; text-align: justify; }
+  table { border-collapse: collapse; width: 100%; margin: 1.5mm 0 2.5mm 0; font-size: 8.9pt; }
+  th { background: #eaf0f8; color: #12325e; }
+  th, td { border: 0.6px solid #9db2cc; padding: 1.1mm 1.6mm; text-align: left; vertical-align: top; }
+  .subtitle { font-size: 11pt; color: #444; margin-bottom: 4mm; }
+  .metabox { background: #f4f7fb; border: 0.8px solid #c3d2e5; border-radius: 1.5mm; padding: 2.6mm 3.5mm; margin: 3mm 0; font-size: 9.3pt; }
+  .metabox td { border: none; padding: 0.5mm 2mm 0.5mm 0; }
+  .code { font-family: "Noto Sans Mono", monospace; font-size: 8.6pt; }
+  .small { font-size: 8.6pt; color: #333; }
+  .footer { position: absolute; bottom: 9mm; left: 17mm; right: 17mm; font-size: 8pt; color: #666; border-top: 0.6px solid #bbb; padding-top: 1.2mm; }
+  .hyp { background: #f8f9fb; border-left: 1.2mm solid #1d4e89; padding: 1.8mm 2.5mm; margin-bottom: 1.6mm; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <h1>Agentic Specification Refinement</h1>
+  <div class="subtitle">Final Submission Report - Team ReqHQ</div>
+  <div class="metabox"><table>
+    <tr><td><b>Course</b></td><td>CS6.403 Autonomous Software Engineering, IIIT Hyderabad, Monsoon 2026</td></tr>
+    <tr><td><b>Team</b></td><td>Panem Chaitanya Pavan Kumar (2025204023) &middot; Anjali Yadav (2025204015) &middot; Anshul Agrawal (2025901015)</td></tr>
+    <tr><td><b>Date</b></td><td>30 November 2026</td></tr>
+    <tr><td><b>Repository</b></td><td class="code">github.com/panemchaitanya/Agentic-Specification-Refinement (branch Chaitanya)</td></tr>
+    <tr><td><b>Hosted app</b></td><td class="code">reqhq.onrender.com</td></tr>
+  </table></div>
+
+  <h2>1. Project overview</h2>
+  <p>Product requirement documents (PRDs) say what a system should do and rarely say how well it must do it. Performance budgets, security expectations and reliability targets are missing, vague or scattered. A single-pass LLM draft inherits the same gaps. Our project turns a rough PRD into a complete, <i>trace-linked</i> specification: every line names where it came from, either a verbatim PRD sentence, a specialist critic, or a human answer.</p>
+  <p>Since the mid-submission report we rebuilt the core as <b>reqhq v2</b> and ran the evaluation that the mid report could not run. The final system has five parts:</p>
+  <ul>
+    <li><b>Ingestion and decomposition.</b> A deterministic cleaner and semantic chunker shrink the input before any model sees it, then split it into atomic requirements.</li>
+    <li><b>Five critics with delta convergence.</b> Specialist critics review the requirements in rounds. A question is asked only when a critic reports missing business context or two critics disagree.</li>
+    <li><b>Socio-technical triage.</b> Each finding is routed to the right decision owner and recorded as an architecture decision record.</li>
+    <li><b>Formal check.</b> Constraints are written as a two-layer Alloy 6.2 model and checked for contradictions, with a vacuity gate so an empty model cannot pass.</li>
+    <li><b>Guardrails and handoff.</b> The spec is turned into schema and property-based guardrails, locked against tampering, and handed to a coding agent.</li>
+  </ul>
+  <p>Models run local-first (Ollama, <span class="code">qwen3:4b</span>) and fall back to a free-tier cloud model (<span class="code">gemini-3.1-flash-lite</span>) only when needed. All reported scores use the frozen <b>dev</b> split only. The test split was not opened.</p>
+  <div class="footer">Team ReqHQ - Agentic Specification Refinement - Final Submission Report - Page 1 of 5</div>
+</div>
+
+<div class="page">  <h2>2. Hypotheses and verdicts</h2>
+  <p class="small">The three proposal hypotheses (H1-H3) are listed with what became of them. The v2 design added a fourth.</p>
+  <table>
+    <tr><th style="width:15%">Hypothesis</th><th style="width:47%">Claim</th><th style="width:38%">Verdict</th></tr>
+    <tr><td>Proposal H1</td><td>Full pipeline without human input beats one LLM on NFR recall, precision drop at most 0.03</td><td><b>Refuted.</b> v1 pilot: pipeline recall 0.1857, precision 0.1690 vs single LLM 0.4886 and 0.6884. Human input mattered.</td></tr>
+    <tr><td>Proposal H2</td><td>Small local models within 0.05 F1 of cloud critics at far lower cost</td><td><b>Supported in v2 form.</b> Fine-tuned DistilBERT was unstable across seeds (macro-F1 0.6489 to 0.782). Replaced by a local 4B model, which passes the stricter v2 H2 below.</td></tr>
+    <tr><td>Proposal H3</td><td>Targeted questions reach 95% of ask-everything completeness with 50% fewer questions</td><td><b>Not scored in v1</b> (free-tier quota stopped generation at 43 of 61 documents). Re-tested as v2 H1.</td></tr>
+    <tr><td>v2 H1</td><td>Iterative questioning finds more gaps than single-pass with fewer questions than exhaustive review</td><td><b>Supported</b> on 14 dev projects, with caveats in Section 5.</td></tr>
+    <tr><td>v2 H2</td><td>Local-first routing within 0.05 F1 of all-cloud and at least 80% fewer cloud requests and tokens</td><td><b>Supported.</b></td></tr>
+    <tr><td>v2 H3</td><td>Alloy finds more contradictions than LLM-only review; triage beats software-only ADRs</td><td><b>Supported</b> on 48 cases.</td></tr>
+    <tr><td>v2 H4</td><td>Full bundle strictly beats raw PRD and single-pass spec on Pass@1, property tests and mutation score</td><td><b>Refuted</b> by the strict all-three-metrics rule (Section 4).</td></tr>
+  </table>
+
+
+  <h2>3. What was built</h2>
+  <h3>3.1 Data and protocol</h3>
+  <p>Two datasets are frozen under <span class="code">data/frozen/</span> with manifests: PURE (61 dev and 18 test documents) and PROMISE NFR (11 dev and 4 test projects). Freeze hashes are recorded in the repository. The test split stayed untouched. Gold labels for PURE were not available, so scoring uses a human-verified protocol with a fail-closed merge: a document counts as gold only when every suggestion is resolved and fully read. Layer 1 human answers in the final study come from a simulated oracle, not from people. We did not run the optional classmate user study.</p>
+  <h3>3.2 Evaluation design</h3>
+  <p>The final study (<span class="code">eval_live_v6_full</span>, seed 42, two replicates, 137 live records, 0 failure events) has four layers: Layer 1 gap elicitation (14 projects), Layer 2 formal checking and triage (48 cases across 8 domains), Layer 3 downstream coding (72 trials over 12 tasks, three conditions), and Layer 4 local-first efficiency. A separate run covers ablations (98 records) and another covers the deterministic cleaner (15 documents). Every artefact is listed in an evidence ledger and a SHA-256 manifest, and 16 of 16 bundle hashes verify.</p>
+  <h3>3.3 Engineering</h3>
+  <p>The repository has 28 architecture decision records (25 active, 3 archived). The full test suite on the merged submission branch gives <b>605 passed, 2 skipped, 0 failed (607 collected)</b> on Linux with Java 21 and Alloy 6.2. The two skips are a Windows-only vault test and a test that needs a live Ollama server. The team measured 100.00% line coverage on Windows 11. A separate Linux re-measurement gave 99.80%, and the 29 missed lines are Windows-only code paths.</p>
+  <div class="footer">Team ReqHQ - Agentic Specification Refinement - Final Submission Report - Page 2 of 5</div>
+</div>
+
+<div class="page">  <h2>4. Results (dev split, live runs)</h2>
+  <table>
+    <tr><th style="width:21%">Layer</th><th style="width:44%">Result</th><th style="width:35%">Statistics</th></tr>
+    <tr><td>L1 Gap elicitation<br>(14 projects)</td><td>Gap recall 0.6706 vs 0.1268 single-pass (+54.38 pp). Questions 15.93 vs 37.50 exhaustive (-57.52%). Mean precision 0.1510, F1 0.2196. 0 cloud calls.</td><td>Wilcoxon p = 0.00122 (recall) and p = 0.00415 (questions)</td></tr>
+    <tr><td>L2 Formal check and triage<br>(48 cases)</td><td>Alloy caught 48 of 48 contradictions; LLM-only review caught 24 of 48 (0 of 24 on one-line statements). Routing accuracy 100%. ADR rubric 1.000 vs 0.250 for software-only.</td><td>McNemar p = 1.19e-7; Wilcoxon p = 4.44e-12; 0 Alloy errors</td></tr>
+    <tr><td>L3 Downstream coding<br>(72 trials, 12 tasks)</td><td>Full bundle: 24 of 24 hidden Pass@1, 0 of 24 repair stalls, mutation score 0.6751, 24 of 24 Alloy and lock checks. Raw PRD: 0 of 24 Pass@1. Single-pass spec: 24 of 24 Pass@1 but 8 of 24 stalled, mutation 0.6295.</td><td>Full vs raw PRD Pass@1 p = 1.19e-7. H4 refuted, see below</td></tr>
+    <tr><td>L4 Local-first<br>efficiency</td><td>F1 0.2196 local-first vs 0.2196 all-cloud (difference 0.0000). Cloud requests -93.19% (81 of 1,190). Cloud tokens -83.01% (164,522 of 968,208). 84.30% of steps local. Peak 75.6 MB Python RAM, 1.33 GB VRAM.</td><td>Parity p = 1.0</td></tr>
+    <tr><td>Ablations<br>(98 records)</td><td>Five-critic arm reached 94.29% recall, 11 of 14 projects at 100%. Removing the logical-consistency critic gave the largest unique drop, -2.74 pp.</td><td>100% local, 0 cloud calls</td></tr>
+    <tr><td>Cleaner v2<br>(15 documents)</td><td>1,649,072 raw characters to 924,219 cleaned (-43.96%) to 824,945 sent to a model (-49.98% combined). 0 normative lines removed.</td><td>355 chunks, 0% clipped</td></tr>
+  </table>
+  <p><b>Why H4 is refuted.</b> The full bundle won on Pass@1 against the raw PRD, on stalls, and on mutation score, and was first on the quality/cost trade-off (0.8917). The hypothesis required a strict win on all three metrics over both baselines. The single-pass spec also reached 100% Pass@1 with <span class="code">gemini-3.1-flash-lite</span>, so there was no headroom, and the raw-PRD condition scored 0.7572 mutation on its own tests for code that passed 0% of hidden tests. We report the formal verdict as refuted.</p>
+  <div class="footer">Team ReqHQ - Agentic Specification Refinement - Final Submission Report - Page 3 of 5</div>
+</div>
+
+<div class="page">
+  <h2>5. Honest limits of these results</h2>
+  <ul>
+    <li><b>Layer 1 uses a simulated oracle.</b> Its word-overlap matching rewards generous answers. A control that feeds unrelated-project text still recovers 0.25 to 1.00 of PROMISE project gaps and 0.10 to 0.125 on PURE documents (<span class="code">docs/eval_validity_notes.md</span>). Read the 0.6706 as an upper-leaning figure, not a human-study result.</li>
+    <li><b>The single-pass baseline (0.1268) is arithmetic, not a model.</b> It is a 1-over-n bound, so the +54.38 pp comparison is against that floor.</li>
+    <li><b>Two projects scored 0.0000</b> under the budgeted question cap (proj-05, proj-14), although the unranked ablation scored them 1.0000 and 0.8000. Precision is low (0.1510): the pipeline asks many questions per true gap.</li>
+    <li><b>The no-human arm was mis-scored.</b> In the first v2 run the arm never posed its questions to the oracle and scored 0.00% by construction. We fixed this and re-scored: 90.75% for the no-human arm vs 83.62% for the full arm, so the v2 run no longer supports the proposal H1 verdict. That verdict rests on the v1 pilot.</li>
+    <li><b>Some cloud turns replayed a prompt cache.</b> 20 of 69 Layer 3 cloud turns did so, which affects the cost figures.</li>
+    <li><b>Dev split only.</b> No test-split score is claimed. Earlier partial or intermediate runs (6 of 61 PURE documents, a 57.6% recall stage-A check, mock runs) are recorded in the ledger as not claimed.</li>
+    <li><b>Windows coverage.</b> The 100% coverage figure was measured on the team's Windows machine. My own Linux re-measurement is 99.80%.</li>
+  </ul>
+
+  <h2>6. Product: the hosted app</h2>
+  <p>In the last stage I turned the Streamlit demo into a usable product at <span class="code">reqhq.onrender.com</span>. It is a front end over the earlier three-critic <span class="code">src/specpipe/</span> pipeline, so it is <b>not</b> the v2 pipeline measured in Section 4, and none of the numbers above are measurements of the app. I did not run a usability study.</p>
+  <ul>
+    <li><b>Real model, free tier.</b> The app calls Gemini (<span class="code">gemini-3.1-flash-lite</span>) with a free-tier key held as a Render environment variable, never in the repository. In one live check the full pipeline finished in about 18 seconds. That is a single observation, not a benchmark. A per-session cap of 10 runs protects the quota. Without a key, or after a model error, the app falls back to a labelled demo mode.</li>
+    <li><b>User journey.</b> <span class="code">docs/USER_JOURNEY.md</span> maps seven stages (arrive, describe, wait, review and answer, check the spec, export, come back) to screen elements and failure paths. Changes made from it: a first-run example button, a product name taken from the PRD, a live progress panel, questions with example answers and one-click use of the critics' wording, a readiness banner, source filter and search, and downloads as HTML, Markdown, JSON (reloadable) and a traceability CSV.</li>
+    <li><b>Phone layout.</b> I checked the live app in a 390 px wide frame: input, questions, results and all four downloads are reachable, and buttons span the content width (the Analyze button went from 71 px to 348-356 px). These are my own DOM measurements and screenshots, not a multi-device test.</li>
+    <li><b>History</b> is kept per browser session only. A downloaded JSON spec can be loaded again later.</li>
+    <li><b>Tests.</b> <span class="code">tests/test_app.py</span> has 30 tests for the app logic.</li>
+  </ul>
+  <div class="footer">Team ReqHQ - Agentic Specification Refinement - Final Submission Report - Page 4 of 5</div>
+</div>
+
+<div class="page">
+  <h2>7. Reproducibility</h2>
+  <p>The repository README and <span class="code">REPRODUCIBILITY.md</span> give the commands for the full live evaluation, the ablations, the analysis, report generation and hash verification. The evidence ledger (<span class="code">docs/final_report/EVIDENCE_LEDGER.json</span>) lists every claimed and every not-claimed artefact, and the manifest hashes can be re-verified with the packager. The long-form report is <span class="code">docs/final_report/FINAL_REPORT.md</span> (also as HTML), with the experiment write-up in <span class="code">docs/final_report/live_release/</span>. The numbers in this report are copied from those files. The live evaluation used a free-tier Gemini quota and a local Ollama model; it needs Java 21 and Alloy 6.2 for the formal layer.</p>
+
+  <h2>8. Milestones achieved vs. plan</h2>
+  <table>
+    <tr><th style="width:30%">Planned stage</th><th>Status at final submission</th></tr>
+    <tr><td>Stage 1: pipeline, UI, hosted demo</td><td><b>Complete.</b> Hosted app with a live free-tier model, journey-based UI, demo fallback, 30 app tests.</td></tr>
+    <tr><td>Stage 2: dataset freeze and gold protocol</td><td><b>Complete for the dev evaluation.</b> Splits and hashes frozen; test split untouched. Human gold review was not finished for all documents, so the final study uses its own scored protocol with a simulated oracle.</td></tr>
+    <tr><td>Stage 3: small-model training</td><td><b>Replaced.</b> Fine-tuned DistilBERT was unstable across seeds, so the final system uses a local 4B model instead.</td></tr>
+    <tr><td>Stage 4: frozen evaluation</td><td><b>Executed on the dev split.</b> 137 live records plus 98 ablation records. v2 H1-H3 supported, v2 H4 refuted. Test split not run.</td></tr>
+  </table>
+
+  <h2>9. Known gaps and future work</h2>
+  <ul>
+    <li>Run the held-out test split once under the fixed protocol, and complete human gold verification for more documents.</li>
+    <li>Replace the simulated oracle with a real user study, and measure the app's usability with actual users.</li>
+    <li>Move the hosted app from the v1 pipeline to the v2 pipeline.</li>
+    <li>Lift precision (0.1510) by asking fewer redundant questions, and revisit the two projects that scored 0.0000.</li>
+    <li>Re-run H4 with a baseline that is not at the Pass@1 ceiling.</li>
+  </ul>
+
+  <h2>10. Repository and development history</h2>
+  <p>Development is tracked in the repository linked on page 1; the default branch is <span class="code">Chaitanya</span>. The history covers the v1 pipeline and UI, the dataset freeze, the training pilot, the five-phase v2 build with its architecture decision records, the live evaluation and its analysis, the ablation fix described in Section 5, and the final product pass. The README carries the same status, limits and run commands as this report.</p>
+  <p class="small">All evaluation scripts, frozen manifests, run logs and hashes referenced here are in the repository.</p>
+  <div class="footer">Team ReqHQ - Agentic Specification Refinement - Final Submission Report - Page 5 of 5</div>
+</div>
+
+</body>
+</html>
