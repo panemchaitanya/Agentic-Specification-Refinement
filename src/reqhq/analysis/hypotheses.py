@@ -102,6 +102,21 @@ def _evaluate_h1(
             rationale="Missing Layer 1 records for H1 evaluation.",
         )
 
+    # A failed live elicitation call asked no questions; its recall is 0 by default,
+    # not measured, so it would count as false evidence against H1.
+    n_failed = sum(1 for r in l1_records if r.get("elicitation_failed") is True)
+    l1_records = [r for r in l1_records if r.get("elicitation_failed") is not True]
+    if not l1_records:
+        return HypothesisResult(
+            hypothesis_id="H1",
+            title=title,
+            status=HypothesisVerdictStatus.QUARANTINED_MOCK_OR_INCOMPLETE,
+            rationale=(
+                f"All {n_failed} Layer 1 records are failed elicitation calls; "
+                "no measured recall for H1."
+            ),
+        )
+
     iter_recalls = [float(r["iterative_recall"]) for r in l1_records]
     single_recalls = [float(r["single_pass_recall"]) for r in l1_records]
     questions = [float(r["questions_asked"]) for r in l1_records]
@@ -154,6 +169,7 @@ def _evaluate_h1(
         status=status,
         metrics={
             "n_items": len(l1_records),
+            "n_excluded_elicitation_failures": n_failed,
             "mean_iterative_recall": round(mean_iter, 6),
             "mean_single_pass_recall": round(mean_single, 6),
             "mean_questions_asked": round(mean_q, 6),

@@ -13,6 +13,7 @@ import re
 import sys
 from pathlib import Path
 
+import requests
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
@@ -297,6 +298,26 @@ def load_upload():
     st.session_state.sample_choice = ""
 
 
+def clear_answers():
+    """Forget saved answers and the answer widgets of the current questions."""
+    for q in st.session_state.get("questions", []):
+        st.session_state.pop(q.id, None)
+    st.session_state.pop("answers", None)
+
+
+def restore_answers(questions):
+    """Put saved answers back into the answer boxes.
+
+    Streamlit drops a widget's state when the widget is not drawn, so after
+    the result screen the answer boxes would come back empty and a second
+    "Generate specification" would silently lose the answers.
+    """
+    saved = st.session_state.get("answers", {})
+    for q in questions:
+        if q.id not in st.session_state and saved.get(q.id):
+            st.session_state[q.id] = saved[q.id]
+
+
 def screen_input(mode):
     steps("input")
     st.title("ReqHQ: Agentic Specification Refinement")
@@ -335,13 +356,24 @@ def screen_input(mode):
                      "free API key on the public demo. Run locally with your "
                      "own key for more.")
             st.stop()
-        with st.spinner("Drafting requirements and running the three "
-                        "critics..."):
-            result = analyze(prd, get_llm()[0])
+        try:
+            with st.spinner("Drafting requirements and running the three "
+                            "critics..."):
+                result = analyze(prd, get_llm()[0])
+        # GeminiLLM wraps HTTP errors in LLMError, but a read timeout or a dropped
+        # connection comes through as a raw requests exception.
+        except (LLMError, requests.exceptions.RequestException) as exc:
+            st.error("The model call failed, so nothing was analysed. This "
+                     "is usually the free API quota or a network problem; "
+                     f"try again later. Details: {exc}")
+            st.stop()
         if mode == "Gemini":
             st.session_state.llm_runs += 1
-        st.session_state.update(title=st.session_state.title_input,
-                                prd=prd, **result)
+        # New analysis means new questions: drop answers to the old ones.
+        clear_answers()
+        # A blank name would give a spec titled " - Specification".
+        title = st.session_state.title_input.strip() or "Untitled product"
+        st.session_state.update(title=title, prd=prd, **result)
         go("questions")
 
 
@@ -412,6 +444,7 @@ def screen_questions(mode):
                        "automatically without your approval (the "
                        "escalation rule) - review those lines in the "
                        "spec.")
+        restore_answers(questions)
         for i, q in enumerate(questions, 1):
             st.markdown(f"**Q{i}. {esc(q.text)}**")
             st.caption(q.context)
@@ -430,6 +463,7 @@ def screen_questions(mode):
     if gen:
         answers = {q.id: st.session_state.get(q.id, "") for q in questions}
         spec = finalize(title, draft, findings, questions, answers)
+        st.session_state.answers = answers
         st.session_state.spec = spec
         go("result")
 
@@ -550,10 +584,9 @@ def screen_result(mode):
     if st.button("Edit answers"):
         go("questions")
     if st.button("Start over"):
-        answer_keys = [q.id for q in st.session_state.get("questions", [])]
+        clear_answers()
         for k in ("prd", "draft", "findings", "questions", "spec",
-                  "prd_text", "sample_choice", "prd_upload", "upload_error",
-                  *answer_keys):
+                  "prd_text", "sample_choice", "prd_upload", "upload_error"):
             st.session_state.pop(k, None)
         go("input")
 

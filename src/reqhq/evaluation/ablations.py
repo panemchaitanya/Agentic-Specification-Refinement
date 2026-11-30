@@ -12,7 +12,12 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from reqhq.benchmark.gap_injector import GapInjector
-from reqhq.benchmark.models import FrozenGoldDocument, GapClause
+from reqhq.benchmark.models import (
+    FrozenGoldDocument,
+    GapClause,
+    GoldGapManifest,
+    OracleEvalMetrics,
+)
 from reqhq.benchmark.oracle_sim import FrozenOracleSimulator
 from reqhq.benchmark.pure_bridge import load_frozen_promise_nfr_gold, load_frozen_pure_gold
 from reqhq.elicitation.critics import (
@@ -131,6 +136,31 @@ def _graph_from_retained_clauses(doc: FrozenGoldDocument, clauses: list[GapClaus
     return RequirementGraph(graph_id=f"ablate-{doc.item_id}", nodes=nodes, edges=[])
 
 
+def score_no_human_autofill(
+    manifest: GoldGapManifest, findings: list[CriticFinding]
+) -> OracleEvalMetrics:
+    """Score Proposal B3: critic defaults go straight into the spec, nobody is asked.
+
+    Every finding with a non-empty ``recommended_default`` counts as one auto-added
+    requirement. A hidden gap counts as recovered when an auto-added default matches
+    it under the same matching rule the oracle uses for questions. Recall is
+    recovered gaps / hidden gaps, precision is defaults that recovered a new gap /
+    defaults added. ``total_questions`` is always 0 because no human is involved.
+    """
+    adopted = [f.recommended_default for f in findings if f.recommended_default.strip()]
+    probe = FrozenOracleSimulator(manifest)
+    for default_text in adopted:
+        probe.answer_question(default_text)
+    scored = probe.score_session()
+    return scored.model_copy(
+        update={
+            "questions_to_convergence": 0,
+            "redundant_question_rate": 0.0,
+            "total_questions": 0,
+        }
+    )
+
+
 class AblationItemRecord(BaseModel):
     """Single (arm, document) ablation result record."""
 
@@ -149,6 +179,9 @@ class AblationItemRecord(BaseModel):
     precision: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
     f1: float = Field(..., ge=0.0, le=1.0, allow_inf_nan=False)
     wall_clock_sec: float = Field(..., ge=0.0, allow_inf_nan=False)
+    # Critic batches for this arm, and how many fell back to heuristics (0 in a clean live run).
+    critic_batches: int = Field(default=0, ge=0)
+    fallback_batches: int = Field(default=0, ge=0)
 
 
 class AblationArmSummary(BaseModel):
@@ -166,6 +199,7 @@ class AblationArmSummary(BaseModel):
     delta_recall_vs_full: float = Field(..., allow_inf_nan=False)
     delta_findings_vs_full: float = Field(..., allow_inf_nan=False)
     total_wall_clock_sec: float = Field(..., ge=0.0, allow_inf_nan=False)
+    total_fallback_batches: int = Field(default=0, ge=0)
 
 
 class AblationReport(BaseModel):
@@ -239,6 +273,7 @@ def summarize_ablation_records(
                 delta_recall_vs_full=round(mean_rec - full_recall, 4),
                 delta_findings_vs_full=round(mean_f - full_findings, 4),
                 total_wall_clock_sec=round(sum(r.wall_clock_sec for r in arm_recs), 4),
+                total_fallback_batches=sum(r.fallback_batches for r in arm_recs),
             )
         )
 
@@ -360,6 +395,7 @@ class AblationRunner:
             needed_keys = {key for arm in pending_arms for key in arm_critic_keys[arm]}
             findings_by_key: dict[str, list[CriticFinding]] = {}
             elapsed_by_key: dict[str, float] = {}
+            batches_by_key: dict[str, tuple[int, int]] = {}
             for key, _ in _ALL_CRITIC_CLASSES:
                 if key not in needed_keys:
                     continue
@@ -372,6 +408,8 @@ class AblationRunner:
                 )
                 findings_by_key[key] = critic_findings
                 elapsed_by_key[key] = max(0.0, time.perf_counter() - critic_started)
+                critic = critics_by_key[key]
+                batches_by_key[key] = (critic.last_batches, critic.last_fallback_batches)
 
             for arm in pending_arms:
                 unit_idx += 1
@@ -385,11 +423,13 @@ class AblationRunner:
                     if f.severity in (FindingSeverity.BLOCKER, FindingSeverity.MAJOR)
                 )
 
-                oracle = FrozenOracleSimulator(injected.manifest)
-                if arm != "b3_no_human":
+                if arm == "b3_no_human":
+                    metrics = score_no_human_autofill(injected.manifest, findings)
+                else:
+                    oracle = FrozenOracleSimulator(injected.manifest)
                     for finding in findings:
                         oracle.answer_question(finding.suggested_question)
-                metrics = oracle.score_session()
+                    metrics = oracle.score_session()
                 oracle_elapsed = max(0.0, time.perf_counter() - oracle_started)
                 elapsed = round(
                     sum(elapsed_by_key[key] for key in keys) + oracle_elapsed,
@@ -410,6 +450,8 @@ class AblationRunner:
                     precision=round(metrics.precision, 4),
                     f1=round(metrics.f1, 4),
                     wall_clock_sec=elapsed,
+                    critic_batches=sum(batches_by_key[key][0] for key in keys),
+                    fallback_batches=sum(batches_by_key[key][1] for key in keys),
                 )
                 _append_jsonl(self.log_path, rec)
                 completed_ids.add(record_id)
@@ -417,7 +459,8 @@ class AblationRunner:
                     self.progress_callback(
                         f"[ABL {unit_idx}/{total_units}] {arm} | {doc.item_id} | "
                         f"findings={rec.findings_count} q={rec.questions_asked} "
-                        f"recall={rec.gap_recall:.3f} ({elapsed:.2f}s)"
+                        f"recall={rec.gap_recall:.3f} fallback={rec.fallback_batches}/{rec.critic_batches} "
+                        f"({elapsed:.2f}s)"
                     )
 
         all_recs = self._load_existing()
@@ -443,5 +486,6 @@ __all__ = [
     "AblationReport",
     "AblationRunner",
     "build_critics_for_arm",
+    "score_no_human_autofill",
     "summarize_ablation_records",
 ]

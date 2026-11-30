@@ -10,6 +10,7 @@ from reqhq.evaluation.ablations import (
     AblationReport,
     AblationRunner,
     build_critics_for_arm,
+    score_no_human_autofill,
     summarize_ablation_records,
 )
 from reqhq.evaluation.corpus_bench import (
@@ -88,6 +89,7 @@ __all__ = [
     "load_coding_suite",
     "load_coding_tasks",
     "make_unit_key",
+    "score_no_human_autofill",
     "sha256_file",
     "summarize_ablation_records",
     "summarize_corpus_records",

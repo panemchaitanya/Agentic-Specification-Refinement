@@ -31,7 +31,7 @@ from reqhq.benchmark.models import (
     GapCategory,
     GapClause,
 )
-from reqhq.benchmark.oracle_sim import FrozenOracleSimulator
+from reqhq.benchmark.oracle_sim import _STOPWORDS, FrozenOracleSimulator
 from reqhq.benchmark.pure_bridge import load_frozen_promise_nfr_gold, load_frozen_pure_gold
 from reqhq.evaluation.models import (
     CodingTaskMeta,
@@ -153,9 +153,37 @@ def _read_jsonl(path: Path, model_cls: type[_ModelT]) -> list[_ModelT]:
     return records
 
 
+# Words that open most requirements ("The product shall provide...") and so say nothing
+# about which gap a question targets. A single keyword hit is enough for the oracle to
+# reveal a clause, so these must never be picked as keywords.
+_GENERIC_KEYWORDS: frozenset[str] = frozenset(
+    {
+        "product",
+        "software",
+        "application",
+        "provide",
+        "provides",
+        "allow",
+        "allows",
+        "support",
+        "supports",
+        "available",
+        "ensure",
+        "ensures",
+        "capable",
+        "capability",
+        "within",
+        "information",
+        "functionality",
+    }
+)
+
+
 def _extract_keywords(text: str, limit: int = 3) -> list[str]:
     unique: list[str] = []
     for tok in _TOKEN_RE.findall(text.lower()):
+        if tok in _STOPWORDS or tok in _GENERIC_KEYWORDS:
+            continue
         if len(tok) >= 6 and tok not in unique:
             unique.append(tok)
         if len(unique) >= limit:
@@ -513,6 +541,7 @@ class EvalOrchestrator:
             # Iterative elicitation against the frozen leak-proof oracle.
             iter_oracle = FrozenOracleSimulator(injected.manifest)
             error_events: list[str] = []
+            elicitation_failed = False
             cloud_requests = 0
             cloud_tokens = 0
 
@@ -542,6 +571,7 @@ class EvalOrchestrator:
                     cloud_tokens = resp.total_tokens if resp.cloud_verified else 0
                 except ProviderError as exc:
                     error_events.append(f"QUOTA_FALLBACK: {exc}")
+                    elicitation_failed = True
                     cloud_requests = 0
                     cloud_tokens = 0
             else:
@@ -583,6 +613,7 @@ class EvalOrchestrator:
                 all_cloud_tokens=all_cloud_toks,
                 wall_clock_sec=elapsed,
                 error_events=error_events,
+                elicitation_failed=elicitation_failed,
             )
             _append_jsonl(log_path, record)
             self._completed_units.add(unit_key)

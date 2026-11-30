@@ -236,8 +236,6 @@ def test_csv_ignores_filter_and_tracks_edited_answers():
     assert len(rows) == len(spec.requirements) + 1
     human = [row for row in rows[1:] if row[2] == "From your answers"]
     assert len(human) == 1 and "keys in KMS" in human[0][4]
-
-
 def test_questions_come_before_the_evidence_and_show_progress():
     at = run_app()
     at.selectbox[0].select("Shopping app (demo)").run()

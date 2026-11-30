@@ -212,11 +212,12 @@ class MockCodingAgent:
         _write_lf(module_path, module_src)
         _write_lf(test_path, test_src)
 
+        module_lines = module_src.splitlines()
         diff_patch = (
-            f"--- /dev/null\n"
-            f"+++ b/domain_logic.py\n"
-            f"@@ -0,0 +1,2 @@\n"
-            + "".join(f"+{line}\n" for line in module_src.splitlines())
+            "--- /dev/null\n"
+            "+++ b/domain_logic.py\n"
+            f"@@ -0,0 +1,{len(module_lines)} @@\n"
+            + "".join(f"+{line}\n" for line in module_lines)
         )
         log_text = (
             f"[MockCodingAgent] case={case_id} condition={condition.value} "
