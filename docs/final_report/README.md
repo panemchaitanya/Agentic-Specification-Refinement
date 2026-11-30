@@ -69,4 +69,4 @@ Add `\usepackage{booktabs}` to your Overleaf document preamble and `\input{table
 
 ## ACM-format final report (course brief: max 8 pages, ACM format)
 
-`docs/final_report/acm/ReqHQ_ACM_Final_Report.pdf` is the final report in the ACM `acmart` sigconf template. Source: `ReqHQ_ACM_Final_Report.tex` (with `acmart.cls`). Build with `pdflatex` twice. The numbers come from `EVIDENCE_LEDGER.json` and `FINAL_REPORT.md`.
+`docs/ReqHQ_Final_Report.pdf` is the final report in the ACM `acmart` sigconf template. Source: `docs/final_report/acm/ReqHQ_ACM_Final_Report.tex` (with `acmart.cls`). Build with `pdflatex` twice. The numbers come from `EVIDENCE_LEDGER.json` and `FINAL_REPORT.md`.

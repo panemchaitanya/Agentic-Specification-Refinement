@@ -189,6 +189,8 @@ Mid-submission snapshot (6 Nov 2026). What exists and is measured today:
   the verdict pass does not land before the mid-submission the honest
   state is generation-only, unscored.
 
+**Final report (ACM format):** [docs/ReqHQ_Final_Report.pdf](docs/ReqHQ_Final_Report.pdf)
+
 **Hosted demo:** https://reqhq.onrender.com
 runs the app with a free-tier Gemini key set as a Render environment variable (no key in the repository). Without a key the app falls back to the labelled demo mode, and a model error offers a retry or demo mode.
 It is a free instance: it sleeps after ~15 minutes idle and takes about a
