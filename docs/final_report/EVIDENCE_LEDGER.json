@@ -3963,8 +3963,8 @@
     },
     {
       "artifact": "Hosted Render demo (reqhq.onrender.com)",
-      "status": "V1_DETERMINISTIC_DEMO_MODE_ONLY",
-      "reason": "Runs the Streamlit UI in offline deterministic mock mode for UX walkthrough only, not live model inference. Earlier builds (before 30 Nov) were served at agentic-specification-refinement.onrender.com and showed the legacy v1 src/specpipe/ UI."
+      "status": "HOSTED_APP_LIVE_GEMINI_NOT_A_BENCHMARK",
+      "reason": "Streamlit product front end over the v1 src/specpipe/ pipeline, calling free-tier Gemini live since 30 Nov (see Section 8 of the final report); not a benchmark and not a measurement of the v2 pipeline. Earlier builds (before 30 Nov) ran in deterministic mock mode and were served at agentic-specification-refinement.onrender.com and showed the legacy v1 src/specpipe/ UI."
     }
   ]
 }
