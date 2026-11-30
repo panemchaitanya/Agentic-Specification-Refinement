@@ -16,8 +16,10 @@ came from: a PRD sentence, a critic, or a human answer.
 v2 lives in the `src/reqhq/` package (CLI `python -m reqhq.cli`) next to the v1
 mid-submission app (`src/specpipe/`, `app.py`). The v1 engine is unchanged; the app
 UI has since gained PRD file upload, answer-before-evidence flow, an open-items
-panel for unanswered escalations, a requirement source filter, and JSON / Markdown
-/ traceability-CSV downloads named after the spec. v2 adds
+panel for unanswered escalations, a requirement source filter, JSON / Markdown
+/ traceability-CSV downloads named after the spec, and session resume: upload a
+downloaded `.spec.json` to reopen its result screen without re-running the
+pipeline. v2 adds
 document ingestion, a five-critic elicitation loop with delta convergence, socio-technical
 triage, Alloy 6 specs with a vacuity check, property-based-test export with a tamper
 lock, and a four-layer evaluation harness. Design decisions are in `docs/adr/`.
