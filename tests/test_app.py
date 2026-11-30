@@ -3,6 +3,8 @@
 These exercise the three-screen flow end to end with Streamlit's AppTest
 runner. The deterministic MockLLM keeps them offline and repeatable.
 """
+import csv
+import io
 import json
 import os
 
@@ -146,6 +148,94 @@ def test_auto_apply_note_when_questions_exist():
     at = analyze_to_questions(run_app())
     assert any("added automatically without your approval" in c.value
                for c in at.caption)
+
+
+def test_open_items_panel_lists_unanswered():
+    at = analyze_to_questions(run_app())
+    button(at, "Generate specification").click().run()
+    assert not at.exception
+    spec = at.session_state.spec
+    n_open = len([r for r in spec.requirements if r.text.startswith("OPEN:")])
+    assert n_open > 0
+    headings = [s.value for s in at.subheader]
+    assert f"Open items ({n_open})" in headings
+    # The panel comes before the grouped requirement sections.
+    fr_heading = next(h for h in headings
+                      if h.startswith("Functional requirements"))
+    assert headings.index(f"Open items ({n_open})") < headings.index(fr_heading)
+
+
+def test_source_filter_limits_shown_lines():
+    at = analyze_to_questions(run_app())
+    questions = at.session_state.questions
+    at.text_input(key=questions[0].id).set_value("AES-256 at rest").run()
+    button(at, "Generate specification").click().run()
+    spec = at.session_state.spec
+    n_prd = len([r for r in spec.requirements
+                 if r.trace_kind == "prd_sentence"])
+    at.selectbox(key="source_filter").set_value("From PRD").run()
+    assert not at.exception
+    assert any(f"Showing {n_prd} of {len(spec.requirements)}" in c.value
+               for c in at.caption)
+    at.selectbox(key="source_filter").set_value("Open items").run()
+    assert not at.exception
+    assert any("listed in the panel above" in c.value for c in at.caption)
+
+
+def load_app_module():
+    """Load app.py once in bare mode to reach its pure export helpers."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("reqhq_app", APP)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_csv_download_covers_every_spec_line():
+    # The result screen exposes the CSV button...
+    at = analyze_to_questions(run_app())
+    questions = at.session_state.questions
+    at.text_input(key=questions[0].id).set_value("AES-256 at rest").run()
+    button(at, "Generate specification").click().run()
+    assert not at.exception
+    spec = at.session_state.spec
+    dl = next(d for d in at.download_button
+              if d.label == "Download traceability (CSV)")
+    assert dl is not None
+    # ...and the helper behind it emits one row per spec line with the
+    # right source labels (AppTest cannot read download payloads).
+    mod = load_app_module()
+    rows = list(csv.reader(io.StringIO(mod.spec_csv(spec))))
+    assert rows[0] == ["id", "kind", "source", "user_confirmed", "text"]
+    assert len(rows) == len(spec.requirements) + 1
+    # The one answered question becomes exactly one human-sourced row.
+    assert sum(1 for row in rows[1:] if row[2] == "From your answers") == 1
+    # Unanswered escalations are labelled Open item, not From critics.
+    opens = [row for row in rows[1:] if row[4].startswith("OPEN:")]
+    assert opens and all(row[2] == "Open item" for row in opens)
+
+
+def test_csv_ignores_filter_and_tracks_edited_answers():
+    at = analyze_to_questions(run_app())
+    questions = at.session_state.questions
+    at.text_input(key=questions[0].id).set_value("AES-256 at rest").run()
+    button(at, "Generate specification").click().run()
+    mod = load_app_module()
+    # The export always covers every line, even with a filter active.
+    at.selectbox(key="source_filter").set_value("From PRD").run()
+    spec = at.session_state.spec
+    rows = list(csv.reader(io.StringIO(mod.spec_csv(spec))))
+    assert len(rows) == len(spec.requirements) + 1
+    # Editing an answer and regenerating updates the export.
+    button(at, "Edit answers").click().run()
+    at.text_input(key=questions[0].id).set_value("AES-256, keys in KMS").run()
+    button(at, "Generate specification").click().run()
+    assert not at.exception
+    spec = at.session_state.spec
+    rows = list(csv.reader(io.StringIO(mod.spec_csv(spec))))
+    assert len(rows) == len(spec.requirements) + 1
+    human = [row for row in rows[1:] if row[2] == "From your answers"]
+    assert len(human) == 1 and "keys in KMS" in human[0][4]
 
 
 def test_questions_come_before_the_evidence_and_show_progress():

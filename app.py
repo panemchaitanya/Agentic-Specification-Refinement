@@ -5,7 +5,9 @@ The UI is a thin shell; all pipeline logic lives in src/specpipe and is
 reached only through pipeline.analyze() / pipeline.finalize() and the
 dataclasses in schemas.py. UI lane scope: this file and .streamlit/ only.
 """
+import csv
 import html
+import io
 import json
 import re
 import sys
@@ -224,6 +226,55 @@ def spec_markdown(spec):
     return "\n".join(lines)
 
 
+def is_open_item(r):
+    """An escalated question left unanswered enters the spec as OPEN:."""
+    return r.text.startswith("OPEN:")
+
+
+def open_items(spec):
+    return [r for r in spec.requirements if is_open_item(r)]
+
+
+SOURCE_LABEL = {
+    TRACE_PRD: "From PRD",
+    TRACE_CRITIC: "From critics",
+    TRACE_HUMAN: "From your answers",
+}
+FILTER_CHOICES = ["All lines", "From PRD", "From critics",
+                  "From your answers", "Open items"]
+
+
+def source_label(r):
+    if is_open_item(r):
+        return "Open item"
+    return SOURCE_LABEL.get(r.trace_kind, r.trace_kind)
+
+
+def visible_requirements(reqs, choice):
+    """Filter spec lines by where they came from (result screen)."""
+    if choice == "From PRD":
+        return [r for r in reqs if r.trace_kind == TRACE_PRD]
+    if choice == "From critics":
+        return [r for r in reqs
+                if r.trace_kind == TRACE_CRITIC and not is_open_item(r)]
+    if choice == "From your answers":
+        return [r for r in reqs if r.trace_kind == TRACE_HUMAN]
+    if choice == "Open items":
+        return [r for r in reqs if is_open_item(r)]
+    return list(reqs)
+
+
+def spec_csv(spec):
+    """Traceability export: one row per spec line with its source."""
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["id", "kind", "source", "user_confirmed", "text"])
+    for r in spec.requirements:
+        writer.writerow([r.id, r.kind, source_label(r),
+                         r.user_confirmed, r.text])
+    return buf.getvalue()
+
+
 def load_sample():
     """Copy the chosen sample into the PRD box without clobbering edits."""
     choice = st.session_state.get("sample_choice")
@@ -418,14 +469,45 @@ def screen_result(mode):
                "the frozen-split evaluation. Open items are escalations "
                "left unanswered.")
 
-    frs = [r for r in spec.requirements if r.kind == "FR"]
-    nfrs = [r for r in spec.requirements if r.kind != "FR"]
+    opens = open_items(spec)
+    if opens:
+        st.subheader(f"Open items ({len(opens)})")
+        st.caption("Escalated questions left unanswered. They stay in the "
+                   "spec as open items - answer them via Edit answers "
+                   "below, or treat them as follow-up work.")
+        for r in opens:
+            requirement_card(r)
+        st.divider()
 
-    st.subheader(f"Functional requirements ({len(frs)})")
+    choice = st.selectbox("Show lines", FILTER_CHOICES, key="source_filter",
+                          help="Filter the requirements below by where they "
+                               "came from.")
+    if choice != "All lines":
+        shown = len(visible_requirements(spec.requirements, choice))
+        st.caption(f"Showing {shown} of {len(spec.requirements)} lines "
+                   f"({choice}).")
+
+    if choice == "Open items":
+        # The open-items panel above already lists them.
+        st.caption("Open items are listed in the panel above.")
+        frs, nfrs = [], []
+    else:
+        # Open items live in their own panel, so the groups below exclude
+        # them under every other filter.
+        frs = visible_requirements(
+            [r for r in spec.requirements
+             if r.kind == "FR" and not is_open_item(r)], choice)
+        nfrs = visible_requirements(
+            [r for r in spec.requirements
+             if r.kind != "FR" and not is_open_item(r)], choice)
+
+    if choice != "Open items":
+        st.subheader(f"Functional requirements ({len(frs)})")
     for r in frs:
         requirement_card(r)
 
-    st.subheader(f"Non-functional requirements ({len(nfrs)})")
+    if choice != "Open items":
+        st.subheader(f"Non-functional requirements ({len(nfrs)})")
 
     def id_num(r):
         m = re.search(r"(\d+)$", r.id)
@@ -440,13 +522,14 @@ def screen_result(mode):
         if group:
             groups.append((cat, group))
     groups.sort(key=lambda cg: id_num(cg[1][0]))
-    for cat, group in groups:
-        st.markdown(f"**{cat.title()}**")
-        for r in group:
-            requirement_card(r)
+    if choice != "Open items":
+        for cat, group in groups:
+            st.markdown(f"**{cat.title()}**")
+            for r in group:
+                requirement_card(r)
 
     st.divider()
-    d1, d2 = st.columns(2)
+    d1, d2, d3 = st.columns(3)
     d1.download_button("Download spec (JSON)",
                        json.dumps(spec.to_dict(), indent=2),
                        file_name="specification.json",
@@ -455,6 +538,14 @@ def screen_result(mode):
                        spec_markdown(spec),
                        file_name="specification.md",
                        mime="text/markdown")
+    d3.download_button("Download traceability (CSV)",
+                       spec_csv(spec),
+                       file_name="traceability.csv",
+                       mime="text/csv",
+                       help="One row per spec line: id, kind, source, "
+                            "whether you confirmed it, and the text. "
+                            "Always exports every line of the current "
+                            "spec, whatever the filter above shows.")
 
     if st.button("Edit answers"):
         go("questions")
