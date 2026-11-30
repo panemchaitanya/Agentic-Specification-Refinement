@@ -362,3 +362,16 @@ def test_questions_screen_shows_answer_hints():
     hints = [c.value for c in at.caption if c.value.startswith("A good answer")]
     assert hints, "expected at least one answer hint caption"
     assert any("AES-256" in h for h in hints)
+
+
+def test_result_screen_offers_html_download():
+    at = analyze_to_questions(run_app())
+    button(at, "Generate specification").click().run()
+    assert not at.exception
+    labels = [d.label for d in at.download_button]
+    assert "Download spec (HTML)" in labels
+    mod = load_app_module()
+    names = mod.download_names(at.session_state.spec)
+    assert names["html"].endswith(".spec.html")
+    assert names["html"].startswith(mod.download_slug(
+        at.session_state.spec.title))

@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from specpipe.llm import GeminiLLM, MockLLM, LLMError  # noqa: E402
 from specpipe.pipeline import analyze, finalize  # noqa: E402
+from specpipe.html_export import spec_html  # noqa: E402
 from specpipe.upload import decode_prd_upload, decode_spec_upload  # noqa: E402
 from specpipe.schemas import (  # noqa: E402
     NFR_CATEGORIES, TRACE_CRITIC, TRACE_HUMAN, TRACE_PRD,
@@ -244,11 +245,12 @@ def download_slug(title):
 
 
 def download_names(spec):
-    """Download file names for the three exports, named after the spec."""
+    """Download file names for the exports, named after the spec."""
     slug = download_slug(spec.title)
     return {"json": f"{slug}.spec.json",
             "md": f"{slug}.spec.md",
-            "csv": f"{slug}.traceability.csv"}
+            "csv": f"{slug}.traceability.csv",
+            "html": f"{slug}.spec.html"}
 
 
 SOURCE_LABEL = {
@@ -403,9 +405,22 @@ def screen_input(mode):
                      "own key for more.")
             st.stop()
         try:
-            with st.spinner("Drafting requirements and running the three "
-                            "critics..."):
-                result = analyze(prd, get_llm()[0])
+            with st.status("Analysing the description...",
+                           expanded=True) as status:
+                st.write("Drafting requirements from the PRD...")
+
+                def on_stage(name):
+                    if name == "draft":
+                        st.write("Draft ready. Running the three critics...")
+                    elif name.startswith("critic:"):
+                        st.write(f"{name.split(':', 1)[1].title()} critic "
+                                 "review done.")
+                    elif name == "questions":
+                        st.write("Targeted questions built.")
+
+                result = analyze(prd, get_llm()[0], on_stage=on_stage)
+                status.update(label="Analysis complete.", state="complete",
+                              expanded=False)
         # GeminiLLM wraps HTTP errors in LLMError, but a read timeout or a dropped
         # connection comes through as a raw requests exception.
         except (LLMError, requests.exceptions.RequestException) as exc:
@@ -639,7 +654,7 @@ def screen_result(mode):
 
     st.divider()
     names = download_names(spec)
-    d1, d2, d3 = st.columns(3)
+    d1, d2, d3, d4 = st.columns(4)
     d1.download_button("Download spec (JSON)",
                        json.dumps(spec.to_dict(), indent=2),
                        file_name=names["json"],
@@ -648,6 +663,12 @@ def screen_result(mode):
                        spec_markdown(spec),
                        file_name=names["md"],
                        mime="text/markdown")
+    d4.download_button("Download spec (HTML)",
+                       spec_html(spec),
+                       file_name=names["html"],
+                       mime="text/html",
+                       help="A readable, self-contained page you can open "
+                            "in any browser or print to PDF.")
     d3.download_button("Download traceability (CSV)",
                        spec_csv(spec),
                        file_name=names["csv"],

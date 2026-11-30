@@ -143,3 +143,12 @@ def test_no_conflict_within_same_critic():
 def test_demo_prd_has_no_false_conflicts():
     r = analyze(PRD, MockLLM())
     assert not any(f.kind == "conflict" for f in r["findings"])
+
+
+def test_analyze_reports_stage_progress():
+    seen = []
+    analyze(PRD, MockLLM(), on_stage=seen.append)
+    assert seen[0] == "draft"
+    critics = [n for n in seen if n.startswith("critic:")]
+    assert len(critics) == 3
+    assert seen[-1] == "questions"

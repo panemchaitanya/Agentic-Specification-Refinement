@@ -11,19 +11,30 @@ from .orchestrator import draft_frs
 from .schemas import (Requirement, Spec, TRACE_CRITIC, TRACE_HUMAN)
 
 
-def analyze(prd_text: str, llm) -> dict:
+def analyze(prd_text: str, llm, on_stage=None) -> dict:
     """Stage A: draft FRs, run critics, select questions.
 
     Returns everything the UI needs to render the Questions screen;
     the caller keeps `draft` and `findings` for finalize().
+
+    on_stage, when given, is called with "draft" once the draft is
+    ready, "critic:<name>" as each critic finishes, and "questions"
+    once the targeted questions are built (progress reporting only).
     """
+    def _stage(name):
+        if on_stage:
+            on_stage(name)
+
     draft = draft_frs(prd_text, llm)
+    _stage("draft")
     findings = []
     for critic in default_critics(llm):
         findings.extend(critic.review(prd_text, draft))
+        _stage(f"critic:{critic.name}")
     findings = gapcheck.detect_cross_critic_conflicts(findings)
     findings = gapcheck.dedupe(findings)
     questions = gapcheck.select_questions(findings)
+    _stage("questions")
     return {"draft": draft, "findings": findings, "questions": questions}
 
 
