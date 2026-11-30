@@ -66,3 +66,7 @@ ollama pull phi4-mini
 ### 3. Overleaf LaTeX Import
 
 Add `\usepackage{booktabs}` to your Overleaf document preamble and `\input{tables_latex.tex}` directly where your evaluation tables belong. For full environment setup, pinned models, and frozen dataset verification, see [REPRODUCIBILITY.md](../../REPRODUCIBILITY.md).
+
+## ACM-format final report (course brief: max 8 pages, ACM format)
+
+`docs/final_report/acm/ReqHQ_ACM_Final_Report.pdf` is the final report in the ACM `acmart` sigconf template. Source: `ReqHQ_ACM_Final_Report.tex` (with `acmart.cls`). Build with `pdflatex` twice. The numbers come from `EVIDENCE_LEDGER.json` and `FINAL_REPORT.md`.

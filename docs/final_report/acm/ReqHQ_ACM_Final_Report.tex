@@ -1,0 +1,100 @@
+\pdfmapfile{+libertine.map}\pdfmapfile{+newtx.map}\pdfmapfile{+zi4.map}
+\PassOptionsToPackage{expansion=false,protrusion=false}{microtype}
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false}
+\setcopyright{none}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\pagestyle{plain}
+\usepackage{booktabs}
+
+\begin{document}
+\sloppy
+\title{ReqHQ: Agentic Specification Refinement with Local-First Critics, Formal Checking and Traceable Output}
+\author{Panem Chaitanya Pavan Kumar}
+\affiliation{\institution{IIIT Hyderabad, roll no. 2025204023}\country{India}}
+\author{Anjali Yadav}
+\affiliation{\institution{IIIT Hyderabad, roll no. 2025204015}\country{India}}
+\author{Anshul Agrawal}
+\affiliation{\institution{IIIT Hyderabad, roll no. 2025901015}\country{India}}
+\begin{abstract}
+Product requirement documents (PRDs) state what a system should do and rarely how well it must do it. We built ReqHQ, an agentic harness that turns a rough PRD into a specification in which every line is traced to a PRD sentence, a specialist critic or a human answer. Five critics review the requirements in delta rounds and ask a human only when context is missing or two critics disagree. Findings are routed by a socio-technical triage step, checked in Alloy 6.2 with a vacuity gate, and turned into locked guardrails for a coding agent. On the frozen dev split (seed 42, 137 live records), iterative questioning raised gap recall from 0.1268 to 0.6706 on 14 projects with 57.52\% fewer questions than exhaustive review; Alloy caught 48 of 48 seeded contradictions against 24 of 48 for LLM-only review; and local-first routing cut cloud requests by 93.19\% with no F1 loss. One of four v2 hypotheses (downstream coding) was refuted under our strict rule. We state the limits of each result, including a simulated oracle and an arithmetic single-pass baseline. A hosted app (reqhq.onrender.com) wraps the earlier three-critic pipeline with a live free-tier model; it is not a measurement target.
+\end{abstract}
+\keywords{requirements engineering, agentic harness, formal verification, local-first LLM, traceability}
+\maketitle
+
+\section{Problem and Motivation}
+A PRD usually describes features well and quality attributes poorly. Performance budgets, security expectations and reliability targets are missing, vague or spread across long documents. A single-pass LLM draft repeats those gaps. Product owners and student teams feel this first: an engineer or grader asks ``where did this line come from?'' and there is no answer. We target a specification workflow where each requirement carries its source, where a human is asked only what the system cannot settle, and where contradictions are found by a formal tool instead of by a reviewer's attention.
+
+\section{Approach}
+ReqHQ v2 has five stages (Table~\ref{tab:stages}).
+\begin{table}[h]
+\caption{Pipeline stages of ReqHQ v2.}\label{tab:stages}
+\small
+\begin{tabular}{@{}p{0.27\linewidth}p{0.66\linewidth}@{}}
+\toprule
+Stage & Role\\\midrule
+Ingestion & Deterministic cleaner and semantic chunker shrink input before any model call, then split it into atomic requirements.\\
+Critics & Five specialist critics review in delta rounds until findings converge. A question reaches the human only for missing business context or critic disagreement.\\
+Triage & Each finding is routed to a decision owner and recorded as an architecture decision record.\\
+Formal check & A two-layer Alloy 6.2 model checks contradictions; a vacuity gate rejects empty models.\\
+Guardrails & Schema and property-based guardrails, locked against tampering, are handed to a coding agent.\\\bottomrule
+\end{tabular}
+\end{table}
+Models run local-first (Ollama, \texttt{qwen3:4b}) and call a free-tier cloud model (\texttt{gemini-3.1-flash-lite}) only when needed. The repository records 28 architecture decisions (25 active, 3 archived). The earlier v1 prototype (\texttt{src/specpipe/}: orchestrator, three critics, gap check) remains the engine of the hosted app.
+
+\section{Evaluation Setup}
+All scores use the frozen \emph{dev} split of two public datasets, PURE (61 dev, 18 test documents) and PROMISE NFR (11 dev, 4 test projects). The test split was not opened. The main study (\texttt{eval\_live\_v6\_full}, seed 42, two replicates) has 137 live records with zero failure events across four layers: L1 gap elicitation (14 projects), L2 formal checking and triage (48 cases, 8 domains), L3 downstream coding (72 trials, 12 tasks, three conditions) and L4 local-first efficiency. Separate runs cover ablations (98 records) and the cleaner (15 documents). Manifests carry SHA-256 hashes; 16 of 16 bundle hashes verify. Layer 1 human answers come from a simulated oracle; the optional classmate study was not run.
+
+\section{Results}
+\begin{table*}[t]
+\caption{Verified live results on the dev split.}\label{tab:res}
+\small
+\begin{tabular}{@{}p{0.17\textwidth}p{0.52\textwidth}p{0.25\textwidth}@{}}
+\toprule
+Layer & Result & Statistics\\\midrule
+L1 gap elicitation (14 projects) & Recall 0.6706 vs 0.1268 single-pass (+54.38 pp). Questions 15.93 vs 37.50 exhaustive (-57.52\%). Mean precision 0.1510, F1 0.2196. 0 cloud calls. & Wilcoxon p = 0.00122 (recall), p = 0.00415 (questions)\\
+L2 Alloy and triage (48 cases) & Alloy caught 48/48 contradictions; LLM-only caught 24/48 (0/24 on one-line statements). Routing accuracy 100\%. ADR rubric 1.000 vs 0.250. & McNemar p = 1.19e-7; Wilcoxon p = 4.44e-12\\
+L3 downstream coding (72 trials) & Full bundle: 24/24 hidden Pass@1, 0/24 repair stalls, mutation 0.6751, 24/24 Alloy and lock checks. Raw PRD: 0/24 Pass@1. Single-pass spec: 24/24 Pass@1, 8/24 stalled, mutation 0.6295. & Full vs raw PRD p = 1.19e-7\\
+L4 local-first & F1 0.2196 vs 0.2196 all-cloud. Cloud requests -93.19\% (81/1,190); cloud tokens -83.01\% (164,522/968,208); 84.30\% of steps local; peak 75.6 MB RAM, 1.33 GB VRAM. & Parity p = 1.0\\
+Ablations (98 records) & Five-critic arm 94.29\% recall, 11/14 projects at 100\%. Dropping the logical-consistency critic gave the largest unique drop (-2.74 pp). & 100\% local\\
+Cleaner v2 (15 docs) & 1,649,072 raw to 924,219 cleaned characters (-43.96\%), 824,945 sent to a model (-49.98\% combined). 0 normative lines removed. & 355 chunks, 0\% clipped\\
+\bottomrule
+\end{tabular}
+\end{table*}
+Table~\ref{tab:res} lists the results. Table~\ref{tab:hyp} gives the verdict for each hypothesis. The three proposal hypotheses were registered in October; the fourth was added with v2.
+\begin{table}[h]
+\caption{Hypothesis verdicts.}\label{tab:hyp}
+\small
+\begin{tabular}{@{}p{0.16\linewidth}p{0.45\linewidth}p{0.3\linewidth}@{}}
+\toprule
+ & Claim & Verdict\\\midrule
+Proposal H1 & No-human pipeline beats one LLM on recall (precision drop $\le$0.03) & Refuted in the v1 pilot (recall 0.1857 vs 0.4886)\\
+Proposal H2 & Small local models within 0.05 F1 of cloud critics & Evolved into v2 H2\\
+Proposal H3 & Targeted questions reach 95\% completeness with 50\% fewer questions & Not scored in v1 (quota stop); retested as v2 H1\\
+v2 H1 & Iterative Q\&A finds more gaps with fewer questions & Supported\\
+v2 H2 & Local-first within 0.05 F1, $\ge$80\% fewer cloud calls and tokens & Supported\\
+v2 H3 & Alloy beats LLM-only; triage beats software-only & Supported\\
+v2 H4 & Full bundle strictly beats both baselines on Pass@1, property tests and mutation & Refuted\\\bottomrule
+\end{tabular}
+\end{table}
+\textbf{Why H4 is refuted.} The full bundle beat the raw PRD on Pass@1, on repair stalls and on mutation score, and ranked first on quality against cost (0.8917). The hypothesis needed a strict win on all three metrics over both baselines. With \texttt{gemini-3.1-flash-lite} the single-pass spec also reached 100\% Pass@1, which left no headroom, and the raw-PRD condition scored 0.7572 mutation on its own tests for code that passed none of the hidden tests. We report the formal verdict as refuted.
+
+\section{Failures and Limitations}
+\begin{itemize}
+\item \textbf{Simulated oracle.} Layer 1 answers come from a word-overlap oracle that rewards generous answers. A control that feeds unrelated text still recovers 0.25 to 1.00 of PROMISE project gaps and 0.10 to 0.125 on PURE documents, so 0.6706 leans high. It is not a human-study result.
+\item \textbf{Arithmetic baseline.} The 0.1268 single-pass figure is a 1-over-n bound, not a model run. The +54.38 pp gap is measured against that floor.
+\item \textbf{Zero-score projects.} Two projects scored 0.0000 under the question cap, although the unranked ablation scored them 1.0000 and 0.8000. Precision is low (0.1510): the pipeline asks many questions per true gap.
+\item \textbf{Mis-scored arm.} In the first v2 run the no-human arm never posed its questions to the oracle and scored 0.00\% by construction. After the fix it scores 90.75\% against 83.62\% for the full arm, so v2 does not support the proposal H1 verdict; that verdict rests on the v1 pilot.
+\item \textbf{Cache replay.} 20 of 69 Layer 3 cloud turns replayed a prompt cache, which affects cost figures.
+\item \textbf{Scope.} Dev split only; no test-split score is claimed. Partial runs (6 of 61 PURE documents), an intermediate 57.6\% recall check and mock runs are recorded in the evidence ledger as not claimed. Human gold review was not finished for all documents. Fine-tuned DistilBERT varied between 0.6489 and 0.782 macro-F1 across unseeded runs, so a local 4B model replaced it.
+\end{itemize}
+
+\section{Engineering and Reproducibility}
+The full test suite on the merged submission branch gives 605 passed, 2 skipped and 0 failed (607 collected) on Linux with Java 21 and Alloy 6.2. The two skips are a Windows-only vault test and a test that needs a live Ollama server. The team measured 100.00\% line coverage on Windows 11; an independent Linux run gave 99.80\%, and the 29 missed lines are Windows-only paths. The README and \texttt{REPRODUCIBILITY.md} list the commands for the live study, ablations, analysis, report generation and hash verification. \texttt{docs/final\_report/\allowbreak EVIDENCE\_LEDGER.json} lists every claimed and every not-claimed artefact. The live study needs a free-tier Gemini quota, a local Ollama model, Java 21 and Alloy 6.2.
+
+\section{Hosted Product Layer}
+In the last stage the Streamlit demo (\texttt{reqhq.onrender.com}) was made into a usable product. It runs the v1 \texttt{src/specpipe/} pipeline, so \emph{none of the numbers above measure it}, and no usability study was run. It calls Gemini (\texttt{gemini-3.1-flash-lite}) with a free-tier key held as a Render environment variable, never in the repository; one live check finished the full pipeline in about 18 seconds (a single observation, not a benchmark). A per-session cap of 10 runs protects the quota, and without a key or after a model error the app falls back to a labelled demo mode. \texttt{docs/USER\_JOURNEY.md} maps seven stages (arrive, describe, wait, review and answer, check the spec, export, come back) to screen elements and failure paths. The app offers a first-run example, a product name taken from the PRD, a progress panel, one-click use of critic wording, a readiness banner, source filter and search, and downloads as HTML, Markdown, JSON and a traceability CSV. In a 390 px wide frame the input, questions, results and all four downloads were reachable and buttons spanned the content width. \texttt{tests/test\_app.py} holds 30 tests.
+
+\section{Conclusion and Future Work}
+Iterative, source-traced questioning with a formal check found more gaps with fewer questions than the baselines we could build, while keeping cloud use low. The evidence is on the dev split with a simulated oracle, so the next steps are the held-out test split once under the fixed protocol, a real user study, precision improvements, an H4 rerun with a baseline below the Pass@1 ceiling, and moving the hosted app from the v1 pipeline to v2. Code, data manifests, run logs and hashes are in \texttt{github.com/\allowbreak panemchaitanya/\allowbreak Agentic-Specification-Refinement} (branch \texttt{Chaitanya}).
+\end{document}
