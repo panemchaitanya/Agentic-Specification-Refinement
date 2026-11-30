@@ -99,3 +99,38 @@ class Spec:
         return {"by_source": counts, "untraced": untraced,
                 "user_unconfirmed": unconfirmed,
                 "total": len(self.requirements)}
+
+
+def spec_from_dict(data) -> Spec:
+    """Rebuild a Spec from its downloaded JSON form, or raise ValueError
+    with a message the UI can show as-is.
+
+    Accepts unknown extra keys so newer exports stay loadable; requires a
+    non-empty title and well-formed requirement lines.
+    """
+    if not isinstance(data, dict):
+        raise ValueError("This file is not a ReqHQ spec (it should be a "
+                         "JSON object with a title and requirements).")
+    title = data.get("title")
+    if not isinstance(title, str) or not title.strip():
+        raise ValueError("This spec file has no title; it may be corrupt "
+                         "or from a different tool.")
+    reqs = data.get("requirements")
+    if not isinstance(reqs, list):
+        raise ValueError("This spec file has no requirements list; it may "
+                         "be corrupt or from a different tool.")
+    out = []
+    for i, item in enumerate(reqs, 1):
+        if not isinstance(item, dict):
+            raise ValueError(f"Requirement {i} is malformed in this file.")
+        fields = {k: item.get(k) for k in
+                  ("id", "kind", "text", "trace_kind", "trace_ref")}
+        if any(not isinstance(v, str) for v in fields.values()):
+            raise ValueError(f"Requirement {i} is missing fields in this "
+                             "file; it may be from an older version.")
+        uc = item.get("user_confirmed")
+        if uc is not None and not isinstance(uc, bool):
+            raise ValueError(f"Requirement {i} has an invalid "
+                             "user_confirmed flag in this file.")
+        out.append(Requirement(user_confirmed=uc, **fields))
+    return Spec(title=title.strip(), requirements=out)

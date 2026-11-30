@@ -11,6 +11,8 @@ import os
 import pytest
 from streamlit.testing.v1 import AppTest
 
+from specpipe.schemas import Requirement, Spec
+
 PRD = ("Build a secure shopping app. Users can sign up with an email and "
        "password, browse products, add items to a cart and check out. "
        "The checkout must be fast. We store user profile data and order "
@@ -280,3 +282,64 @@ def test_questions_come_before_the_evidence_and_show_progress():
     assert any("0 of" in c.value and "answered" in c.value for c in at.caption)
     at.text_input[0].set_value("Encrypt at rest with AES-256").run()
     assert any("1 of" in c.value and "answered" in c.value for c in at.caption)
+
+
+def _resumed_spec():
+    return Spec(title="Resumed product", requirements=[
+        Requirement(id="FR-1", kind="FR", text="Users can sign up.",
+                    trace_kind="prd_sentence",
+                    trace_ref="Users can sign up.", user_confirmed=True),
+        Requirement(id="NFR-SEC-1", kind="security",
+                    text="OPEN: encryption at rest?",
+                    trace_kind="human_answer", trace_ref="q1",
+                    user_confirmed=False),
+    ])
+
+
+def test_input_screen_offers_spec_resume_uploader():
+    at = run_app()
+    up = next(u for u in at.file_uploader if u.key == "spec_upload")
+    assert "resume from a downloaded spec" in up.label
+
+
+def test_short_prd_shows_friendly_error():
+    at = run_app()
+    at.text_area(key="prd_text").set_value("Build an app.")
+    at.run()
+    button(at, "Analyze").click().run()
+    assert not at.exception
+    assert at.session_state.stage == "input"
+    assert any("very short" in e.value for e in at.error)
+
+
+def test_resumed_spec_result_screen_hides_edit_answers():
+    at = run_app()
+    at.session_state.spec = _resumed_spec()
+    at.session_state.stage = "result"
+    at.run()
+    assert not at.exception
+    assert at.session_state.stage == "result"
+    # No Edit answers button without this session's findings...
+    assert all(b.label != "Edit answers" for b in at.button)
+    assert any("Resumed from a downloaded spec" in c.value
+               for c in at.caption)
+    # ...but the spec itself renders fully: metrics, open item, downloads.
+    metric_labels = [m.label for m in at.metric]
+    assert "Open items" in metric_labels
+    labels = [d.label for d in at.download_button]
+    assert "Download spec (JSON)" in labels
+    all_md = "\n".join(m.value for m in at.markdown)
+    assert "Users can sign up." in all_md
+    # Start over still works from a resumed spec.
+    button(at, "Start over").click().run()
+    assert at.session_state.stage == "input"
+    assert "spec" not in at.session_state
+
+
+def test_empty_spec_shows_empty_state():
+    at = run_app()
+    at.session_state.spec = Spec(title="Nothing here", requirements=[])
+    at.session_state.stage = "result"
+    at.run()
+    assert not at.exception
+    assert any("no requirement lines" in w.value for w in at.warning)

@@ -20,12 +20,13 @@ sys.path.insert(0, str(Path(__file__).parent / "src"))
 
 from specpipe.llm import GeminiLLM, MockLLM, LLMError  # noqa: E402
 from specpipe.pipeline import analyze, finalize  # noqa: E402
-from specpipe.upload import decode_prd_upload  # noqa: E402
+from specpipe.upload import decode_prd_upload, decode_spec_upload  # noqa: E402
 from specpipe.schemas import (  # noqa: E402
     NFR_CATEGORIES, TRACE_CRITIC, TRACE_HUMAN, TRACE_PRD,
 )
 
 MAX_LLM_RUNS_PER_SESSION = 10  # abuse guard for the shared free-tier key on a public URL
+MIN_PRD_WORDS = 8  # below this there is nothing meaningful to analyse
 
 st.set_page_config(page_title="ReqHQ - Spec Refinement", page_icon="📋",
                    layout="wide")
@@ -312,6 +313,24 @@ def load_upload():
     st.session_state.sample_choice = ""
 
 
+def load_spec_upload():
+    """Resume from a previously downloaded spec: jump to the result."""
+    f = st.session_state.get("spec_upload")
+    if f is None:
+        return
+    spec, err = decode_spec_upload(f.getvalue(), f.name)
+    if err:
+        st.session_state.spec_upload_error = err
+        return
+    st.session_state.pop("spec_upload_error", None)
+    # Drop any earlier run's state so nothing stale leaks into the view.
+    for k in ("prd", "draft", "findings", "questions", "answers"):
+        st.session_state.pop(k, None)
+    st.session_state.spec = spec
+    st.session_state.title = spec.title
+    go("result")
+
+
 def clear_answers():
     """Forget saved answers and the answer widgets of the current questions."""
     for q in st.session_state.get("questions", []):
@@ -351,6 +370,13 @@ def screen_input(mode):
                           "can still edit it before analysing.")
     if st.session_state.get("upload_error"):
         st.error(st.session_state.upload_error)
+    st.file_uploader("Or resume from a downloaded spec (.json)",
+                     type=["json"], key="spec_upload",
+                     on_change=load_spec_upload,
+                     help="Loads a spec you downloaded earlier and jumps "
+                          "straight to the result screen.")
+    if st.session_state.get("spec_upload_error"):
+        st.error(st.session_state.spec_upload_error)
     st.text_area("Product description (PRD)", key="prd_text", height=180,
                  placeholder="Paste or write the product description...")
     prd = st.session_state.prd_text
@@ -365,6 +391,12 @@ def screen_input(mode):
                    "quota on a public link)")
 
     if st.button("Analyze", type="primary", disabled=not prd.strip()):
+        if len(prd.split()) < MIN_PRD_WORDS:
+            st.error(f"The description is very short ({len(prd.split())} "
+                     f"word{'s' if len(prd.split()) != 1 else ''}). Add a "
+                     "few sentences about who uses the product and what it "
+                     "must do, so the pipeline has something to work with.")
+            st.stop()
         if mode == "Gemini" and st.session_state.llm_runs >= MAX_LLM_RUNS_PER_SESSION:
             st.error("Session run limit reached. This caps use of the shared "
                      "free API key on the public demo. Run locally with your "
@@ -503,6 +535,10 @@ def screen_result(mode):
     st.title("Final specification")
     st.caption(f"**{spec.title}** - every line below names its source.")
 
+    if not spec.requirements:
+        st.warning("This spec has no requirement lines. That usually means "
+                   "the description was too thin to analyse; start over "
+                   "with a fuller one.")
     opens = open_items(spec)
     report = spec.trace_report()
     c1, c2, c3, c4, c5 = st.columns(5)
@@ -597,12 +633,18 @@ def screen_result(mode):
                             "Always exports every line of the current "
                             "spec, whatever the filter above shows.")
 
-    if st.button("Edit answers"):
-        go("questions")
+    if "findings" in st.session_state:
+        if st.button("Edit answers"):
+            go("questions")
+    else:
+        st.caption("Resumed from a downloaded spec, so there are no "
+                   "answers to edit. Start over to refine a new "
+                   "description.")
     if st.button("Start over"):
         clear_answers()
         for k in ("prd", "draft", "findings", "questions", "spec",
-                  "prd_text", "sample_choice", "prd_upload", "upload_error"):
+                  "prd_text", "sample_choice", "prd_upload", "upload_error",
+                  "spec_upload", "spec_upload_error"):
             st.session_state.pop(k, None)
         go("input")
 
