@@ -25,7 +25,7 @@
     "repository_url": "https://github.com/panemchaitanya/Agentic-Specification-Refinement",
     "git_branch": "docs/final-report-and-presentation",
     "git_commit": "b3dcec29566fec81664c1a3d5fabc439951d0955",
-    "v1_hosted_demo_url": "https://agentic-specification-refinement.onrender.com",
+    "v1_hosted_demo_url": "https://reqhq.onrender.com",
     "hardware_profile": {
       "os_name": "Windows 11",
       "gpu_name": "AMD Radeon(TM) 660M",
@@ -3962,9 +3962,9 @@
       "reason": "Mentioned as optional 'if time permits' in Project_Proposal_ReqHQ.pdf; not conducted. Layer 1 human answers were simulated by FrozenOracleSimulator."
     },
     {
-      "artifact": "Hosted Render demo (agentic-specification-refinement.onrender.com)",
+      "artifact": "Hosted Render demo (reqhq.onrender.com)",
       "status": "V1_DETERMINISTIC_DEMO_MODE_ONLY",
-      "reason": "Runs legacy v1 src/specpipe/ Streamlit UI in offline deterministic mock mode for UX walkthrough only, not live model inference."
+      "reason": "Runs the Streamlit UI in offline deterministic mock mode for UX walkthrough only, not live model inference. Earlier builds (before 30 Nov) were served at agentic-specification-refinement.onrender.com and showed the legacy v1 src/specpipe/ UI."
     }
   ]
 }

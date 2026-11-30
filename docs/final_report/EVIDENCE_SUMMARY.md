@@ -151,4 +151,4 @@ Comparing pre-fix `eval_live_full/` vs. post-fix canonical `eval_live_v2/` (`DEF
 7. **`--mock` / `MockCodingAgent` / `DRY_RUN_UNSCORED` runs** — CI plumbing only; strictly quarantined.
 8. **`data/frozen/pure/test/` (`18` docs) & `data/frozen/promise_nfr/test/` (`4` projects / `185` rows)** — Strictly untouched held-out test split; **never claim test-split scores**.
 9. **Classmate human user study** — Optional proposal item; **not conducted** (Layer 1 used `FrozenOracleSimulator`).
-10. **Hosted Render demo (`agentic-specification-refinement.onrender.com`)** — Legacy v1 deterministic mock UI only, not live model inference.
+10. **Hosted Render demo (`reqhq.onrender.com`)** — Deterministic mock mode only, not live model inference. Earlier builds of this demo (before 30 Nov) were served at the legacy URL agentic-specification-refinement.onrender.com and showed the legacy v1 UI.

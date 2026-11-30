@@ -488,7 +488,7 @@ To keep this report focused cleanly on our single complete `VERIFIED_LIVE` study
 | `--mock` / `MockCodingAgent` runs | `MOCK_QUARANTINED` | Offline CI plumbing only; rejected fail-closed by `MockRunQuarantineError`. |
 | `data/frozen/pure/test/` & `promise_nfr/test/` | `HELD_OUT_UNTOUCHED` | `18` PURE docs & `4` PROMISE projects (`185` rows) strictly untouched; **no test-split scores claimed**. |
 | Classmate human user study | `NOT_CONDUCTED_FUTURE_WORK` | Optional proposal item not executed (`FrozenOracleSimulator` used instead). |
-| Hosted Render demo (`agentic-specification-refinement.onrender.com`) | `V1_DETERMINISTIC_DEMO_MODE_ONLY` | Legacy v1 `src/specpipe/` Streamlit UX walkthrough in deterministic mock mode only. |
+| Hosted Render demo (`reqhq.onrender.com`) | `V1_DETERMINISTIC_DEMO_MODE_ONLY` | Streamlit UX walkthrough in deterministic mock mode only. Earlier builds (before 30 Nov) were served at agentic-specification-refinement.onrender.com and showed the legacy v1 `src/specpipe/` UI. |
 
 ### 7.4 Reproducibility & Cryptographic SHA-256 Provenance
 

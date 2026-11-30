@@ -189,7 +189,7 @@ Mid-submission snapshot (6 Nov 2026). What exists and is measured today:
   the verdict pass does not land before the mid-submission the honest
   state is generation-only, unscored.
 
-**Hosted demo:** https://agentic-specification-refinement.onrender.com
+**Hosted demo:** https://reqhq.onrender.com
 runs the app in demo mode only (no API key in hosted secrets, by design).
 It is a free instance: it sleeps after ~15 minutes idle and takes about a
 minute to wake. Demo output shows the flow, not refinement quality.
