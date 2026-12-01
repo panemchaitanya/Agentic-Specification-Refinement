@@ -10,7 +10,7 @@ Orchestrates the full 5-stage ReqHQ v2 pipeline for interactive UI sessions:
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from enum import Enum
 import hashlib
 import io
@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import time
 import zipfile
 from typing import Any
 
@@ -32,7 +33,12 @@ from reqhq.alloy import (
     MockAlloyAnalyzer,
 )
 from reqhq.config import ReqHQConfig
-from reqhq.elicitation import ElicitationEngine, ElicitationState, FindingSeverity
+from reqhq.elicitation import (
+    CriticPanel,
+    ElicitationEngine,
+    ElicitationState,
+    FindingSeverity,
+)
 from reqhq.harness import build_handoff_bundle
 from reqhq.ingestion import (
     SUPPORTED_EXTENSIONS,
@@ -70,6 +76,106 @@ from reqhq.synthesis import (
 )
 
 DEFAULT_ALLOY_JAR_CANDIDATE = Path("C:/tools/alloy/org.alloytools.alloy.dist.jar")
+
+ProgressCallback = Callable[[str, float], None]
+
+_CRITIC_DISPLAY_NAMES: dict[str, str] = {
+    "functional_completeness": "Functional Completeness Critic",
+    "non_functional_quality": "NFR (Performance / Security / SLA) Critic",
+    "logical_consistency": "Logical Consistency Critic",
+    "process_operational": "Process & Human Ops Critic",
+    "training_adoption": "Training & Adoption Critic",
+}
+
+
+def _emit_progress(
+    callback: ProgressCallback | None,
+    message: str,
+    progress: float,
+) -> None:
+    if callback is not None:
+        clamped = min(1.0, max(0.0, float(progress)))
+        callback(message, clamped)
+
+
+class _ProgressCriticAdapter:
+    """Thin decorator around a BaseCritic that reports start/completion progress."""
+
+    def __init__(
+        self,
+        inner: Any,
+        *,
+        index: int,
+        total: int,
+        start_pct: float,
+        end_pct: float,
+        callback: ProgressCallback | None,
+    ) -> None:
+        self._inner = inner
+        self.domain = inner.domain
+        self.rubric = inner.rubric
+        self._index = index
+        self._total = total
+        self._start_pct = start_pct
+        self._end_pct = end_pct
+        self._callback = callback
+
+    def evaluate(
+        self,
+        router: Any,
+        nodes: Any,
+        *,
+        graph: Any,
+        glossary_header: str = "",
+    ) -> Any:
+        label = _CRITIC_DISPLAY_NAMES.get(self.domain.value, self.domain.value)
+        _emit_progress(
+            self._callback,
+            f"Stage 2 — Critic {self._index}/{self._total}: {label} analyzing {len(nodes)} requirement(s)...",
+            self._start_pct,
+        )
+        t0 = time.perf_counter()
+        findings, conflicts = self._inner.evaluate(
+            router,
+            nodes,
+            graph=graph,
+            glossary_header=glossary_header,
+        )
+        elapsed = time.perf_counter() - t0
+        _emit_progress(
+            self._callback,
+            f"Stage 2 — Critic {self._index}/{self._total}: {label} complete "
+            f"({len(findings)} finding(s), {elapsed:.1f}s).",
+            self._end_pct,
+        )
+        return findings, conflicts
+
+
+def _build_observable_critic_panel(
+    router: Any,
+    callback: ProgressCallback | None,
+    *,
+    start_pct: float,
+    end_pct: float,
+) -> CriticPanel:
+    base_panel = CriticPanel(router)
+    if callback is None:
+        return base_panel
+    total = len(base_panel.critics)
+    span = max(0.01, end_pct - start_pct)
+    step = span / total
+    wrapped = [
+        _ProgressCriticAdapter(
+            critic,
+            index=idx + 1,
+            total=total,
+            start_pct=start_pct + idx * step,
+            end_pct=start_pct + (idx + 1) * step,
+            callback=callback,
+        )
+        for idx, critic in enumerate(base_panel.critics)
+    ]
+    return CriticPanel(router, critics=wrapped)
 
 SAMPLE_PRDS: dict[str, dict[str, str]] = {
     "Refund SLA Engine (Socio-Tech + Logic)": {
@@ -457,6 +563,7 @@ def start_workbench_session(
     session_id: str | None = None,
     local_model: str = "qwen3:4b",
     router: TrackedProviderRouter | None = None,
+    progress_callback: ProgressCallback | None = None,
 ) -> WorkbenchSessionResult:
     """Ingest pasted PRD text or an uploaded file, initialize session, and run Turn 1 critics."""
     resolved_sessions = Path(sessions_dir).resolve()
@@ -475,6 +582,11 @@ def start_workbench_session(
                 f"Unsupported file type '{suffix}'. Supported formats: {supported}"
             )
 
+    _emit_progress(
+        progress_callback,
+        f"Initializing session & local-first router ({mode.value}, model `{local_model}`)...",
+        0.05,
+    )
     tracked = router if router is not None else build_workbench_router(
         mode,
         resolved_sessions,
@@ -492,10 +604,21 @@ def start_workbench_session(
         metadata["prompt"] = cleaned_prompt
 
     created_id = event_log.create_session(session_id=session_id, metadata=metadata)
-    engine = ElicitationEngine(tracked, event_log)
+    critic_panel = _build_observable_critic_panel(
+        tracked,
+        progress_callback,
+        start_pct=0.40,
+        end_pct=0.92,
+    )
+    engine = ElicitationEngine(tracked, event_log, critic_panel=critic_panel)
 
     if has_upload:
         assert upload_name is not None and upload_bytes is not None
+        _emit_progress(
+            progress_callback,
+            f"Stage 1 — Ingesting, normalizing, and chunking uploaded file `{upload_name}`...",
+            0.12,
+        )
         snapshot_store = SnapshotStore(resolved_sessions)
         snap = snapshot_store.save_snapshot(
             session_id=created_id,
@@ -532,12 +655,24 @@ def start_workbench_session(
             truncation_ratio=chunk_result.truncation_ratio,
             glossary_terms=len(chunk_result.glossary.entries),
         )
+        _emit_progress(
+            progress_callback,
+            f"Stage 1 — Ingestion complete ({doc.char_count:,} chars, "
+            f"{ingestion.chunk_count} chunk(s), 0% tail truncation). "
+            "Decomposing into atomic requirements...",
+            0.22,
+        )
         seeded = engine.start_from_chunks(
             created_id,
             chunk_result,
             source_uri=f"upload://{upload_name}",
         )
     else:
+        _emit_progress(
+            progress_callback,
+            f"Stage 1 — Ingesting pasted PRD ({len(cleaned_prompt):,} chars)...",
+            0.12,
+        )
         prompt_sha = hashlib.sha256(cleaned_prompt.encode("utf-8")).hexdigest()
         event_log.append_event(
             created_id,
@@ -561,13 +696,32 @@ def start_workbench_session(
             truncation_ratio=0.0,
             glossary_terms=0,
         )
+        _emit_progress(
+            progress_callback,
+            f"Stage 1 — Ingestion complete ({len(cleaned_prompt):,} chars). "
+            "Decomposing into atomic requirements...",
+            0.22,
+        )
         seeded = engine.start_from_prompt(
             created_id,
             cleaned_prompt,
             source_uri="ui://prompt",
         )
 
+    _emit_progress(
+        progress_callback,
+        f"Stage 1 — Decomposition complete ({len(seeded.graph.nodes)} atomic requirement(s)). "
+        "Running 5 sequential local critics...",
+        0.36,
+    )
     turn1_state = engine.run_turn(seeded)
+    _emit_progress(
+        progress_callback,
+        f"Stage 2 — Turn 1 complete ({len(turn1_state.findings)} finding(s), "
+        f"{len(turn1_state.pending_questions)} targeted question(s), "
+        f"{tracked.metrics.local_calls} local / {tracked.metrics.cloud_calls} cloud calls).",
+        1.0,
+    )
     return WorkbenchSessionResult(
         session_id=created_id,
         mode=mode,
@@ -586,6 +740,7 @@ def submit_workbench_answers(
     sessions_dir: Path = Path(".reqhq_sessions"),
     local_model: str = "qwen3:4b",
     router: TrackedProviderRouter | None = None,
+    progress_callback: ProgressCallback | None = None,
 ) -> tuple[ElicitationState, RouterCallMetrics]:
     """Apply user answers to pending questions and run a delta-only critic turn."""
     resolved_sessions = Path(sessions_dir).resolve()
@@ -595,7 +750,13 @@ def submit_workbench_answers(
         local_model=local_model,
     )
     event_log = SessionEventLog(resolved_sessions)
-    engine = ElicitationEngine(tracked, event_log)
+    critic_panel = _build_observable_critic_panel(
+        tracked,
+        progress_callback,
+        start_pct=0.20,
+        end_pct=0.90,
+    )
+    engine = ElicitationEngine(tracked, event_log, critic_panel=critic_panel)
 
     cleaned: list[dict[str, str]] = []
     for item in answers:
@@ -604,7 +765,17 @@ def submit_workbench_answers(
         if qid and ans:
             cleaned.append({"question_id": qid, "answer": ans})
 
+    _emit_progress(
+        progress_callback,
+        f"Applying {len(cleaned)} user answer(s) and running delta-only critic re-check...",
+        0.10,
+    )
     updated = engine.run_turn(state, answers=cleaned or None)
+    _emit_progress(
+        progress_callback,
+        f"Delta Turn {updated.turn_count} complete ({len(updated.pending_questions)} pending question(s)).",
+        1.0,
+    )
     return updated, tracked.metrics.model_copy(deep=True)
 
 
@@ -620,6 +791,7 @@ def synthesize_workbench_bundle(
     router: TrackedProviderRouter | None = None,
     analyzer: AlloyAnalyzer | None = None,
     default_alloy_candidate: Path = DEFAULT_ALLOY_JAR_CANDIDATE,
+    progress_callback: ProgressCallback | None = None,
 ) -> SynthesisResult:
     """Finalize elicitation and run Stages 3-5 (Triage, Alloy 6.2 + Vacuity, Locked PBT)."""
     resolved_sessions = Path(sessions_dir).resolve()
@@ -636,12 +808,22 @@ def synthesize_workbench_bundle(
     event_log = SessionEventLog(resolved_sessions)
     engine = ElicitationEngine(tracked, event_log)
 
+    _emit_progress(
+        progress_callback,
+        "Finalizing elicitation & recording any unconfirmed defaults as ADR-AXXX assumptions...",
+        0.10,
+    )
     final_state = (
         state
         if state.finalized
         else engine.finalize(state, accept_defaults=accept_defaults)
     )
 
+    _emit_progress(
+        progress_callback,
+        f"Stage 3 — Running Socio-Technical Triage across {len(final_state.graph.nodes)} requirement(s) & emitting Target ADRs...",
+        0.25,
+    )
     plan = SocioTechnicalTriager(tracked).triage(
         final_state.graph,
         session_id=final_state.session_id,
@@ -652,6 +834,11 @@ def synthesize_workbench_bundle(
     ]
     design_md = emit_design_md(final_state.graph, plan, preview_adrs)
 
+    _emit_progress(
+        progress_callback,
+        f"Stage 3 complete ({len(preview_adrs)} Target ADR(s)). Stage 4 — Emitting two-layer literate Alloy 6.2 Spec.md...",
+        0.45,
+    )
     compat_enum = AlloyCompatMode.ALLOY6
     raw_spec_md = AlloySpecEmitter().emit_spec_md(
         final_state.graph,
@@ -677,6 +864,12 @@ def synthesize_workbench_bundle(
     else:
         chosen_analyzer = MockAlloyAnalyzer()
 
+    solver_label = "Live Alloy 6.2 JAR" if used_live_alloy else "MockAlloyAnalyzer"
+    _emit_progress(
+        progress_callback,
+        f"Stage 4 — Running {solver_label} + Vacuity Gate (`run __vacuity_witness_*`)...",
+        0.58,
+    )
     outcome = AlloyVerificationController(
         tracked,
         chosen_analyzer,
@@ -689,6 +882,12 @@ def synthesize_workbench_bundle(
         session_id=final_state.session_id,
     )
 
+    _emit_progress(
+        progress_callback,
+        f"Stage 4 complete (`{outcome.status.value}`, vacuity_checked={outcome.vacuity_checked}). "
+        "Stage 5 — Generating Pydantic v2 guards & Hypothesis PBT contracts...",
+        0.76,
+    )
     pbt_router = None if mode == WorkbenchMode.OFFLINE_MOCK else tracked
     pbt_doc = PBTSpecEmitter(router=pbt_router).emit_contract(
         final_state.graph,
@@ -698,6 +897,11 @@ def synthesize_workbench_bundle(
         design_markdown=design_md,
     )
 
+    _emit_progress(
+        progress_callback,
+        "Stage 5 — Writing Handoff Bundle & verifying `pbt_lock.sha256` cryptographic lock...",
+        0.92,
+    )
     manifest = build_handoff_bundle(
         target_out,
         session_id=final_state.session_id,
@@ -709,6 +913,11 @@ def synthesize_workbench_bundle(
         alloy_refs=outcome.req_to_alloy_refs,
     )
     verify_contract_lock(manifest.out_dir, lock_filename=manifest.lock_file.name)
+    _emit_progress(
+        progress_callback,
+        f"Stages 3–5 complete! Verified bundle sealed at `{manifest.out_dir.name}`.",
+        1.0,
+    )
 
     triage_counts: dict[str, int] = {}
     for item in plan.items:

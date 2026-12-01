@@ -13,6 +13,7 @@ import html
 import json
 from pathlib import Path
 import sys
+import time
 
 import streamlit as st
 
@@ -299,6 +300,21 @@ def _render_sidebar(status: RuntimeStatus) -> tuple[WorkbenchMode, bool]:
     return chosen_mode, use_live_alloy
 
 
+def _make_live_progress_reporter(status_box: object, progress_bar: object):
+    """Build a callback that updates Streamlit's status title, progress bar, and step log live."""
+    t_start = time.perf_counter()
+
+    def _on_progress(message: str, fraction: float) -> None:
+        elapsed = time.perf_counter() - t_start
+        pct = int(round(min(1.0, max(0.0, fraction)) * 100))
+        icon = "✅" if ("complete" in message.lower() or pct >= 100) else "⏳"
+        progress_bar.progress(min(1.0, max(0.0, fraction)), text=f"{pct}% — {message}")
+        status_box.update(label=f"{icon} [{pct}%] {message}")
+        st.markdown(f"`+{elapsed:5.1f}s` {icon} {message}")
+
+    return _on_progress
+
+
 def _render_input_screen(status: RuntimeStatus, mode: WorkbenchMode) -> None:
     st.title("ReqHQ v2 — Local-First Specification Refinement")
     st.write(
@@ -359,10 +375,12 @@ def _render_input_screen(status: RuntimeStatus, mode: WorkbenchMode) -> None:
             return
         try:
             with st.status(
-                "Running Stage 1 (Smart Ingestion) & Stage 2 (5 Local Critics)...",
+                "Starting Stage 1 (Smart Ingestion) & Stage 2 (5 Local Critics)...",
                 expanded=True,
             ) as status_box:
                 st.write(f"Mode: **{MODE_LABELS[mode]}** | Primary model: `{status.local_model}`")
+                progress_bar = st.progress(0.0, text="0% — Preparing local-first pipeline...")
+                on_progress = _make_live_progress_reporter(status_box, progress_bar)
                 result: WorkbenchSessionResult = start_workbench_session(
                     prompt_text=None if uploaded is not None else prd_text,
                     upload_name=uploaded.name if uploaded is not None else None,
@@ -370,13 +388,16 @@ def _render_input_screen(status: RuntimeStatus, mode: WorkbenchMode) -> None:
                     mode=mode,
                     sessions_dir=SESSIONS_DIR,
                     local_model=status.local_model,
+                    progress_callback=on_progress,
                 )
-                st.write(
-                    f"Extracted **{len(result.state.graph.nodes)}** atomic requirements, "
-                    f"**{len(result.state.findings)}** critic findings, and "
-                    f"**{len(result.state.pending_questions)}** targeted questions."
+                status_box.update(
+                    label=(
+                        f"✅ Turn 1 complete — {len(result.state.graph.nodes)} requirements, "
+                        f"{len(result.state.findings)} findings, "
+                        f"{len(result.state.pending_questions)} questions"
+                    ),
+                    state="complete",
                 )
-                status_box.update(label="Turn 1 elicitation complete!", state="complete")
         except Exception as exc:
             st.error(f"Analysis failed: {exc}")
             return
@@ -464,14 +485,17 @@ def _render_elicit_screen(
             disabled=not answers_collected,
         ):
             with st.status("Running delta-only 5-critic re-check...", expanded=True) as box:
+                progress_bar = st.progress(0.0, text="0% — Applying user answers...")
+                on_progress = _make_live_progress_reporter(box, progress_bar)
                 updated_state, turn_metrics = submit_workbench_answers(
                     state,
                     answers_collected,
                     mode=mode,
                     sessions_dir=SESSIONS_DIR,
                     local_model=status.local_model,
+                    progress_callback=on_progress,
                 )
-                box.update(label=f"Delta Turn {updated_state.turn_count} complete!", state="complete")
+                box.update(label=f"✅ Delta Turn {updated_state.turn_count} complete!", state="complete")
             st.session_state["v2_state"] = updated_state
             st.session_state["v2_metrics"] = _merge_metrics(metrics, turn_metrics)
             st.rerun()
@@ -487,19 +511,20 @@ def _render_elicit_screen(
                     "Running Stage 3 (Socio-Tech Triage), Stage 4 (Alloy 6.2 + Vacuity), & Stage 5 (Locked PBT)...",
                     expanded=True,
                 ) as box:
+                    progress_bar = st.progress(0.0, text="0% — Preparing synthesis...")
+                    on_progress = _make_live_progress_reporter(box, progress_bar)
                     working_state = state
                     working_metrics = metrics
                     if answers_collected:
-                        st.write(f"Applying {len(answers_collected)} answer(s) before finalization...")
                         working_state, ans_metrics = submit_workbench_answers(
                             working_state,
                             answers_collected,
                             mode=mode,
                             sessions_dir=SESSIONS_DIR,
                             local_model=status.local_model,
+                            progress_callback=on_progress,
                         )
                         working_metrics = _merge_metrics(working_metrics, ans_metrics)
-                    st.write("Triaging Software / Process / Training tracks, running Alloy 6.2 + Vacuity Gate, and sealing `pbt_lock.sha256`...")
                     synth = synthesize_workbench_bundle(
                         working_state,
                         mode=mode,
@@ -507,8 +532,9 @@ def _render_elicit_screen(
                         accept_defaults=True,
                         use_live_alloy=use_live_alloy,
                         local_model=status.local_model,
+                        progress_callback=on_progress,
                     )
-                    box.update(label="Verified handoff bundle sealed!", state="complete")
+                    box.update(label="✅ Verified handoff bundle sealed!", state="complete")
             except Exception as exc:
                 st.error(f"Synthesis failed: {exc}")
                 return

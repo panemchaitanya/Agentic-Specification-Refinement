@@ -237,7 +237,8 @@ def test_workbench_end_to_end_prompt_answers_synthesis_and_resume(
     with pytest.raises(FileNotFoundError):
         load_saved_session("does-not-exist", rel_sessions)
 
-    # Start from pasted PRD
+    # Start from pasted PRD with live progress callback
+    start_events: list[tuple[str, float]] = []
     started = start_workbench_session(
         prompt_text=(
             "Build a refund SLA engine. Auto-approve refunds under $100 within 2 seconds. "
@@ -246,7 +247,13 @@ def test_workbench_end_to_end_prompt_answers_synthesis_and_resume(
         mode=WorkbenchMode.OFFLINE_MOCK,
         sessions_dir=rel_sessions,
         session_id="wb-prompt-01",
+        progress_callback=lambda msg, pct: start_events.append((msg, pct)),
     )
+    assert any("Ingestion complete" in msg for msg, _ in start_events)
+    assert any("Critic 1/5" in msg for msg, _ in start_events)
+    assert any("Critic 5/5" in msg for msg, _ in start_events)
+    assert start_events[-1][1] == 1.0
+    assert all(0.0 <= pct <= 1.0 for _, pct in start_events)
     assert started.session_id == "wb-prompt-01"
     assert started.ingestion.source_kind == "prompt"
     assert len(started.state.graph.nodes) >= 1
@@ -283,22 +290,30 @@ def test_workbench_end_to_end_prompt_answers_synthesis_and_resume(
             }
         )
     answers.append({"question_id": "ignored", "answer": "   "})
+    delta_events: list[tuple[str, float]] = []
     updated_state, turn_metrics = submit_workbench_answers(
         started.state,
         answers,
         mode=WorkbenchMode.OFFLINE_MOCK,
         sessions_dir=rel_sessions,
+        progress_callback=lambda msg, pct: delta_events.append((msg, pct)),
     )
+    assert delta_events and delta_events[-1][1] == 1.0
     assert updated_state.turn_count == started.state.turn_count + 1
     assert turn_metrics.total_calls >= 0
 
-    # Synthesize full bundle (Stages 3-5)
+    # Synthesize full bundle (Stages 3-5) with live progress callback
+    synth_events: list[tuple[str, float]] = []
     synth = synthesize_workbench_bundle(
         updated_state,
         mode=WorkbenchMode.OFFLINE_MOCK,
         sessions_dir=rel_sessions,
         accept_defaults=True,
+        progress_callback=lambda msg, pct: synth_events.append((msg, pct)),
     )
+    assert any("Socio-Technical Triage" in msg for msg, _ in synth_events)
+    assert any("Vacuity Gate" in msg for msg, _ in synth_events)
+    assert synth_events[-1][1] == 1.0
     assert synth.used_live_alloy is False
     assert synth.lock_verified is True
     assert synth.spec_md.is_file()
