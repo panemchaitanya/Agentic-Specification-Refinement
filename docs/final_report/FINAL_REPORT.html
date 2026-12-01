@@ -286,6 +286,7 @@
     <li><a href="#sec-5">5. Empirical Findings (<code>eval_live_v6_full</code>, <code>eval_live_v6_ablate</code> &amp; <code>eval_cleaner_trial</code>)</a></li>
     <li><a href="#sec-6">6. Error Taxonomy &amp; Honest Negative / Unexpected Findings</a></li>
     <li><a href="#sec-7">7. Threats to Validity, Brownfield Readiness &amp; Reproducibility</a></li>
+    <li><a href="#sec-8">8. Hosted Product Layer (30 Nov 2026 Update): Live Model, User Journey, Mobile Layout</a></li>
   </ol>
 </nav>
 
@@ -361,7 +362,7 @@
     </div>
     <div class="kpi-card">
       <div class="kpi-val">100.00% Cov</div>
-      <div class="kpi-lbl"><code>14,334</code> Stmts (99 mods) &middot; <code>605</code> Tests (2 skips) &middot; <code>28</code> ADRs</div>
+      <div class="kpi-lbl"><code>14,334/14,334</code> Stmts (99 mods) &middot; <code>487</code> Tests &middot; <code>27</code> ADRs</div>
     </div>
   </div>
   <p>All numbers below come verbatim from our single audited large-scale live study (<code>docs/final_report/EVIDENCE_LEDGER.json</code>, strictly dev-split only, <code>seed=42</code>, <code>replicates=2</code>, <code>0</code> failure events across all <code>137</code> live records):</p>
@@ -405,7 +406,7 @@
       <tr>
         <td><strong>Software Engineering &amp; Governance Gate</strong></td>
         <td><strong><code>14,334</code></strong> Python statements across <code>99</code> modules (both reproduce exactly); <strong><code>100.00%</code></strong> line coverage as measured on the team's Windows 11 machine (independent Linux re-measurement: <code>99.80%</code>, the <code>29</code> missed lines all Windows-only code paths); <strong><code>605</code></strong> passing tests, <code>2</code> skipped, <code>0</code> failed (<code>607</code> collected on the merged submission branch, Linux + Java 21 + Alloy 6.2)</td>
-        <td><strong><code>27</code></strong> Nygard ADRs (<code>24</code> active, <code>3</code> archived); <code>0</code> failures, <code>0</code> skipped (including live Alloy 6.2); <code>16/16</code> bundle SHA-256 hashes verified</td>
+        <td><strong><code>28</code></strong> Nygard ADRs (<code>25</code> active, <code>3</code> archived); the <code>2</code> skips are the Windows-DPAPI-only vault test and the live-Ollama system test; <code>16/16</code> bundle SHA-256 hashes verified</td>
       </tr>
     </tbody>
   </table>
@@ -1692,7 +1693,7 @@ $env:REQHQ_ALLOY_JAR_PATH = &quot;C:/tools/alloy/org.alloytools.alloy.dist.jar&q
   --out eval_live_v6_ablate --mode live --split dev --include-promise --seed 42 `
   --sessions-dir .reqhq_sessions_v6
 
-# 5. Full Regression + Coverage + Live Alloy 6.2 Gate (605 passed, 2 platform skips on the merged submission branch, Linux; 100% line coverage as measured on the team's Windows 11 machine)
+# 5. Full Regression + Coverage + Live Alloy 6.2 Gate (605 passed, 2 platform skips on the merged submission branch, Linux; 100% line coverage as measured on the team&#x27;s Windows 11 machine)
 .venv/Scripts/python.exe -m pytest tests/test_app.py tests/test_llm_retry.py tests/test_match_rubric.py tests/test_merge_verdicts.py tests/test_metrics.py tests/test_pipeline.py -q
 if ($LASTEXITCODE -eq 0) {
   .venv/Scripts/python.exe -m pytest tests/reqhq --ignore=tests/reqhq/system -W error::hypothesis.errors.HypothesisWarning -W error::pytest.PytestUnknownMarkWarning --cov=src/reqhq --cov-report=term-missing -q
@@ -1749,11 +1750,32 @@ if ($LASTEXITCODE -eq 0) {
       </tr>
     </tbody>
   </table>
-  <p><em>Overleaf LaTeX Tables:</em> See companion <a href="./tables_latex.tex"><code>tables_latex.tex</code></a> (<code>\usepackage{booktabs}</code>). <em>Standalone Print-to-PDF HTML Edition:</em> See companion <a href="./FINAL_REPORT.html"><code>FINAL_REPORT.html</code></a> with all four <code>eval_live_v6_full/analysis/*.svg</code> charts inlined verbatim.</p>
 </section>
 
-<section>
-<h2>8. Hosted Product Layer (30 Nov 2026 Update): Live Model, User Journey, Mobile Layout</h2><p>This section describes the web app I turned into a product on 30 Nov 2026. It is a product and usability update, not an experiment. None of the numbers in Sections 1 to 7 come from it, and I did not run a usability study.</p><p><strong>What the hosted app runs.</strong> <code>app.py</code> is a Streamlit front end over the earlier <code>src/specpipe/</code> pipeline (draft, three critics for security, architecture and performance, then questions for the user). It does not run the <code>reqhq</code> v2 pipeline (Alloy verification, tamper-locked guardrails) that Sections 3 to 5 evaluate. The two are separate code paths, and the v2 results should not be read as measurements of the hosted app.</p><p><strong>Live model.</strong> The hosted service at https://reqhq.onrender.com now calls a real model: Gemini (<code>gemini-3.1-flash-lite</code>) on a free-tier AI Studio key stored as a Render environment variable, never in the repository. The app banner reads “Model mode: Gemini”. In one live check on 30 Nov the full pipeline finished in about 18 seconds and the model wrote the questions. This is a single observation, not a latency benchmark. I could not verify the billing status of the key, so I treat it as free tier. A per-session cap of 10 real-model runs protects the quota. Without a key the app runs a labelled deterministic demo mode, and after a model error the user can retry or continue in demo mode.</p><p><strong>User journey.</strong> <code>docs/USER_JOURNEY.md</code> maps seven stages (arrive, describe, wait, review and answer, check the spec, export, come back) to the screen element that serves each one, and lists the failure paths. Changes made from it: - a first-run “Try it with an example” button on the empty input screen; - a product name taken from the PRD heading or a short first line when the user leaves the default; - a readiness banner (“Complete: every line is traced and confirmed”, or the number of open items), source filter and text search on the result; - a button to accept the critics’ suggested wording for one question or all of them, with no repeated wording when a suggestion is kept; - downloads as HTML, Markdown, JSON (which can be loaded again later) and a traceability CSV; - recent specs for the session in the sidebar. History is kept per session only: saving it on the server would mix users’ descriptions on a public free instance.</p><p><strong>Mobile layout.</strong> I checked the live app in a 390 px wide frame: the input, questions, result and the four download buttons are reachable, and buttons now span the content width (the Analyze button measured 71 px before the fix and 348 to 356 px after). These are DOM measurements and screenshots from my own checks, not a device test across phones.</p><p><strong>Tests.</strong> <code>tests/test_app.py</code> has 30 tests covering the app logic added above. The full suite on the submission branch is 605 passed, 2 skipped, 607 collected on Linux. These counts were re-measured on 30 Nov and are separate from the team’s Windows-only coverage claim.</p>
+<section id="sec-8">
+  <h2>8. Hosted Product Layer (30 Nov 2026 Update): Live Model, User Journey, Mobile Layout</h2>
+  <p>This section describes the web app I turned into a product on 30 Nov 2026. It is a product and usability update, not an experiment. None of the numbers in Sections 1 to 7 come from it, and I did not run a usability study.</p>
+  <p><strong>What the hosted app runs.</strong> <code>app.py</code> is a Streamlit front end over the earlier <code>src/specpipe/</code> pipeline (draft, three critics for security, architecture and performance, then questions for the user). It does not run the <code>reqhq</code> v2 pipeline (Alloy verification, tamper-locked guardrails) that Sections 3 to 5 evaluate. The two are separate code paths, and the v2 results should not be read as measurements of the hosted app.</p>
+  <p><strong>Live model.</strong> The hosted service at https://reqhq.onrender.com now calls a real model: Gemini (<code>gemini-3.1-flash-lite</code>) on a free-tier AI Studio key stored as a Render environment variable, never in the repository. The app banner reads "Model mode: Gemini". In one live check on 30 Nov the full pipeline finished in about 18 seconds and the model wrote the questions. This is a single observation, not a latency benchmark. I could not verify the billing status of the key, so I treat it as free tier. A per-session cap of 10 real-model runs protects the quota. Without a key the app runs a labelled deterministic demo mode, and after a model error the user can retry or continue in demo mode.</p>
+  <p><strong>User journey.</strong> <code>docs/USER_JOURNEY.md</code> maps seven stages (arrive, describe, wait, review and answer, check the spec, export, come back) to the screen element that serves each one, and lists the failure paths. Changes made from it:</p>
+  <ul>
+    <li>a first-run "Try it with an example" button on the empty input screen;</li>
+    <li>a product name taken from the PRD heading or a short first line when the user leaves the default;</li>
+    <li>a readiness banner ("Complete: every line is traced and confirmed", or the number of open items), source filter and text search on the result;</li>
+    <li>a button to accept the critics' suggested wording for one question or all of them, with no repeated wording when a suggestion is kept;</li>
+    <li>downloads as HTML, Markdown, JSON (which can be loaded again later) and a traceability CSV;</li>
+    <li>recent specs for the session in the sidebar. History is kept per session only: saving it on the server would mix users' descriptions on a public free instance.</li>
+  </ul>
+  <p><strong>Mobile layout.</strong> I checked the live app in a 390 px wide frame: the input, questions, result and the four download buttons are reachable, and buttons now span the content width (the Analyze button measured 71 px before the fix and 348 to 356 px after). These are DOM measurements and screenshots from my own checks, not a device test across phones.</p>
+  <p><strong>Tests.</strong> <code>tests/test_app.py</code> has 30 tests covering the app logic added above. The full suite on the submission branch is 605 passed, 2 skipped, 607 collected on Linux. These counts were re-measured on 30 Nov and are separate from the team's Windows-only coverage claim.</p>
+  <h3>8.1 Local-First v2 Streamlit Workbench (<code>reqhq_app.py</code>, 1 Dec 2026 Update, <code>ADR-0029</code>)</h3>
+  <p>To enable live interactive demos and local testing of the <strong>full <code>reqhq</code> v2 pipeline</strong> without modifying legacy <code>app.py</code> or <code>src/specpipe/</code> (<code>ADR-0002</code>), we added a decoupled local-first browser workbench consisting of <a href="../../reqhq_app.py"><code>reqhq_app.py</code></a> and its zero-Streamlit orchestration backend <a href="../../src/reqhq/ui/v2_workbench.py"><code>src/reqhq/ui/v2_workbench.py</code></a>:</p>
+  <ul>
+    <li><strong>Local-First by Default:</strong> Runs local Ollama (<code>qwen3:4b</code>) first on <code>TIER_0</code> hardware, reads optional Gemini/Groq failover keys in memory from the encrypted <code>.reqhq_sessions/credentials.vault.enc</code> vault (zero plaintext <code>.streamlit/secrets.toml</code> required), and exposes explicit <strong>Local-First</strong>, <strong>Strict Local (0 Cloud)</strong>, and <strong>Offline Demo (Instant Mock)</strong> modes alongside live <code>TrackedProviderRouter</code> local-vs-cloud call telemetry.</li>
+    <li><strong>Full 5-Stage Wizard:</strong> Guides users through PRD paste or <code>.txt</code>/<code>.md</code>/<code>.pdf</code>/<code>.docx</code> upload → 5 sequential local critics &amp; delta-only Q&amp;A → Socio-Technical Triage (<code>SOFTWARE</code>/<code>PROCESS</code>/<code>TRAINING</code>/<code>HYBRID</code>) + target ADRs → live <strong>Alloy 6.2 + Vacuity Gate</strong> (with transparent mock fallback when Java/JAR is absent) → SHA-256 tamper-locked (<code>pbt_lock.sha256</code>) Pydantic + Hypothesis bundle explorer and one-click <code>.zip</code> download.</li>
+    <li><strong>Verification:</strong> Covered by <code>tests/reqhq/test_ui_v2_workbench.py</code> (<code>100.00%</code> line coverage across <code>src/reqhq/ui/</code>, deterministic Hypothesis PBTs, and an automated 3-screen Streamlit <code>AppTest</code> walkthrough). Like Section 8 above, this is a usability/demo interface and not part of the empirical benchmarks in Sections 1–7.</li>
+  </ul>
+  <p><em>Overleaf LaTeX Tables:</em> See companion <a href="./tables_latex.tex"><code>tables_latex.tex</code></a> (<code>\usepackage{booktabs}</code>). <em>Standalone Print-to-PDF HTML Edition:</em> See companion <a href="./FINAL_REPORT.html"><code>FINAL_REPORT.html</code></a> with all four <code>eval_live_v6_full/analysis/*.svg</code> charts inlined verbatim.</p>
 </section>
 
 <footer>

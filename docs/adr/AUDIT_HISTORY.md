@@ -2,8 +2,8 @@
 
 > Auto-generated from the append-only [`audit_log.jsonl`](./audit_log.jsonl) ledger. Do not delete historical events; append new lifecycle transitions via `ADRManager` or `reqhq adr`.
 
-- **Total Audit Events:** 61
-- **Created:** 28 | **Accepted:** 27 | **Deprecated:** 1 | **Superseded:** 2 | **Archived:** 3
+- **Total Audit Events:** 63
+- **Created:** 29 | **Accepted:** 28 | **Deprecated:** 1 | **Superseded:** 2 | **Archived:** 3
 
 | Timestamp (UTC) | Action | ADR | Transition | Author | Related | Path | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,3 +68,5 @@
 | 2026-11-28T05:47:43Z | `created` | ADR-0027 | Proposed | reqhq-maintainer | — | `0027-end-to-end-smart-ingestion-wiring-live-llm-runtime-hardening-and-per-document-ablation-memoization.md` | Created ADR-0027: End-to-End Smart Ingestion Wiring, Live LLM Runtime Hardening, and Per-Document Ablation Memoization |
 | 2026-11-28T05:47:43Z | `accepted` | ADR-0027 | Proposed -> Accepted | reqhq-maintainer | — | `0027-end-to-end-smart-ingestion-wiring-live-llm-runtime-hardening-and-per-document-ablation-memoization.md` | Accepted on feat/v2-phase5-live-evaluation after 100% coverage and live provider verification |
 | 2026-11-28T23:00:29Z | `created` | ADR-0028 | Proposed | anjali | — | `0028-fair-b3-scoring-fail-closed-cloud-only-ablations-fallback-accounting-and-generic-keyword-filtering.md` | Created ADR-0028: Fair B3 Scoring, Fail-Closed Cloud-Only Ablations, Fallback Accounting and Generic-Keyword Filtering |
+| 2026-12-01T08:56:10Z | `created` | ADR-0029 | Proposed | cli | — | `0029-local-first-reqhq-v2-streamlit-workbench.md` | Created ADR-0029: Local-First ReqHQ v2 Streamlit Workbench |
+| 2026-12-01T08:56:13Z | `accepted` | ADR-0029 | Proposed -> Accepted | cli | — | `0029-local-first-reqhq-v2-streamlit-workbench.md` | Accepted ADR-0029: Local-First ReqHQ v2 Streamlit Workbench |

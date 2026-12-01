@@ -558,6 +558,14 @@ This section describes the web app I turned into a product on 30 Nov 2026. It is
 
 **Tests.** `tests/test_app.py` has 30 tests covering the app logic added above. The full suite on the submission branch is 605 passed, 2 skipped, 607 collected on Linux. These counts were re-measured on 30 Nov and are separate from the team's Windows-only coverage claim.
 
+### 8.1 Local-First v2 Streamlit Workbench (`reqhq_app.py`, 1 Dec 2026 Update, `ADR-0029`)
+
+To enable live interactive demos and local testing of the **full `reqhq` v2 pipeline** without modifying legacy `app.py` or `src/specpipe/` (`ADR-0002`), we added a decoupled local-first browser workbench consisting of [`reqhq_app.py`](../../reqhq_app.py) and its zero-Streamlit orchestration backend [`src/reqhq/ui/v2_workbench.py`](../../src/reqhq/ui/v2_workbench.py):
+
+- **Local-First by Default:** Runs local Ollama (`qwen3:4b`) first on `TIER_0` hardware, reads optional Gemini/Groq failover keys in memory from the encrypted `.reqhq_sessions/credentials.vault.enc` vault (zero plaintext `.streamlit/secrets.toml` required), and exposes explicit **Local-First**, **Strict Local (0 Cloud)**, and **Offline Demo (Instant Mock)** modes alongside live `TrackedProviderRouter` local-vs-cloud call telemetry.
+- **Full 5-Stage Wizard:** Guides users through PRD paste or `.txt`/`.md`/`.pdf`/`.docx` upload → 5 sequential local critics & delta-only Q&A → Socio-Technical Triage (`SOFTWARE`/`PROCESS`/`TRAINING`/`HYBRID`) + target ADRs → live **Alloy 6.2 + Vacuity Gate** (with transparent mock fallback when Java/JAR is absent) → SHA-256 tamper-locked (`pbt_lock.sha256`) Pydantic + Hypothesis bundle explorer and one-click `.zip` download.
+- **Verification:** Covered by `tests/reqhq/test_ui_v2_workbench.py` (`100.00%` line coverage across `src/reqhq/ui/`, deterministic Hypothesis PBTs, and an automated 3-screen Streamlit `AppTest` walkthrough). Like Section 8 above, this is a usability/demo interface and not part of the empirical benchmarks in Sections 1–7.
+
 ---
 
 *Overleaf LaTeX Tables:* See companion [`tables_latex.tex`](./tables_latex.tex) (`\usepackage{booktabs}`).  

@@ -13,8 +13,9 @@ came from: a PRD sentence, a critic, or a human answer.
 
 ## ReqHQ v2 (current work)
 
-v2 lives in the `src/reqhq/` package (CLI `python -m reqhq.cli`) next to the v1
-mid-submission app (`src/specpipe/`, `app.py`). The v1 engine is unchanged; the app
+v2 lives in the `src/reqhq/` package (CLI `python -m reqhq.cli`, local-first
+Streamlit Workbench `reqhq_app.py`) next to the v1
+mid-submission app (`src/specpipe/`, `app.py`). The v1 engine is unchanged; the v1 app
 UI has since gained PRD file upload, answer-before-evidence flow, an open-items
 panel for unanswered escalations, a requirement source filter, JSON / Markdown
 / traceability-CSV / self-contained HTML downloads named after the spec, and session resume: upload a
@@ -22,7 +23,8 @@ downloaded `.spec.json` to reopen its result screen without re-running the
 pipeline. v2 adds
 document ingestion, a five-critic elicitation loop with delta convergence, socio-technical
 triage, Alloy 6 specs with a vacuity check, property-based-test export with a tamper
-lock, and a four-layer evaluation harness. Design decisions are in `docs/adr/`.
+lock, a local-first Streamlit Workbench (`reqhq_app.py`, backed by `src/reqhq/ui/v2_workbench.py`),
+and a four-layer evaluation harness. Design decisions are in `docs/adr/`.
 
 ### Quick start (verified on Linux, Python 3.12)
 
@@ -30,7 +32,8 @@ lock, and a four-layer evaluation harness. Design decisions are in `docs/adr/`.
 python -m venv .venv && . .venv/bin/activate      # Python >= 3.11 required
 pip install -e . pytest hypothesis streamlit
 python -m reqhq.cli doctor                       # hardware tier, Ollama, vault, Java, Alloy
-python -m reqhq.cli app                          # launch the browser UI (v1 Streamlit app)
+python -m streamlit run reqhq_app.py             # launch the local-first v2 Streamlit Workbench (Ollama first)
+python -m reqhq.cli app                          # launch the legacy v1 Streamlit app (app.py, Gemini/Mock)
 python -m reqhq.cli --help                       # init, elicit, finalize, export, handoff, eval, ...
 ```
 
@@ -275,7 +278,10 @@ python -m pytest tests/
 ## Architecture
 
 ```
-app.py                  Streamlit UI: Input -> Questions -> Result
+app.py                  Legacy v1 Streamlit UI: Input -> Questions -> Result (src/specpipe/)
+reqhq_app.py            Local-first v2 Streamlit Workbench: Ingestion -> 5 Critics -> Alloy 6.2 + Locked PBT
+src/reqhq/ui/
+  v2_workbench.py       Zero-Streamlit v2 UI backend (Ollama first, encrypted vault, Alloy 6.2, ZIP export)
 src/specpipe/
   schemas.py            FR/NFR, Finding, Question, Spec contracts + trace kinds
   llm.py                Gemini REST client + deterministic MockLLM

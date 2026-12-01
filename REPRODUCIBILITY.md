@@ -61,6 +61,22 @@ $env:REQHQ_ALLOY_JAR_PATH = "C:/tools/alloy/org.alloytools.alloy.dist.jar"
 
 Do not run these while a live `eval run` / `eval ablate` is using Ollama.
 
+### Interactive Local-First Streamlit Workbench (`reqhq_app.py`)
+
+To test or demo the full 5-stage `reqhq` v2 pipeline interactively in a browser (keeping legacy v1 `app.py` untouched per `ADR-0002`):
+
+```powershell
+# Optional: put Java 21 on PATH and point at Alloy 6.2 JAR for live formal verification
+$jdk = Get-ChildItem "C:\Program Files\Eclipse Adoptium" -Directory | Select-Object -First 1 -ExpandProperty FullName
+if ($jdk) { $env:PATH = "$jdk\bin;$env:PATH" }
+$env:REQHQ_ALLOY_JAR_PATH = "C:/tools/alloy/org.alloytools.alloy.dist.jar"
+
+# Launch local-first ReqHQ v2 Workbench (Ollama qwen3:4b primary; reads encrypted vault in memory)
+.venv/Scripts/python.exe -m streamlit run reqhq_app.py
+```
+
+The sidebar exposes three execution modes—**Local-First (Ollama + Cloud Failover)**, **Strict Local (100% Ollama, 0 Cloud)**, and **Offline Demo (Instant Mock)**—alongside live local-vs-cloud call telemetry, session resume, Alloy 6.2 + Vacuity Gate status, and one-click `.zip` download of the SHA-256-locked handoff bundle.
+
 ---
 
 ## 2. Offline CI Dry-Run Pipeline (No Network / No API Keys)
